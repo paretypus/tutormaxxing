@@ -1,2 +1,25 @@
-.DS_store
-/docs
+# dependencies
+node_modules/
+
+# next.js
+next-env.d.ts
+.next/
+.next-e2e/
+out/
+build/
+
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# env
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo

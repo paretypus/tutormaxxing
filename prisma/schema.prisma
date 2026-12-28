@@ -1,0 +1,491 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum AcademicYearStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum SessionStatus {
+  PLANNED
+  OPEN
+  COMPLETED
+  CANCELLED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EnglishLevel {
+  BASIC
+  FUNCTIONAL_ENGLISH
+  EMI
+}
+
+enum StudentStatus {
+  TRIAL
+  ACTIVE
+  DISCONTINUED
+}
+
+enum AvailabilitySubmissionStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum ChangeRequestType {
+  AVAILABILITY_CHANGE
+  RESCHEDULE
+  CANCELLATION
+}
+
+enum ChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum SessionAssignmentStatus {
+  DRAFT
+  CONFIRMED
+  REMOVED
+}
+
+enum AssignmentHistoryAction {
+  CONFIRMED
+  ASSIGNED
+  REMOVED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+
+enum AttendanceSource {
+  TUTOR
+  ADMIN
+}
+
+enum RiskFlagStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
+enum SessionChangeType {
+  CANCELLED
+  RESCHEDULED
+}
+
+model User {
+  id                     String                     @id @default(uuid())
+  email                  String                     @unique
+  passwordHash           String
+  displayName            String
+  accountStatus          AccountStatus              @default(ACTIVE)
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  roles                  UserRole[]
+  tutorProfile           TutorProfile?
+  studentProfile         StudentProfile?
+  changeRequests         SessionChangeRequest[]     @relation("ChangeRequestRequester")
+  reviewedChangeRequests SessionChangeRequest[]     @relation("ChangeRequestReviewer")
+  reviewedRiskFlags      SessionChangeRiskFlag[]    @relation("RiskFlagReviewer")
+  sessionHistory         SessionHistory[]           @relation("SessionHistoryActor")
+  createdAssignments     SessionAssignment[]        @relation("SessionAssignmentCreatedBy")
+  assignmentHistory      SessionAssignmentHistory[] @relation("AssignmentHistoryActor")
+  markedAttendance       Attendance[]               @relation("AttendanceMarkedBy")
+  attendanceAudits       AttendanceAuditEvent[]     @relation("AttendanceAuditActor")
+  adminSessionNotes      AdminSessionNote[]         @relation("AdminSessionNoteAuthor")
+
+  @@map("users")
+}
+
+model Role {
+  id        String     @id @default(uuid())
+  code      String     @unique
+  userRoles UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model AcademicYear {
+  id                      String                        @id @default(uuid())
+  name                    String                        @unique
+  startDate               DateTime                      @db.Date
+  endDate                 DateTime                      @db.Date
+  timezone                String                        @default("Asia/Hong_Kong")
+  status                  AcademicYearStatus            @default(DRAFT)
+  createdAt               DateTime                      @default(now())
+  updatedAt               DateTime                      @updatedAt
+  settings                AcademicYearSettings?
+  terms                   AcademicTerm[]
+  sessions                Session[]
+  tutorMemberships        TutorYearMembership[]
+  enrolments              StudentEnrolment[]
+  availabilitySubmissions TutorAvailabilitySubmission[]
+  sessionChangeRequests   SessionChangeRequest[]
+
+  @@map("academic_years")
+}
+
+model AcademicYearSettings {
+  academicYearId               String       @id
+  sessionDefaultCapacity       Int          @default(7)
+  tutorMinSessionsPerMonth     Int          @default(2)
+  studentMinSessions           Int          @default(2)
+  attendanceRequiredPercentage Int          @default(80)
+  riskShortNoticeHours         Int?
+  riskRepeatedCount            Int?
+  riskRepeatedWindowDays       Int?
+  academicYear                 AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  @@map("academic_year_settings")
+}
+
+model AcademicTerm {
+  id             String       @id @default(uuid())
+  academicYearId String
+  name           String
+  startDate      DateTime     @db.Date
+  endDate        DateTime     @db.Date
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  sessions       Session[]
+
+  @@unique([academicYearId, name])
+  @@index([academicYearId])
+  @@map("academic_terms")
+}
+
+model Session {
+  id                    String                     @id @default(uuid())
+  academicYearId        String
+  termId                String?
+  date                  DateTime                   @db.Date
+  startTime             String
+  endTime               String
+  timezone              String                     @default("Asia/Hong_Kong")
+  capacity              Int
+  status                SessionStatus              @default(PLANNED)
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  academicYear          AcademicYear               @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  term                  AcademicTerm?              @relation(fields: [termId], references: [id], onDelete: SetNull)
+  sessionChangeRequests SessionChangeRequest[]
+  assignments           SessionAssignment[]
+  assignmentHistory     SessionAssignmentHistory[]
+  attendance            Attendance[]
+  studentNotes          StudentSessionNote[]
+  adminNotes            AdminSessionNote[]
+  history               SessionHistory[]
+
+  @@index([academicYearId, date])
+  @@index([date])
+  @@map("sessions")
+}
+
+model TutorProfile {
+  id                           String                        @id @default(uuid())
+  userId                       String                        @unique
+  contactNumber                String
+  createdAt                    DateTime                      @default(now())
+  updatedAt                    DateTime                      @updatedAt
+  user                         User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberships                  TutorYearMembership[]
+  tutorAvailabilitySubmissions TutorAvailabilitySubmission[]
+  assignments                  SessionAssignment[]
+  assignmentHistory            SessionAssignmentHistory[]
+  sessionNotes                 StudentSessionNote[]
+
+  @@map("tutor_profiles")
+}
+
+model StudentProfile {
+  id              String             @id @default(uuid())
+  userId          String?            @unique
+  name            String
+  grade           String
+  school          String
+  phone           String?
+  englishLevel    EnglishLevel
+  guardianName    String?
+  guardianContact String?
+  depositStatus   String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  enrolments      StudentEnrolment[]
+
+  @@map("student_profiles")
+}
+
+model TutorYearMembership {
+  id             String           @id @default(uuid())
+  academicYearId String
+  tutorProfileId String
+  status         MembershipStatus @default(ACTIVE)
+  joinedAt       DateTime         @default(now())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  academicYear   AcademicYear     @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  tutorProfile   TutorProfile     @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([academicYearId, tutorProfileId])
+  @@index([tutorProfileId])
+  @@map("tutor_year_memberships")
+}
+
+model StudentEnrolment {
+  id                String                     @id @default(uuid())
+  academicYearId    String
+  studentProfileId  String
+  status            StudentStatus              @default(TRIAL)
+  enrolledAt        DateTime                   @default(now())
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  academicYear      AcademicYear               @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  studentProfile    StudentProfile             @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  assignments       SessionAssignment[]
+  assignmentHistory SessionAssignmentHistory[]
+  attendance        Attendance[]
+  sessionNotes      StudentSessionNote[]
+
+  @@unique([academicYearId, studentProfileId])
+  @@index([studentProfileId])
+  @@map("student_enrolments")
+}
+
+model TutorAvailabilitySubmission {
+  id             String                       @id @default(uuid())
+  academicYearId String
+  tutorProfileId String
+  month          String
+  status         AvailabilitySubmissionStatus @default(DRAFT)
+  submittedAt    DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  academicYear   AcademicYear                 @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  tutorProfile   TutorProfile                 @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+  availabilities TutorAvailability[]
+
+  @@unique([academicYearId, tutorProfileId, month])
+  @@index([tutorProfileId])
+  @@map("tutor_availability_submissions")
+}
+
+model TutorAvailability {
+  id           String                      @id @default(uuid())
+  submissionId String
+  date         DateTime                    @db.Date
+  available    Boolean                     @default(true)
+  createdAt    DateTime                    @default(now())
+  submission   TutorAvailabilitySubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, date])
+  @@index([date])
+  @@map("tutor_availabilities")
+}
+
+model SessionChangeRequest {
+  id                         String                  @id @default(uuid())
+  sessionId                  String?
+  academicYearId             String?
+  availabilityDate           DateTime?               @db.Date
+  requestedByUserId          String
+  type                       ChangeRequestType
+  status                     ChangeRequestStatus     @default(PENDING)
+  requestedAvailability      Boolean?
+  reason                     String
+  proposedDate               DateTime?               @db.Date
+  proposedStartTime          String?
+  proposedEndTime            String?
+  leadAgreementConfirmed     Boolean                 @default(false)
+  noticeMinutes              Int?
+  commitmentWarningTriggered Boolean                 @default(false)
+  originalSessionSnapshot    Json?
+  reviewedByUserId           String?
+  reviewedAt                 DateTime?
+  adminNote                  String?
+  createdAt                  DateTime                @default(now())
+  updatedAt                  DateTime                @updatedAt
+  session                    Session?                @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  academicYear               AcademicYear?           @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  requestedBy                User                    @relation("ChangeRequestRequester", fields: [requestedByUserId], references: [id], onDelete: Cascade)
+  reviewedBy                 User?                   @relation("ChangeRequestReviewer", fields: [reviewedByUserId], references: [id])
+  riskFlags                  SessionChangeRiskFlag[]
+
+  @@index([sessionId])
+  @@index([academicYearId])
+  @@index([availabilityDate])
+  @@index([requestedByUserId])
+  @@index([status])
+  @@map("session_change_requests")
+}
+
+model SessionChangeRiskFlag {
+  id               String               @id @default(uuid())
+  changeRequestId  String
+  ruleCode         String
+  severity         String               @default("WARNING")
+  details          String?
+  status           RiskFlagStatus       @default(OPEN)
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  changeRequest    SessionChangeRequest @relation(fields: [changeRequestId], references: [id], onDelete: Cascade)
+  reviewedBy       User?                @relation("RiskFlagReviewer", fields: [reviewedByUserId], references: [id])
+
+  @@index([changeRequestId])
+  @@index([status])
+  @@map("session_change_risk_flags")
+}
+
+model SessionHistory {
+  id          String            @id @default(uuid())
+  sessionId   String
+  changeType  SessionChangeType
+  beforeData  Json?
+  afterData   Json?
+  actorUserId String
+  createdAt   DateTime          @default(now())
+  session     Session           @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  actor       User              @relation("SessionHistoryActor", fields: [actorUserId], references: [id])
+
+  @@index([sessionId])
+  @@map("session_history")
+}
+
+model SessionAssignment {
+  id                 String                  @id @default(uuid())
+  sessionId          String
+  tutorProfileId     String
+  studentEnrolmentId String
+  status             SessionAssignmentStatus @default(DRAFT)
+  createdByUserId    String
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  session            Session                 @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tutorProfile       TutorProfile            @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+  studentEnrolment   StudentEnrolment        @relation(fields: [studentEnrolmentId], references: [id], onDelete: Cascade)
+  createdBy          User                    @relation("SessionAssignmentCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@index([sessionId, status])
+  @@index([tutorProfileId])
+  @@index([studentEnrolmentId])
+  @@map("session_assignments")
+}
+
+model SessionAssignmentHistory {
+  id                 String                  @id @default(uuid())
+  sessionId          String
+  studentEnrolmentId String
+  tutorProfileId     String
+  action             AssignmentHistoryAction
+  actorUserId        String
+  createdAt          DateTime                @default(now())
+  session            Session                 @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentEnrolment   StudentEnrolment        @relation(fields: [studentEnrolmentId], references: [id], onDelete: Cascade)
+  tutorProfile       TutorProfile            @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+  actor              User                    @relation("AssignmentHistoryActor", fields: [actorUserId], references: [id])
+
+  @@index([sessionId, createdAt])
+  @@map("session_assignment_history")
+}
+
+model Attendance {
+  id                 String                 @id @default(uuid())
+  sessionId          String
+  studentEnrolmentId String
+  status             AttendanceStatus
+  source             AttendanceSource
+  markedByUserId     String
+  markedAt           DateTime               @default(now())
+  isAdminOverride    Boolean                @default(false)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  session            Session                @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentEnrolment   StudentEnrolment       @relation(fields: [studentEnrolmentId], references: [id], onDelete: Cascade)
+  markedBy           User                   @relation("AttendanceMarkedBy", fields: [markedByUserId], references: [id])
+  auditEvents        AttendanceAuditEvent[]
+
+  @@unique([sessionId, studentEnrolmentId])
+  @@index([studentEnrolmentId])
+  @@map("attendance")
+}
+
+model AttendanceAuditEvent {
+  id            String     @id @default(uuid())
+  attendanceId  String
+  previousValue String?
+  newValue      String
+  actorUserId   String
+  createdAt     DateTime   @default(now())
+  attendance    Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  actor         User       @relation("AttendanceAuditActor", fields: [actorUserId], references: [id])
+
+  @@index([attendanceId])
+  @@map("attendance_audit_events")
+}
+
+model StudentSessionNote {
+  id                 String           @id @default(uuid())
+  sessionId          String
+  studentEnrolmentId String
+  tutorProfileId     String
+  covered            String?
+  progress           String?
+  followUp           String?
+  handover           String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  session            Session          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentEnrolment   StudentEnrolment @relation(fields: [studentEnrolmentId], references: [id], onDelete: Cascade)
+  tutorProfile       TutorProfile     @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, studentEnrolmentId, tutorProfileId])
+  @@index([studentEnrolmentId])
+  @@map("student_session_notes")
+}
+
+model AdminSessionNote {
+  id           String   @id @default(uuid())
+  sessionId    String
+  authorUserId String
+  content      String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  session      Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  author       User     @relation("AdminSessionNoteAuthor", fields: [authorUserId], references: [id])
+
+  @@index([sessionId])
+  @@map("admin_session_notes")
+}

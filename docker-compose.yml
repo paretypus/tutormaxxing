@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shine
+      POSTGRES_PASSWORD: shine
+      POSTGRES_DB: shine_tutoring
+    ports:
+      - "5432:5432"
+    volumes:
+      - shine_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shine -d shine_tutoring"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      NODE_ENV: production
+      APP_URL: http://localhost:3000
+      APP_TIMEZONE: Asia/Hong_Kong
+      DATABASE_URL: postgresql://shine:shine@postgres:5432/shine_tutoring?schema=public
+      AUTH_SECRET: local-compose-secret-change-me-at-least-32-chars
+      SEED_ADMIN_EMAIL: admin@shine.local
+      SEED_ADMIN_PASSWORD: shine-admin-dev-123
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  shine_pgdata:

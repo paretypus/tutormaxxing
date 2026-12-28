@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-shine-sky: #c6e8fa;
+  --color-shine-yellow: #ffdf59;
+  --color-shine-royal: #0754a5;
+  --color-shine-royal-dark: #054482;
+  --color-shine-charcoal: #171717;
+  --color-shine-mist: #f4faff;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-shine-charcoal antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-shine-royal;
+  }
+}
