@@ -46,15 +46,15 @@ export default async function NewSessionPage({
         >
           ← Sessions
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">Create session</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title mt-2">Create session</h1>
+        <p className="mt-1 page-help">
           Sessions can be on any date and weekday, with multiple sessions on the same date.
         </p>
       </div>
 
       {options.length === 0 ? (
         <div className={cardClass}>
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             Create an academic year before scheduling sessions.
           </p>
           <Link

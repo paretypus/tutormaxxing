@@ -53,10 +53,10 @@ export default async function AdminAcademicYearDetailPage({
             ← Academic years
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-shine-royal">{year.name}</h1>
+            <h1 className="page-title">{year.name}</h1>
             <AcademicYearStatusBadge status={year.status} />
           </div>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             {formatIsoDateRange(year.startDate, year.endDate)} · Timezone {year.timezone}
           </p>
         </div>
@@ -79,7 +79,7 @@ export default async function AdminAcademicYearDetailPage({
 
       <div className={`space-y-3 ${cardClass}`}>
         <h2 className="text-lg font-semibold text-shine-charcoal">Participation</h2>
-        <p className="text-sm text-shine-charcoal/70">
+        <p className="page-help">
           {year.counts.enrolments} student enrolment{year.counts.enrolments === 1 ? "" : "s"} ·{" "}
           {year.counts.tutorMemberships} tutor membership
           {year.counts.tutorMemberships === 1 ? "" : "s"}
@@ -103,13 +103,13 @@ export default async function AdminAcademicYearDetailPage({
       <div className={`space-y-4 ${cardClass}`}>
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Terms</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Terms must fall within the academic year and cannot overlap.
           </p>
         </div>
 
         {terms.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">No terms configured yet.</p>
+          <p className="page-help">No terms configured yet.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {terms.map((term) => (
@@ -134,7 +134,7 @@ export default async function AdminAcademicYearDetailPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold text-shine-charcoal">Sessions</h2>
-            <p className="mt-1 text-sm text-shine-charcoal/70">
+            <p className="mt-1 page-help">
               {sessions.length} configured session{sessions.length === 1 ? "" : "s"} in this year.
             </p>
           </div>
@@ -147,7 +147,7 @@ export default async function AdminAcademicYearDetailPage({
         </div>
 
         {sessions.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             No sessions scheduled yet. Create one to get started.
           </p>
         ) : (
@@ -162,7 +162,7 @@ export default async function AdminAcademicYearDetailPage({
                       <li key={session.id}>
                         <Link
                           href={`/admin/sessions/${session.id}`}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-shine-sky bg-shine-mist/50 px-4 py-3 transition hover:border-shine-royal"
+                          className="inset flex flex-wrap items-center justify-between gap-2"
                         >
                           <div>
                             <p className="text-sm font-medium text-shine-charcoal">

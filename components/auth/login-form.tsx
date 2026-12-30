@@ -10,23 +10,17 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [password, setPassword] = useState("");
 
   return (
-    <form action={formAction} noValidate className="space-y-5">
+    <form action={formAction} noValidate className="login-panel">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
       {state.error ? (
-        <p
-          id="login-error"
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
+        <p id="login-error" role="alert" className="login-alert">
           {state.error}
         </p>
       ) : null}
 
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="block text-sm font-medium text-shine-charcoal">
-          Email
-        </label>
+      <div className="login-field">
+        <label htmlFor="email">Email</label>
         <input
           id="email"
           name="email"
@@ -36,14 +30,11 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           aria-describedby={state.error ? "login-error" : undefined}
-          className="w-full rounded-lg border border-shine-charcoal/20 px-3 py-2.5 text-base outline-none focus:border-shine-royal focus:ring-2 focus:ring-shine-royal/20"
         />
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="block text-sm font-medium text-shine-charcoal">
-          Password
-        </label>
+      <div className="login-field">
+        <label htmlFor="password">Password</label>
         <input
           id="password"
           name="password"
@@ -53,15 +44,10 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           aria-describedby={state.error ? "login-error" : undefined}
-          className="w-full rounded-lg border border-shine-charcoal/20 px-3 py-2.5 text-base outline-none focus:border-shine-royal focus:ring-2 focus:ring-shine-royal/20"
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full rounded-lg bg-shine-royal px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-shine-royal-dark disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <button type="submit" disabled={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
       </button>
     </form>

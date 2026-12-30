@@ -22,8 +22,8 @@ export default async function NewTutorPage() {
         >
           ← Tutors
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">Create tutor</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title mt-2">Create tutor</h1>
+        <p className="mt-1 page-help">
           Create a new tutor account or link an existing account (for example an Admin who also
           tutors).
         </p>

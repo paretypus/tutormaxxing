@@ -77,7 +77,7 @@ function SessionCard({ session }: { session: SessionView }) {
   return (
     <Link
       href={`/admin/sessions/${session.id}`}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-shine-sky bg-white px-4 py-3 shadow-sm transition hover:border-shine-royal"
+      className="card flex flex-wrap items-center justify-between gap-3"
     >
       <div>
         <p className="text-sm font-semibold text-shine-charcoal">
@@ -128,8 +128,8 @@ export default async function AdminSessionsPage({
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Sessions</h1>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <h1 className="page-title">Sessions</h1>
+          <p className="mt-1 page-help">
             Sessions use explicit dates, times and capacities — no fixed weekday schedule.
           </p>
         </div>
@@ -149,8 +149,8 @@ export default async function AdminSessionsPage({
           aria-current={view === "list" ? "page" : undefined}
           className={
             view === "list"
-              ? "rounded-lg bg-shine-royal px-3 py-1.5 text-sm font-semibold text-white"
-              : "rounded-lg border border-shine-charcoal/20 px-3 py-1.5 text-sm font-medium text-shine-charcoal hover:bg-shine-mist"
+              ? "btn"
+              : "btn btn-soft"
           }
         >
           List
@@ -160,8 +160,8 @@ export default async function AdminSessionsPage({
           aria-current={view === "calendar" ? "page" : undefined}
           className={
             view === "calendar"
-              ? "rounded-lg bg-shine-royal px-3 py-1.5 text-sm font-semibold text-white"
-              : "rounded-lg border border-shine-charcoal/20 px-3 py-1.5 text-sm font-medium text-shine-charcoal hover:bg-shine-mist"
+              ? "btn"
+              : "btn btn-soft"
           }
         >
           Calendar
@@ -260,7 +260,7 @@ export default async function AdminSessionsPage({
                 view: "calendar",
                 month: addMonthsToMonthString(month, -1),
               })}
-              className="rounded-lg border border-shine-charcoal/20 px-3 py-1.5 text-sm font-medium hover:bg-shine-mist"
+              className="btn btn-soft"
             >
               ← Previous month
             </Link>
@@ -272,7 +272,7 @@ export default async function AdminSessionsPage({
                 view: "calendar",
                 month: addMonthsToMonthString(month, 1),
               })}
-              className="rounded-lg border border-shine-charcoal/20 px-3 py-1.5 text-sm font-medium hover:bg-shine-mist"
+              className="btn btn-soft"
             >
               Next month →
             </Link>
@@ -326,7 +326,7 @@ export default async function AdminSessionsPage({
         </div>
       ) : sessions.length === 0 ? (
         <div className={`${cardClass} space-y-2`}>
-          <p className="text-sm text-shine-charcoal/70">No sessions match the current filters.</p>
+          <p className="page-help">No sessions match the current filters.</p>
           <Link
             href={ROUTES.adminSessionsNew}
             className="text-sm font-medium text-shine-royal hover:underline"

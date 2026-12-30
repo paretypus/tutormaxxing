@@ -3,10 +3,7 @@ export function FormError({ message }: { message?: string }) {
     return null;
   }
   return (
-    <p
-      role="alert"
-      className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-    >
+    <p role="alert" className="alert-error">
       {message}
     </p>
   );
@@ -17,10 +14,7 @@ export function FormSuccess({ message }: { message?: string }) {
     return null;
   }
   return (
-    <p
-      role="status"
-      className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-    >
+    <p role="status" className="alert-success">
       {message}
     </p>
   );
@@ -31,7 +25,7 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
     return null;
   }
   return (
-    <p id={id} className="text-sm text-red-700">
+    <p id={id} className="text-sm font-semibold text-shine-error">
       {message}
     </p>
   );

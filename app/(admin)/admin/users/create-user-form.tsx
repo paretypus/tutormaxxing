@@ -11,7 +11,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
     return null;
   }
   return (
-    <p id={id} className="text-sm text-red-700">
+    <p id={id} className="text-sm font-semibold text-shine-error">
       {message}
     </p>
   );
@@ -37,11 +37,11 @@ export function CreateUserForm() {
       ref={formRef}
       action={formAction}
       noValidate
-      className="space-y-4 rounded-2xl border border-shine-sky bg-white p-5 shadow-sm"
+      className="card space-y-4"
     >
       <div>
         <h2 className="text-lg font-semibold text-shine-charcoal">Create account</h2>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <p className="mt-1 page-help">
           Accounts are created by admins only. The user can assign multiple roles.
         </p>
       </div>
@@ -49,7 +49,7 @@ export function CreateUserForm() {
       {state.error ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="alert-error"
         >
           {state.error}
         </p>
@@ -58,7 +58,7 @@ export function CreateUserForm() {
       {state.successMessage ? (
         <p
           role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          className="alert-success"
         >
           {state.successMessage}
         </p>
@@ -77,7 +77,7 @@ export function CreateUserForm() {
             required
             aria-invalid={Boolean(fieldErrors.displayName)}
             aria-describedby={fieldErrors.displayName ? "displayName-error" : undefined}
-            className="w-full rounded-lg border border-shine-charcoal/20 px-3 py-2 text-base outline-none focus:border-shine-royal focus:ring-2 focus:ring-shine-royal/20"
+            className="field-input"
           />
           <FieldError id="displayName-error" message={fieldErrors.displayName} />
         </div>
@@ -94,7 +94,7 @@ export function CreateUserForm() {
             required
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? "email-error" : undefined}
-            className="w-full rounded-lg border border-shine-charcoal/20 px-3 py-2 text-base outline-none focus:border-shine-royal focus:ring-2 focus:ring-shine-royal/20"
+            className="field-input"
           />
           <FieldError id="email-error" message={fieldErrors.email} />
         </div>
@@ -113,7 +113,7 @@ export function CreateUserForm() {
           minLength={8}
           aria-invalid={Boolean(fieldErrors.password)}
           aria-describedby={fieldErrors.password ? "password-error" : "password-hint"}
-          className="w-full rounded-lg border border-shine-charcoal/20 px-3 py-2 text-base outline-none focus:border-shine-royal focus:ring-2 focus:ring-shine-royal/20 sm:max-w-md"
+            className="field-input"
         />
         <p id="password-hint" className="text-xs text-shine-charcoal/60">
           At least 8 characters. Share it with the user securely.
@@ -145,7 +145,7 @@ export function CreateUserForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-lg bg-shine-royal px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-shine-royal-dark disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn"
       >
         {isPending ? "Creating account…" : "Create account"}
       </button>

@@ -48,8 +48,8 @@ export default async function AdminStudentDetailPage({
         >
           ← Students
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">{student.name}</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title mt-2">{student.name}</h1>
+        <p className="mt-1 page-help">
           {student.grade} · {student.school} · {ENGLISH_LEVEL_LABELS[student.englishLevel]}
         </p>
         <p className="mt-1 text-xs text-shine-charcoal/60">
@@ -64,14 +64,14 @@ export default async function AdminStudentDetailPage({
       <div className={`space-y-4 ${cardClass}`}>
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Academic year enrolments</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Status is year-specific. New enrolments start as Trial; Trial becomes Active after the
             configured number of confirmed attendances.
           </p>
         </div>
 
         {student.enrolments.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">Not enrolled in any academic year yet.</p>
+          <p className="page-help">Not enrolled in any academic year yet.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {student.enrolments.map((enrolment) => (
@@ -111,7 +111,7 @@ export default async function AdminStudentDetailPage({
         />
       </div>
 
-      <div className="rounded-2xl border border-shine-sky bg-white p-5 text-sm text-shine-charcoal/70 shadow-sm">
+      <div className="card page-help">
         Attendance progress, notes and pairing history will appear here in later milestones.
       </div>
     </section>

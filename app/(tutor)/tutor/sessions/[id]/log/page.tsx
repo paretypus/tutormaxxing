@@ -35,8 +35,8 @@ export default async function TutorLogSessionPage({ params }: { params: Promise<
         >
           ← Back to session
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">Log session</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title mt-2">Log session</h1>
+        <p className="mt-1 page-help">
           {formatIsoDate(detail.session.date)} ·{" "}
           {formatTimeRange(detail.session.startTime, detail.session.endTime)} ·{" "}
           {detail.session.academicYearName}
@@ -45,7 +45,7 @@ export default async function TutorLogSessionPage({ params }: { params: Promise<
 
       {!detail.canEdit ? (
         <div className={`space-y-2 ${cardClass}`}>
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             This session is read-only. Historical academic years cannot be edited, or you are no
             longer an active tutor for this year.
           </p>

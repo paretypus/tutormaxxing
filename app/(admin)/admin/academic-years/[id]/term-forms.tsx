@@ -30,7 +30,7 @@ export function CreateTermForm({ academicYearId }: { academicYearId: string }) {
       ref={formRef}
       action={formAction}
       noValidate
-      className="space-y-3 rounded-xl border border-shine-sky bg-shine-mist/60 p-4"
+      className="inset space-y-3"
     >
       <input type="hidden" name="academicYearId" value={academicYearId} />
       <h3 className="text-sm font-semibold text-shine-charcoal">Add term</h3>

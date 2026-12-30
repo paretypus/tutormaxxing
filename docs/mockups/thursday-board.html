@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thursday session board</title>
+  <style>
+    @font-face {
+      font-family: "Figtree";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/figtree-latin.woff2") format("woff2");
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #ececec; color: #111; font: 16px/1.45 Figtree, sans-serif; }
+    .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    h1 { margin: 0 0 10px; font-size: 2rem; letter-spacing: -0.03em; }
+    h2 { margin: 28px 0 8px; font-size: 1.15rem; }
+    .lead { max-width: 42rem; margin: 0 0 22px; color: #333; }
+    .back { display: inline-flex; margin-bottom: 16px; color: #111; font-weight: 600; text-decoration: none; }
+    .switch, .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 10px 18px; border: 0; background: #111; color: #fff;
+      font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .switch button, .roles button { background: #fff; color: #111; }
+    .switch button[aria-pressed="true"], .roles button[aria-pressed="true"] { background: #111; color: #fff; }
+    button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+    .stage { padding: 18px; background: #f7f7f7; }
+    .stage-label { margin: 0 0 12px; font-size: 0.92rem; }
+    .phone { width: min(100%, 390px); margin: 0 auto; min-height: 760px; background: #f4f4f4; position: relative; padding-bottom: 72px; }
+    .desktop { display: grid; grid-template-columns: 220px 1fr; min-height: 560px; background: #f4f4f4; }
+    .side { padding: 22px 14px; background: #fff; }
+    .brand { margin: 0; font-weight: 700; }
+    .who { margin: 8px 0 0; font-size: 0.92rem; }
+    .nav a { display: block; margin-top: 4px; padding: 10px 12px; color: #111; text-decoration: none; }
+    .nav a[aria-current="page"] { background: #c6e8fa; font-weight: 700; }
+    .app { padding: 22px 20px 28px; }
+    .title { margin: 0 0 14px; font-size: 2rem; letter-spacing: -0.04em; line-height: 1.05; }
+    .board { padding: 20px; background: #ffdf59; }
+    .board p { margin: 0 0 8px; }
+    .when { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; }
+    .board .btn { width: 100%; margin-top: 8px; }
+    .list { margin-top: 16px; background: #fff; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #ddd; }
+    .row:last-child { border-bottom: 0; }
+    .row strong { display: block; }
+    .row span { display: block; font-size: 0.92rem; }
+    .top { display: flex; justify-content: space-between; padding: 22px 20px 8px; }
+    .phone .app { padding-top: 8px; }
+    .phone-nav { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; }
+    .phone-nav span { padding: 14px 4px 22px; text-align: center; font-size: 12px; }
+    .phone-nav .on { background: #c6e8fa; font-weight: 700; }
+    .bar { height: 8px; margin: 10px 0; background: #e6e6e6; }
+    .bar span { display: block; height: 100%; background: #111; }
+    @media (max-width: 800px) {
+      .desktop { grid-template-columns: 1fr; }
+      .side { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Thursday session board</h1>
+    <p class="lead">You picked this direction. Home leads with the current Thursday session or the waiting decision. Black, yellow, white, and sky. The live app is unchanged.</p>
+
+    <div class="switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="roles" id="roles">
+      <button type="button" data-role="admin" aria-pressed="true">Admin</button>
+      <button type="button" data-role="tutor" aria-pressed="false">Tutor</button>
+      <button type="button" data-role="student" aria-pressed="false">Student</button>
+    </div>
+
+    <section class="stage" id="admin-desk">
+      <p class="stage-label">Admin home on a computer</p>
+      <div class="desktop">
+        <aside class="side">
+          <p class="brand">SHINE Tutoring</p>
+          <p class="who">Sample admin</p>
+          <nav class="nav" aria-label="Admin">
+            <a href="#" aria-current="page">Home</a>
+            <a href="#">Academic years</a>
+            <a href="#">Sessions</a>
+            <a href="#">Tutors</a>
+            <a href="#">Students</a>
+            <a href="#">Availability</a>
+            <a href="#">Pairings</a>
+            <a href="#">Attendance</a>
+            <a href="#">Change requests</a>
+            <a href="#">Accounts</a>
+          </nav>
+        </aside>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">3 change requests<br>need a decision</p>
+            <p>The schedule stays the same until you approve a request.</p>
+            <a class="btn" href="#">Review requests</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>Next session</strong><span>Thursday 8 January, 7:00 PM to 8:00 PM</span></div><span>Open</span></div>
+            <div class="row"><div><strong>Availability</strong><span>3 tutors have not sent their days</span></div><span>Open</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="admin-phone" hidden>
+      <p class="stage-label">Admin home on a phone</p>
+      <div class="phone">
+        <div class="top"><p class="brand">SHINE Tutoring</p><p class="who">Sample admin</p></div>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">3 change requests<br>need a decision</p>
+            <p>The schedule stays the same until you approve a request.</p>
+            <a class="btn" href="#">Review requests</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>Next session</strong><span>Thursday 8 January, 7:00 PM</span></div><span>Open</span></div>
+          </div>
+        </div>
+        <nav class="phone-nav" aria-label="Admin"><span class="on">Home</span><span>Sessions</span><span>Students</span><span>More</span></nav>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-desk" hidden>
+      <p class="stage-label">Tutor home on a computer</p>
+      <div class="desktop">
+        <aside class="side">
+          <p class="brand">SHINE Tutoring</p>
+          <p class="who">Sample tutor</p>
+          <nav class="nav" aria-label="Tutor">
+            <a href="#" aria-current="page">Home</a>
+            <a href="#">My days</a>
+            <a href="#">Upcoming sessions</a>
+            <a href="#">Past sessions</a>
+            <a href="#">Change requests</a>
+          </nav>
+        </aside>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+            <p>4 students are assigned to you.</p>
+            <p>Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+            <a class="btn" href="#">Log session</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>January days</strong><span>3 marked. 1 more needed.</span></div><span>Open</span></div>
+            <div class="row"><div><strong>Change requests</strong><span>None waiting</span></div><span>Open</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-phone" hidden>
+      <p class="stage-label">Tutor home on a phone</p>
+      <div class="phone">
+        <div class="top"><p class="brand">SHINE Tutoring</p><p class="who">Sample tutor</p></div>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+            <p>4 students are assigned to you.</p>
+            <p>Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+            <a class="btn" href="#">Log session</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>January days</strong><span>3 marked. 1 more needed.</span></div><span>Open</span></div>
+            <div class="row"><div><strong>Change requests</strong><span>None waiting</span></div><span>Open</span></div>
+          </div>
+        </div>
+        <nav class="phone-nav" aria-label="Tutor"><span class="on">Home</span><span>My days</span><span>Sessions</span><span>More</span></nav>
+      </div>
+    </section>
+
+    <section class="stage" id="student-desk" hidden>
+      <p class="stage-label">Student home on a computer</p>
+      <div class="desktop">
+        <aside class="side">
+          <p class="brand">SHINE Tutoring</p>
+          <p class="who">Sample student</p>
+          <nav class="nav" aria-label="Student">
+            <a href="#" aria-current="page">Home</a>
+            <a href="#">Academic years</a>
+            <a href="#">Sessions</a>
+            <a href="#">Attendance</a>
+          </nav>
+        </aside>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+            <p>Tutor: Sample tutor</p>
+            <a class="btn" href="#">Open session</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>Term 1 attendance</strong><span>On track</span><span>You attended 8 of 10 required sessions.</span><span>The target is 80 percent.</span><div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="student-phone" hidden>
+      <p class="stage-label">Student home on a phone</p>
+      <div class="phone">
+        <div class="top"><p class="brand">SHINE Tutoring</p><p class="who">Sample student</p></div>
+        <div class="app">
+          <h2 class="title">This Thursday</h2>
+          <section class="board">
+            <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+            <p>Tutor: Sample tutor</p>
+            <a class="btn" href="#">Open session</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>Term 1 attendance</strong><span>On track</span><span>You attended 8 of 10 required sessions.</span><span>The target is 80 percent.</span><div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div></div></div>
+          </div>
+        </div>
+        <nav class="phone-nav" aria-label="Student"><span class="on">Home</span><span>Sessions</span><span>Attendance</span><span>More</span></nav>
+      </div>
+    </section>
+  </main>
+  <script>
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const roleButtons = document.querySelectorAll("#roles button");
+    let role = "admin";
+    let phoneMode = false;
+    const hash = location.hash.replace("#", "");
+    if (["admin", "tutor", "student"].includes(hash.split("-")[0])) {
+      role = hash.split("-")[0];
+      phoneMode = hash.endsWith("-phone");
+    }
+    function show() {
+      ["admin", "tutor", "student"].forEach((name) => {
+        document.getElementById(name + "-desk").hidden = !(name === role && !phoneMode);
+        document.getElementById(name + "-phone").hidden = !(name === role && phoneMode);
+      });
+    }
+    desk.addEventListener("click", () => {
+      phoneMode = false;
+      desk.setAttribute("aria-pressed", "true");
+      phone.setAttribute("aria-pressed", "false");
+      show();
+    });
+    phone.addEventListener("click", () => {
+      phoneMode = true;
+      desk.setAttribute("aria-pressed", "false");
+      phone.setAttribute("aria-pressed", "true");
+      show();
+    });
+    roleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        role = button.dataset.role;
+        roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        show();
+      });
+    });
+    roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.role === role)));
+    desk.setAttribute("aria-pressed", String(!phoneMode));
+    phone.setAttribute("aria-pressed", String(phoneMode));
+    show();
+  </script>
+</body>
+</html>

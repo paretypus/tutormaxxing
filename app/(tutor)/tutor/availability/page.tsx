@@ -45,8 +45,8 @@ export default async function TutorAvailabilityPage({
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <h1 className="page-title">Availability</h1>
+          <p className={`${cardClass} page-help`}>
             Your tutor profile is not set up yet. Contact a SHINE administrator.
           </p>
         </section>
@@ -58,8 +58,8 @@ export default async function TutorAvailabilityPage({
   if (years.length === 0) {
     return (
       <section className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <h1 className="page-title">Availability</h1>
+        <p className={`${cardClass} page-help`}>
           You are not assigned to an active academic year yet. Contact a SHINE administrator.
         </p>
       </section>
@@ -76,8 +76,8 @@ export default async function TutorAvailabilityPage({
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>{error.message}</p>
+          <h1 className="page-title">Availability</h1>
+          <p className={`${cardClass} page-help`}>{error.message}</p>
         </section>
       );
     }
@@ -90,8 +90,8 @@ export default async function TutorAvailabilityPage({
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Availability</h1>
+        <p className="mt-1 page-help">
           Select the days you can tutor and submit your availability for the month. Being available
           on a day covers all sessions scheduled on that day.
         </p>
@@ -140,7 +140,7 @@ export default async function TutorAvailabilityPage({
       </form>
 
       {calendar.year.status !== "ACTIVE" ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           {calendar.year.name} is {calendar.year.status.toLowerCase()} and read-only. Availability
           can only be changed for an active academic year.
         </p>
@@ -155,7 +155,7 @@ export default async function TutorAvailabilityPage({
             {submissionStatusLabel(calendar)}
           </span>
         </div>
-        <p className="text-sm text-shine-charcoal/70">
+        <p className="page-help">
           Selected {calendar.commitment.selectedSessions} available{" "}
           {calendar.commitment.selectedSessions === 1 ? "day" : "days"} · Monthly minimum{" "}
           {calendar.minimumSessions} sessions
@@ -174,7 +174,7 @@ export default async function TutorAvailabilityPage({
       </div>
 
       {calendar.days.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           No sessions are configured for {formatMonthLabel(calendar.month)} in {calendar.year.name}.
         </p>
       ) : calendar.canEdit ? (
@@ -201,7 +201,7 @@ export default async function TutorAvailabilityPage({
             <h2 className="text-lg font-semibold text-shine-charcoal">
               Your availability for {formatMonthLabel(calendar.month)}
             </h2>
-            <p className="mt-1 text-sm text-shine-charcoal/70">
+            <p className="mt-1 page-help">
               Submitted availability is read-only. Use the change request form below to ask for a
               change.
             </p>

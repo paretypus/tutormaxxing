@@ -254,7 +254,7 @@ test("tutor logs attendance without notes, completes notes, student activates an
 
     await login(page, studentEmail, password);
     await expect(page).toHaveURL(/\/student\/dashboard$/);
-    await expect(page.getByText(studentName, { exact: true }).first()).toBeVisible();
+    await expect(page.locator("main").getByText(studentName)).toBeVisible();
     await expect(page.getByText(new RegExp(`Assigned tutor: ${tutorName}`))).toBeVisible();
     await expect(
       page.getByText(
@@ -272,12 +272,9 @@ test("tutor logs attendance without notes, completes notes, student activates an
 
     await page.getByRole("link", { name: "My Attendance", exact: true }).click();
     await expect(page).toHaveURL(/\/student\/attendance$/);
-    await expect(page.getByText("E2E Term")).toBeVisible();
-    await expect(
-      page.getByText(
-        "100% attendance · 2 of 2 required attendances (2 eligible sessions, target 80%)",
-      ),
-    ).toBeVisible();
+    await expect(page.getByText("E2E Term", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 of 2 sessions attended. Target is 80%.")).toBeVisible();
+    await expect(page.getByText("On track")).toBeVisible();
     await expect(page.getByText("Present")).toHaveCount(2);
     await expect(page.getByText("Fractions")).toHaveCount(0);
   } finally {

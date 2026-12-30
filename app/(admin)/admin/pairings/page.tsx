@@ -31,8 +31,8 @@ export default async function AdminPairingsPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Pairings</h1>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <h1 className="page-title">Pairings</h1>
+          <p className="mt-1 page-help">
             Select a session to pair enrolled students with available tutors.
           </p>
         </div>
@@ -43,7 +43,7 @@ export default async function AdminPairingsPage() {
 
       {sessions.length === 0 ? (
         <div className={cardClass}>
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             No sessions exist yet. Create sessions and tutor availability before pairing.
           </p>
           <Link
@@ -65,7 +65,7 @@ export default async function AdminPairingsPage() {
                   >
                     {formatIsoDate(session.date)}
                   </Link>
-                  <p className="mt-1 text-sm text-shine-charcoal/70">
+                  <p className="mt-1 page-help">
                     {formatTimeRange(session.startTime, session.endTime)} ·{" "}
                     {session.academicYearName}
                   </p>
@@ -81,7 +81,7 @@ export default async function AdminPairingsPage() {
                   </span>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-shine-charcoal/70">
+              <p className="mt-3 page-help">
                 {session.assignedCount} of {session.capacity} students paired
               </p>
               <Link

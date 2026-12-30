@@ -50,8 +50,8 @@ export default async function TutorChangeRequestsPage() {
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Change Requests</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>{error.message}</p>
+          <h1 className="page-title">Change Requests</h1>
+          <p className={`${cardClass} page-help`}>{error.message}</p>
         </section>
       );
     }
@@ -170,8 +170,8 @@ export default async function TutorChangeRequestsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Change Requests</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Change Requests</h1>
+        <p className="mt-1 page-help">
           Your availability change and cancellation requests. Official availability changes happen
           only after admin approval.
         </p>
@@ -182,7 +182,7 @@ export default async function TutorChangeRequestsPage() {
           Pending review ({pending.length})
         </h2>
         {pending.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <p className={`${cardClass} page-help`}>
             No pending requests. Open Availability to request a change or cancellation.
           </p>
         ) : (
@@ -193,7 +193,7 @@ export default async function TutorChangeRequestsPage() {
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-shine-charcoal">History ({history.length})</h2>
         {history.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>No reviewed requests yet.</p>
+          <p className={`${cardClass} page-help`}>No reviewed requests yet.</p>
         ) : (
           <ul className="space-y-3">{history.map(renderRequest)}</ul>
         )}

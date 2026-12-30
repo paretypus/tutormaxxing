@@ -311,17 +311,17 @@ export function BulkSessionForm({
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-shine-sky bg-shine-mist/50 p-4">
+        <div className="inset space-y-2">
           <h3 className="text-sm font-semibold text-shine-charcoal">Preview</h3>
           {!isValidIsoDate(startDate) || !isValidIsoDate(endDate) || endDate < startDate ? (
-            <p className="text-sm text-shine-charcoal/70">Enter a valid date range.</p>
+            <p className="page-help">Enter a valid date range.</p>
           ) : weekdays.length === 0 ? (
-            <p className="text-sm text-shine-charcoal/70">
+            <p className="page-help">
               Select at least one weekday to preview sessions.
             </p>
           ) : (
             <>
-              <p className="text-sm text-shine-charcoal/80">
+              <p className="page-help">
                 Preview: {previewCount} session{previewCount === 1 ? "" : "s"} across{" "}
                 {previewDates.length} day{previewDates.length === 1 ? "" : "s"}
               </p>

@@ -17,16 +17,16 @@ export default async function AdminAttendancePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">
+        <h1 className="page-title">
           Attendance &amp; notes
         </h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <p className="mt-1 page-help">
           Session attendance summaries, admin overrides and missing tutor notes.
         </p>
       </div>
 
       {sessions.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           No sessions have been created yet.
         </p>
       ) : (
@@ -41,7 +41,7 @@ export default async function AdminAttendancePage() {
                   >
                     {formatIsoDate(session.date)}
                   </Link>
-                  <p className="mt-1 text-sm text-shine-charcoal/70">
+                  <p className="mt-1 page-help">
                     {formatTimeRange(session.startTime, session.endTime)} ·{" "}
                     {session.academicYearName}
                   </p>
@@ -56,7 +56,7 @@ export default async function AdminAttendancePage() {
                   <SessionStatusBadge status={session.status} />
                 </div>
               </div>
-              <p className="text-sm text-shine-charcoal/70">
+              <p className="page-help">
                 {session.pairedStudents} paired student
                 {session.pairedStudents === 1 ? "" : "s"} · Present {session.presentCount} · Absent{" "}
                 {session.absentCount} · Not recorded {session.notRecordedCount}

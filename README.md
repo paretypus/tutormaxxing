@@ -19,6 +19,12 @@ Milestones 0–7 (foundation, identity, academic years/sessions, tutor & student
 
 Sign in with the seeded admin account from `.env` (`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; local default `admin@shine.local`).
 
+## Continue from here
+
+The live app now uses the Sky ground UI. Signed-in screens and sign-in share Plus Jakarta Sans, royal headings, mist page ground, white cards, and pill buttons. The nav label is Home. Follow [`DESIGN.md`](DESIGN.md) and [`PRODUCT.md`](PRODUCT.md) for visual and product rules. Reviewed mockups live in [`docs/mockups/sky-screens.html`](docs/mockups/sky-screens.html).
+
+If you are continuing with an agent, the project skills are Impeccable (`.opencode/skills/impeccable/`) and Unslop (`.agents/skills/unslop/`). Restore locked skills with `npx skills experimental_install` when needed. Next product work is Milestone 8: notifications and the background worker.
+
 ## Prerequisites
 
 - Node.js 20.9+

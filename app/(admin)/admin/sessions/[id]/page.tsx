@@ -82,12 +82,12 @@ export default async function AdminSessionDetailPage({
           </Link>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">
+          <h1 className="page-title">
             {formatIsoDate(session.date)}
           </h1>
           <SessionStatusBadge status={session.status} />
         </div>
-        <dl className="mt-3 grid gap-2 text-sm text-shine-charcoal/80 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-3 grid gap-2 page-help sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="text-xs text-shine-charcoal/60">Time</dt>
             <dd>{formatTimeRange(session.startTime, session.endTime)}</dd>
@@ -127,10 +127,10 @@ export default async function AdminSessionDetailPage({
         terms={terms.map((term) => ({ id: term.id, name: term.name }))}
       />
 
-      <div className="space-y-4 rounded-2xl border border-shine-sky bg-white p-5 shadow-sm">
+      <div className="card space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Attendance &amp; notes</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Effective attendance applies admin overrides. Tutor notes are read-only here and are
             never edited in place.
           </p>
@@ -166,7 +166,7 @@ export default async function AdminSessionDetailPage({
         </dl>
 
         {attendanceDetail.students.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             No confirmed pairings for this session yet.{" "}
             <Link
               href={`/admin/sessions/${session.id}/pairings`}
@@ -180,7 +180,7 @@ export default async function AdminSessionDetailPage({
             {attendanceDetail.students.map((student) => (
               <li
                 key={student.enrolmentId}
-                className="space-y-3 rounded-xl border border-shine-sky bg-shine-mist/30 p-4"
+                className="inset space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -230,7 +230,7 @@ export default async function AdminSessionDetailPage({
                 <div className="space-y-2">
                   <h3 className="text-sm font-semibold text-shine-charcoal">Tutor notes</h3>
                   {student.notes.length === 0 ? (
-                    <p className="text-sm text-shine-charcoal/70">
+                    <p className="page-help">
                       No tutor notes have been submitted for this student.
                     </p>
                   ) : (
@@ -238,7 +238,7 @@ export default async function AdminSessionDetailPage({
                       {student.notes.map((note) => (
                         <li
                           key={note.id}
-                          className="rounded-lg border border-shine-sky bg-white p-3 text-sm"
+                          className="inset text-sm"
                         >
                           <p className="text-xs text-shine-charcoal/60">
                             {note.tutorName} · {formatBusinessDate(note.updatedAt)}
@@ -284,15 +284,15 @@ export default async function AdminSessionDetailPage({
         )}
       </div>
 
-      <div className="space-y-4 rounded-2xl border border-shine-sky bg-white p-5 shadow-sm">
+      <div className="card space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Admin notes</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Separate from tutor notes. Tutor notes are preserved unchanged.
           </p>
         </div>
         {attendanceDetail.adminNotes.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">No admin notes yet.</p>
+          <p className="page-help">No admin notes yet.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {attendanceDetail.adminNotes.map((note) => (
@@ -308,15 +308,15 @@ export default async function AdminSessionDetailPage({
         <AddAdminNoteForm sessionId={session.id} />
       </div>
 
-      <div className="space-y-4 rounded-2xl border border-shine-sky bg-white p-5 shadow-sm">
+      <div className="card space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Session change history</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Official schedule changes applied after admin approval.
           </p>
         </div>
         {changeHistory.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">No session changes recorded yet.</p>
+          <p className="page-help">No session changes recorded yet.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {changeHistory.map((entry) => (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { listAdminChangeRequests } from "@/src/modules/change-requests";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
 
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
 
 export default async function AdminDashboardPage() {
   const actor = await requireRoleForPage("ADMIN");
+  const requests = await listAdminChangeRequests(actor);
+  const pendingCount = requests.filter((request) => request.status === "PENDING").length;
 
-  const cards = [
+  const links = [
     {
       href: ROUTES.adminAcademicYears,
       title: "Academic years",
@@ -59,25 +62,58 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Admin dashboard</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
-          Signed in as {actor.displayName}. Programme tools will appear here as milestones land.
-        </p>
+        <h1 className="page-title">Admin dashboard</h1>
+        <p className="page-help">Signed in as {actor.displayName}.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => (
-          <Link
-            key={card.href}
-            href={card.href}
-            className="rounded-2xl border border-shine-sky bg-white p-5 shadow-sm transition hover:border-shine-royal"
-          >
-            <h2 className="text-base font-semibold text-shine-charcoal">{card.title}</h2>
-            <p className="mt-1 text-sm text-shine-charcoal/70">{card.description}</p>
-          </Link>
-        ))}
+      {pendingCount > 0 ? (
+        <div className="feature">
+          <div className="flex flex-wrap gap-2">
+            <span className="chip">Needs attention</span>
+            <span className="chip chip-yellow">
+              {pendingCount} {pendingCount === 1 ? "request" : "requests"}
+            </span>
+          </div>
+          <div className="feature-inner">
+            <h2 className="page-title">
+              {pendingCount === 1
+                ? "1 request is waiting for approval"
+                : `${pendingCount} requests are waiting for approval`}
+            </h2>
+            <p className="page-help">Review schedule and availability changes before they take effect.</p>
+            <div style={{ marginTop: 14 }}>
+              <Link href={ROUTES.adminChangeRequests} className="btn">
+                Review requests
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="card">
+          <h2 className="page-title">Nothing waiting for approval</h2>
+          <p className="page-help">Open a programme tool below when you need to make a change.</p>
+        </div>
+      )}
+
+      <div className="card">
+        <ul className="m-0 list-none p-0">
+          {links.map((item) => (
+            <li
+              key={item.href}
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(7,84,165,0.12)] py-3.5 last:border-b-0"
+            >
+              <div>
+                <p className="m-0 font-bold">{item.title}</p>
+                <p className="page-help">{item.description}</p>
+              </div>
+              <Link href={item.href} className="btn btn-soft">
+                Open
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

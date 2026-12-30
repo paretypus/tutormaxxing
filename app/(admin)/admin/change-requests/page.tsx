@@ -147,7 +147,7 @@ function RequestDetails({ request }: { request: AdminChangeRequestView }) {
             {request.flags.map((flag) => (
               <li
                 key={flag.id}
-                className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-shine-sky bg-shine-mist/40 p-3"
+                className="inset flex flex-wrap items-start justify-between gap-2"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ function RequestDetails({ request }: { request: AdminChangeRequestView }) {
       {request.adminNote ? (
         <div>
           <h3 className="text-sm font-semibold text-shine-charcoal">Admin note</h3>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-shine-charcoal/80">
+          <p className="mt-1 whitespace-pre-wrap page-help">
             {request.adminNote}
           </p>
         </div>
@@ -222,8 +222,8 @@ export default async function AdminChangeRequestsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Change Requests</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Change Requests</h1>
+        <p className="mt-1 page-help">
           Review reschedule, cancellation and availability change requests. Official schedule and
           availability changes happen only after approval.
         </p>
@@ -234,7 +234,7 @@ export default async function AdminChangeRequestsPage() {
           Pending review ({pending.length})
         </h2>
         {pending.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <p className={`${cardClass} page-help`}>
             No pending change requests.
           </p>
         ) : (
@@ -256,7 +256,7 @@ export default async function AdminChangeRequestsPage() {
           Reviewed history ({history.length})
         </h2>
         {history.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>No reviewed requests yet.</p>
+          <p className={`${cardClass} page-help`}>No reviewed requests yet.</p>
         ) : (
           <ul className="space-y-4">
             {history.map((request) => (

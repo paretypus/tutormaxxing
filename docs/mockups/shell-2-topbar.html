@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shell 2: Frosted top bar and Menu</title>
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Shell 2: Frosted top bar + Menu</h1>
+    <p class="lead">A modern top header with blur. On a phone, Menu opens a rounded panel instead of a long row of links.</p>
+
+    <div class="preview-switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+
+    <section class="stage" id="desktop-view">
+      <p class="stage-label">Admin on a computer</p>
+      <div class="desktop">
+        <div class="frost">
+          <p class="brand">SHINE Tutoring</p>
+          <span class="who">Sample admin · <a href="#">Sign out</a></span>
+        </div>
+        <nav class="nav" aria-label="Admin" style="display:flex; flex-wrap:wrap; gap:6px; padding:12px 16px;">
+          <a href="#" aria-current="page">Home</a>
+          <a href="#">Programme years</a>
+          <a href="#">Sessions</a>
+          <a href="#">Tutors</a>
+          <a href="#">Students</a>
+          <a href="#">Tutor availability</a>
+          <a href="#">Match students and tutors</a>
+          <a href="#">Attendance</a>
+          <a href="#">Requests to change a day</a>
+          <a href="#">Accounts</a>
+        </nav>
+        <div class="app-pad">
+          <div class="card">
+            <h2 class="page-title">Home</h2>
+            <p class="help">3 tutors have not sent January availability. 1 request is waiting for approval.</p>
+            <a class="btn" href="#">Review request</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="phone-view" hidden>
+      <p class="stage-label">Tutor on a phone</p>
+      <div class="phone">
+        <div class="frost">
+          <p class="brand">SHINE</p>
+          <button type="button" class="btn-soft" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+        </div>
+        <nav class="menu-panel nav" id="menu" aria-label="Tutor">
+          <a href="#" aria-current="page">Home</a>
+          <a href="#">Days I can tutor</a>
+          <a href="#">Upcoming sessions</a>
+          <a href="#">Past sessions</a>
+          <a href="#">Requests to change a day</a>
+          <a href="#">Sign out</a>
+        </nav>
+        <div class="app-pad">
+          <div class="card">
+            <h2 class="page-title">Home</h2>
+            <p class="help">Next session: Thursday 8 January, 7:00–8:00 PM.</p>
+            <a class="btn" href="#">Open session</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const desktopView = document.getElementById("desktop-view");
+    const phoneView = document.getElementById("phone-view");
+    const menuBtn = document.getElementById("menu-btn");
+    const menu = document.getElementById("menu");
+    function show(which) {
+      const isPhone = which === "phone";
+      phoneView.hidden = !isPhone;
+      desktopView.hidden = isPhone;
+      phone.setAttribute("aria-pressed", String(isPhone));
+      desk.setAttribute("aria-pressed", String(!isPhone));
+    }
+    desk.addEventListener("click", () => show("desk"));
+    phone.addEventListener("click", () => show("phone"));
+    menuBtn.addEventListener("click", () => {
+      const open = menu.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  </script>
+</body>
+</html>

@@ -49,9 +49,9 @@ export default async function AdminAvailabilityPage({
   if (!overview) {
     return (
       <section className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
+        <h1 className="page-title">Availability</h1>
         <div className={cardClass}>
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             Create an academic year and assign tutors before reviewing availability.
           </p>
           <Link
@@ -78,8 +78,8 @@ export default async function AdminAvailabilityPage({
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Availability</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Availability</h1>
+        <p className="mt-1 page-help">
           Track submissions, outstanding responses and monthly commitment across active tutors.
         </p>
       </div>
@@ -140,7 +140,7 @@ export default async function AdminAvailabilityPage({
           <h2 className="text-lg font-semibold text-shine-charcoal">
             Tutor availability · {formatMonthLabel(overview.month)}
           </h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Monthly commitment counts available days in submitted availability against the
             configured minimum of {overview.minimumSessions} sessions per month. Being available on
             a day covers both sessions scheduled that day.
@@ -148,7 +148,7 @@ export default async function AdminAvailabilityPage({
         </div>
 
         {overview.rows.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">
+          <p className="page-help">
             No tutors are active members of this academic year yet.
           </p>
         ) : (
@@ -156,7 +156,7 @@ export default async function AdminAvailabilityPage({
             {overview.rows.map((row) => (
               <li
                 key={row.tutorProfileId}
-                className="rounded-xl border border-shine-sky bg-shine-mist/30 p-4"
+                className="inset"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -176,14 +176,14 @@ export default async function AdminAvailabilityPage({
                     ) : null}
                   </div>
                 </div>
-                <p className="mt-2 text-sm text-shine-charcoal/70">
+                <p className="mt-2 page-help">
                   {row.submissionStatus === "NONE"
                     ? "No availability submission yet."
                     : `${row.selectedCount} ${row.selectedCount === 1 ? "day" : "days"} selected${
                         row.submissionStatus === "DRAFT" ? " (draft, not submitted)" : ""
                       }.`}
                 </p>
-                <p className="mt-1 text-sm text-shine-charcoal/70">
+                <p className="mt-1 page-help">
                   Commitment: {row.commitment.selectedSessions} / {overview.minimumSessions}{" "}
                   available days (submitted)
                 </p>
@@ -209,7 +209,7 @@ export default async function AdminAvailabilityPage({
           <h2 className="text-lg font-semibold text-shine-charcoal">
             Pending availability change requests
           </h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Tutor requests to change submitted availability.{" "}
             <Link
               href={ROUTES.adminChangeRequests}
@@ -221,7 +221,7 @@ export default async function AdminAvailabilityPage({
         </div>
 
         {pendingRequests.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">No pending availability change requests.</p>
+          <p className="page-help">No pending availability change requests.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {pendingRequests.map((request) => (
@@ -235,13 +235,13 @@ export default async function AdminAvailabilityPage({
                     {request.requestedAvailability ? "Mark as available" : "Mark as unavailable"}
                   </span>
                 </div>
-                <p className="mt-2 text-sm text-shine-charcoal/70">
+                <p className="mt-2 page-help">
                   {request.academicYearName} · {formatIsoDate(request.date)}
                   {request.startTime && request.endTime
                     ? ` · ${formatTimeRange(request.startTime, request.endTime)}`
                     : ""}
                 </p>
-                <p className="mt-1 text-sm text-shine-charcoal/80">Reason: {request.reason}</p>
+                <p className="mt-1 page-help">Reason: {request.reason}</p>
               </li>
             ))}
           </ul>

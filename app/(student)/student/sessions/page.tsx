@@ -20,8 +20,8 @@ export default async function StudentSessionsPage() {
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">My Sessions</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <h1 className="page-title">My Sessions</h1>
+          <p className={`${cardClass} page-help`}>
             Your student profile is not set up yet. Contact a SHINE administrator.
           </p>
         </section>
@@ -42,7 +42,7 @@ export default async function StudentSessionsPage() {
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-shine-charcoal">{title}</h2>
         {sessions.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>{emptyMessage}</p>
+          <p className={`${cardClass} page-help`}>{emptyMessage}</p>
         ) : (
           <ul className="space-y-3">
             {sessions.map((session) => (
@@ -71,8 +71,8 @@ export default async function StudentSessionsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">My Sessions</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">My Sessions</h1>
+        <p className="mt-1 page-help">
           Your assigned tutoring sessions. Tutor notes are private and not shown here.
         </p>
       </div>

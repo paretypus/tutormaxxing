@@ -138,7 +138,7 @@ export function SessionLogForm({
       <FormSuccess message={success ?? undefined} />
       <FieldError id="session-log-error" message={fieldErrors.entries} />
 
-      <p className="text-sm text-shine-charcoal/70">
+      <p className="page-help">
         All note prompts are optional. You can save attendance without completing notes; the log
         stays marked as notes required and can be reopened later.
       </p>
@@ -160,10 +160,7 @@ export function SessionLogForm({
             <p className="-mt-2 text-xs text-shine-charcoal/60">{student.grade}</p>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor={`present-${student.enrolmentId}`}
-                className="flex items-center gap-2 text-sm font-medium text-shine-charcoal"
-              >
+              <label htmlFor={`present-${student.enrolmentId}`} className="check">
                 <input
                   id={`present-${student.enrolmentId}`}
                   type="checkbox"
@@ -173,9 +170,9 @@ export function SessionLogForm({
                     updateEntry(student.enrolmentId, { present: event.target.checked })
                   }
                   aria-label={`${student.name}: present`}
-                  className="size-4 accent-shine-royal disabled:cursor-not-allowed"
+                  className="disabled:cursor-not-allowed"
                 />
-                Student present
+                Present
               </label>
               {isOverride ? (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">

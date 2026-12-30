@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cardClass } from "@/components/forms/styles";
 import {
   getStudentAttendanceRecords,
   getStudentProfileSummary,
@@ -32,8 +31,8 @@ export default async function StudentDashboardPage() {
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Student dashboard</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <h1 className="page-title">Student dashboard</h1>
+          <p className="card page-help">
             Your student profile is not set up yet. Contact a SHINE administrator.
           </p>
         </section>
@@ -49,90 +48,76 @@ export default async function StudentDashboardPage() {
   const nextSession = upcoming[0] ?? null;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Student dashboard</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Student dashboard</h1>
+        <p className="page-help">
           {profile.studentName} · {profile.grade} · {ENGLISH_LEVEL_LABELS[profile.englishLevel]}
         </p>
       </div>
 
-      <div className={`space-y-3 ${cardClass}`}>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h2 className="text-lg font-semibold text-shine-charcoal">Next upcoming session</h2>
-          <Link
-            href={ROUTES.studentSessions}
-            className="text-sm font-medium text-shine-royal hover:underline"
-          >
-            My Sessions →
-          </Link>
-        </div>
-        {nextSession ? (
-          <div className="space-y-1 text-sm text-shine-charcoal/80">
-            <p className="text-base font-semibold text-shine-charcoal">
-              {formatIsoDate(nextSession.date)} ·{" "}
+      {nextSession ? (
+        <div className="feature">
+          <div className="flex flex-wrap gap-2">
+            <span className="chip">{formatIsoDate(nextSession.date)}</span>
+            <span className="chip">
               {formatTimeRange(nextSession.startTime, nextSession.endTime)}
-            </p>
-            <p>{nextSession.academicYearName}</p>
-            <p>Assigned tutor: {nextSession.tutorName}</p>
+            </span>
           </div>
-        ) : (
-          <p className="text-sm text-shine-charcoal/70">
-            No upcoming sessions scheduled yet. Check{" "}
-            <Link
-              href={ROUTES.studentSessions}
-              className="font-medium text-shine-royal hover:underline"
-            >
+          <div className="feature-inner">
+            <h2 className="page-title">Your next session</h2>
+            <p className="page-help">{nextSession.academicYearName}</p>
+            <p className="page-help">Assigned tutor: {nextSession.tutorName}</p>
+            <div style={{ marginTop: 14 }}>
+              <Link href={ROUTES.studentSessions} className="btn">
+                See session details
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="card">
+          <h2 className="page-title">No upcoming session yet</h2>
+          <p className="page-help">
+            Check{" "}
+            <Link href={ROUTES.studentSessions} className="font-bold">
               My Sessions
             </Link>{" "}
             for past sessions.
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-shine-charcoal">Attendance progress</h2>
-          <Link
-            href={ROUTES.studentAttendance}
-            className="text-sm font-medium text-shine-royal hover:underline"
-          >
-            My Attendance →
+          <h2 className="m-0 text-[1.05rem] font-bold tracking-[-0.02em]">Attendance progress</h2>
+          <Link href={ROUTES.studentAttendance} className="font-bold">
+            My Attendance
           </Link>
         </div>
 
         {attendanceRecords.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
-            You are not enrolled in an academic year yet.
-          </p>
+          <p className="card page-help">You are not enrolled in an academic year yet.</p>
         ) : (
           attendanceRecords.map((record) => (
-            <div key={record.enrolmentId} className={`space-y-4 ${cardClass}`}>
+            <div key={record.enrolmentId} className="card space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-semibold text-shine-charcoal">
-                  {record.academicYearName}
-                </h3>
-                <span className="rounded-full bg-shine-sky px-2.5 py-1 text-xs font-medium text-shine-royal">
-                  {STUDENT_STATUS_LABELS[record.enrolmentStatus]}
-                </span>
+                <h3 className="m-0 text-[1.05rem] font-bold">{record.academicYearName}</h3>
+                <span className="chip chip-sky">{STUDENT_STATUS_LABELS[record.enrolmentStatus]}</span>
               </div>
               {record.terms.length === 0 ? (
-                <p className="text-sm text-shine-charcoal/70">No terms configured yet.</p>
+                <p className="page-help">No terms configured yet.</p>
               ) : (
-                <ul className="space-y-4">
+                <ul className="m-0 list-none space-y-4 p-0">
                   {record.terms.map((termRecord) => {
                     const { compliance } = termRecord;
                     return (
                       <li key={termRecord.term.id} className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-medium text-shine-charcoal">
-                            {termRecord.term.name}
-                          </p>
+                          <p className="m-0 font-bold">{termRecord.term.name}</p>
                           <span
                             className={
-                              compliance.meetsRequirement
-                                ? "rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
-                                : "rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900"
+                              compliance.meetsRequirement ? "chip chip-sky" : "chip"
                             }
                           >
                             {compliance.meetsRequirement
@@ -155,7 +140,7 @@ export default async function StudentDashboardPage() {
                             }}
                           />
                         </div>
-                        <p className="text-sm text-shine-charcoal/80">
+                        <p className="page-help">
                           {compliance.attendancePercentage}% attendance ·{" "}
                           {compliance.attendedSessions} of {compliance.requiredAttendances} required
                           attendances ({compliance.eligibleSessions} eligible sessions, target{" "}

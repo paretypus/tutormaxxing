@@ -26,18 +26,12 @@ export default async function LoginPage({
   const callbackUrl = sanitizeCallbackUrl(rawCallbackUrl);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-shine-mist px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-shine-sky bg-white p-8 shadow-sm">
-        <span className="inline-flex items-center rounded-full bg-shine-yellow px-3 py-1 text-xs font-semibold tracking-wide text-shine-charcoal">
-          SHINE Tutoring
-        </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-shine-royal">Sign in</h1>
-        <p className="mt-2 text-sm text-shine-charcoal/70">
-          Use the account created for you by a SHINE administrator.
-        </p>
-        <div className="mt-6">
-          <LoginForm callbackUrl={callbackUrl} />
-        </div>
+    <main className="login-screen">
+      <div className="login">
+        <p className="login-brand">SHINE Tutoring</p>
+        <h1>Sign in</h1>
+        <p className="login-help">Use the account a SHINE administrator created for you.</p>
+        <LoginForm callbackUrl={callbackUrl} />
       </div>
     </main>
   );

@@ -16,14 +16,14 @@ export default async function StudentAcademicYearsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">My academic years</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">My academic years</h1>
+        <p className="mt-1 page-help">
           Read-only record of the academic years you participated in.
         </p>
       </div>
 
       {years.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           You have not been added to any academic year yet. Contact a SHINE administrator.
         </p>
       ) : (
@@ -34,7 +34,7 @@ export default async function StudentAcademicYearsPage() {
                 <h2 className="text-base font-semibold text-shine-charcoal">{year.name}</h2>
                 <AcademicYearStatusBadge status={year.status} />
               </div>
-              <p className="mt-2 text-sm text-shine-charcoal/70">
+              <p className="mt-2 page-help">
                 {formatIsoDateRange(year.startDate, year.endDate)}
               </p>
               <p className="mt-2 text-xs text-shine-charcoal/60">Read-only historical record</p>

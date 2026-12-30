@@ -35,8 +35,8 @@ export default async function AdminStudentsPage({
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Students</h1>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <h1 className="page-title">Students</h1>
+          <p className="mt-1 page-help">
             Student profiles, year-specific enrolments and statuses.
           </p>
         </div>
@@ -140,7 +140,7 @@ export default async function AdminStudentsPage({
       </form>
 
       {students.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           No students match the current filters.
         </p>
       ) : (
@@ -156,7 +156,7 @@ export default async function AdminStudentsPage({
                 </Link>
                 <span className="text-xs text-shine-charcoal/60">{student.grade}</span>
               </div>
-              <p className="mt-1 text-sm text-shine-charcoal/70">{student.school}</p>
+              <p className="mt-1 page-help">{student.school}</p>
               <p className="mt-1 text-xs text-shine-charcoal/60">
                 {ENGLISH_LEVEL_LABELS[student.englishLevel]}
                 {student.loginEmail ? ` · ${student.loginEmail}` : " · No login account"}

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light proposal</title>
+  <style>
+    @font-face {
+      font-family: "Figtree";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/figtree-latin.woff2") format("woff2");
+    }
+    :root {
+      --sky: #c6e8fa;
+      --yellow: #ffdf59;
+      --royal: #0754a5;
+      --royal-dark: #054482;
+      --ink: #171717;
+      --mist: #f3f7fa;
+      --paper: #ffffff;
+      --muted: #4d6170;
+      --line: rgba(7, 84, 165, 0.10);
+      --font: "Figtree", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: #eef3f6;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      font-weight: 400;
+    }
+    a { color: var(--royal); }
+    .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    h1 { margin: 0 0 10px; font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+    h2 { margin: 28px 0 8px; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
+    .lead { max-width: 42rem; margin: 0 0 22px; color: var(--muted); }
+    .back { display: inline-flex; margin-bottom: 16px; color: var(--royal); font-weight: 500; text-decoration: none; }
+    .notes { display: grid; gap: 12px; margin: 0 0 28px; }
+    .notes article { padding: 16px 18px; border-radius: 20px; background: #fff; }
+    .notes h3 { margin: 0 0 6px; font-size: 1.02rem; font-weight: 600; }
+    .notes p { margin: 0; color: var(--muted); }
+    .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 28px; }
+    .type-card { padding: 18px; border-radius: 20px; background: #fff; }
+    .type-card strong { display: block; margin-bottom: 8px; font-weight: 600; }
+    .type-now .sample-title { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.03em; }
+    .type-next .sample-title { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+    .preview-switch, .role-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 10px 18px; border: 0; border-radius: 999px;
+      background: var(--royal); color: #fff; font: inherit; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn-soft { background: #eef3f6; color: var(--ink); }
+    .preview-switch button, .role-switch button { background: #fff; color: var(--ink); }
+    .preview-switch button[aria-pressed="true"], .role-switch button[aria-pressed="true"] {
+      background: var(--royal); color: #fff;
+    }
+    button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--royal); outline-offset: 2px;
+    }
+    .stage { padding: 18px; border-radius: 28px; background: rgba(255,255,255,0.55); }
+    .stage-label { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .phone {
+      width: min(100%, 390px); margin: 0 auto; overflow: hidden;
+      border-radius: 32px; background: var(--mist);
+    }
+    .desktop { overflow: hidden; padding: 0 14px 14px 0; border-radius: 24px; background: var(--mist); }
+    .phone-shell { display: flex; flex-direction: column; min-height: 720px; }
+    .phone-shell .app-pad { flex: 1; }
+    .app-pad { padding: 22px 18px 24px; }
+    .brand { margin: 0; color: var(--royal); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand span { color: var(--ink); font-weight: 500; }
+    .page-title { margin: 0 0 6px; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+    .help { margin: 0 0 16px; color: var(--muted); }
+    .mark { background: var(--yellow); padding: 0 6px; border-radius: 6px; }
+    .card { padding: 18px; border-radius: 22px; background: var(--paper); }
+    .feature { padding: 18px; border-radius: 22px; background: var(--yellow); }
+    .feature .help, .feature .page-title { color: #171717; }
+    .chip-row, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      display: inline-flex; align-items: center; min-height: 30px; padding: 4px 12px;
+      border-radius: 999px; background: rgba(255,255,255,0.7); color: var(--ink);
+      font-size: 0.86rem; font-weight: 500;
+    }
+    .chip-sky { background: var(--sky); color: var(--royal-dark); }
+    label { display: block; margin: 0 0 6px; font-weight: 500; }
+    .field { margin-bottom: 14px; }
+    input {
+      width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 16px;
+      background: #fff; font: inherit; box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .login-screen { min-height: 640px; display: grid; place-items: center; padding: 28px 18px; }
+    .login-card { width: min(100%, 420px); }
+    .shell { display: grid; min-height: 560px; }
+    .shell.with-side { grid-template-columns: 240px 1fr; }
+    .side { margin: 14px 0 14px 14px; padding: 18px 10px; border-radius: 22px; background: #fff; }
+    .who { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .nav a, .icon-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+      padding: 10px 12px; border-radius: 14px; color: var(--ink);
+      font-weight: 500; text-decoration: none;
+    }
+    .nav a[aria-current="page"] { background: var(--sky); color: var(--royal-dark); }
+    .icon {
+      width: 20px; height: 20px; flex: 0 0 20px; fill: none;
+      stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 18px 8px; background: var(--mist);
+    }
+    .task-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .task-list a {
+      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+      border-radius: 18px; background: #fff; color: inherit; text-decoration: none;
+    }
+    .task-list .copy { min-width: 0; flex: 1; }
+    .task-list strong { display: block; font-weight: 600; }
+    .task-list .meta { display: block; color: var(--muted); font-size: 0.92rem; }
+    .task-list .go { margin-left: auto; color: var(--muted); }
+    .float-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      margin: 8px 12px 14px; padding: 8px 6px; border-radius: 22px; background: #fff;
+    }
+    .float-nav a {
+      display: grid; justify-items: center; gap: 4px; padding: 8px 4px;
+      border-radius: 16px; color: var(--ink); font-size: 0.75rem; font-weight: 500; text-decoration: none;
+    }
+    .float-nav a[aria-current="page"] { background: var(--sky); color: var(--royal-dark); }
+    .bar { height: 8px; margin: 10px 0; overflow: hidden; border-radius: 999px; background: #e7eef3; }
+    .bar span { display: block; height: 100%; background: var(--royal); }
+    .warn { color: #9b2c2c; font-weight: 600; }
+    @media (max-width: 800px) {
+      .type-row { grid-template-columns: 1fr; }
+      .shell.with-side { grid-template-columns: 1fr; }
+      .side { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 19c.6-3 2.6-4.5 5-4.5S13.4 16 14 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.6c1.8.3 3.2 1.6 3.8 4.4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c.8-3.4 3.4-5 7-5s6.2 1.6 7 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13h4l2 3h4l2-3h4v6H4z"/><path d="M4 13 6.5 5h11L20 13"/></symbol>
+    <symbol id="i-days" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8 14h3M13 14h3M8 17h8"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 5.5v16"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M4.5 18c.5-2.4 2-3.6 3.5-3.6S11 15.6 11.5 18M12.5 18c.5-2.4 2-3.6 3.5-3.6s3 1.2 3.5 3.6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 7V5a1 1 0 0 1 1-1h8v16h-8a1 1 0 0 1-1-1v-2"/><path d="M4 12h10M11 8l4 4-4 4"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Light proposal</h1>
+    <p class="lead">This mockup keeps SHINE yellow, sky, royal, and Figtree. It drops heavy shadows, frosted bars, and nested cards. Icons sit beside labels so each job is easier to scan. The live app is unchanged.</p>
+
+    <h2>Branding and type</h2>
+    <div class="notes">
+      <article>
+        <h3>Keep Figtree</h3>
+        <p>Figtree already reads clearly on a phone. A second family would add weight. Keep one family and lighten how it is used.</p>
+      </article>
+      <article>
+        <h3>Use fewer bold labels</h3>
+        <p>Titles can sit at 600. Body and nav can sit at 400 or 500. Reserve 700 for the rare case that still needs it.</p>
+      </article>
+      <article>
+        <h3>Let the wordmark stay quiet</h3>
+        <p>SHINE stays royal. Tutoring sits in ink at regular weight. A yellow wash behind one key word, such as Sign in, is enough brand colour.</p>
+      </article>
+      <article>
+        <h3>Keep royal buttons</h3>
+        <p>The references use black pills. SHINE keeps royal pills, with no button shadow.</p>
+      </article>
+    </div>
+
+    <div class="type-row">
+      <div class="type-card type-now">
+        <strong>Current type, weight 700</strong>
+        <p class="sample-title">Next session</p>
+        <p>Thursday 8 January, 7:00 PM to 8:00 PM</p>
+      </div>
+      <div class="type-card type-next">
+        <strong>Proposed type, weight 600</strong>
+        <p class="sample-title">Next session</p>
+        <p>Thursday 8 January, 7:00 PM to 8:00 PM</p>
+      </div>
+    </div>
+
+    <h2>Proposed screens</h2>
+    <div class="preview-switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="role-switch" id="roles">
+      <button type="button" data-role="public" aria-pressed="true">Sign in</button>
+      <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+      <button type="button" data-role="tutor" aria-pressed="false">Tutor</button>
+      <button type="button" data-role="student" aria-pressed="false">Student</button>
+    </div>
+
+    <section class="stage" id="public-view">
+      <p class="stage-label">Sign in</p>
+      <div class="phone">
+        <div class="login-screen">
+          <div class="login-card">
+            <p class="brand">SHINE <span>Tutoring</span></p>
+            <h2 class="page-title"><span class="mark">Sign in</span> to your account</h2>
+            <p class="help">Use the account a SHINE administrator created for you.</p>
+            <div class="card">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" value="tutor@example.org">
+              </div>
+              <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" value="password">
+              </div>
+              <button type="button">Sign in</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="admin-desk" hidden>
+      <p class="stage-label">Admin home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE <span>Tutoring</span></p>
+            <p class="who" style="margin:10px 8px 0">Sample admin<br>Admin</p>
+            <nav class="nav" aria-label="Admin" style="margin-top:16px">
+              <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Academic years</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Tutors</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Students</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>Availability</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-pair"/></svg>Pairings</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Attendance</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Change requests</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Accounts</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <div class="feature" style="margin-top:14px">
+              <h3 class="page-title">3 change requests need a decision</h3>
+              <p class="help">The schedule stays the same until you approve a request.</p>
+              <a class="btn" href="#">Review requests</a>
+            </div>
+            <ul class="task-list" style="margin-top:14px">
+              <li>
+                <a href="#">
+                  <svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>
+                  <span class="copy"><strong>Next session</strong><span class="meta">Thursday 8 January, 7:00 PM to 8:00 PM</span></span>
+                  <svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg>
+                </a>
+              </li>
+              <li>
+                <a href="#">
+                  <svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>
+                  <span class="copy"><strong>Availability</strong><span class="meta">3 tutors have not sent their days</span></span>
+                  <svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="admin-phone" hidden>
+      <p class="stage-label">Admin home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="topbar">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample admin</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <div class="feature">
+            <h3 class="page-title">3 change requests need a decision</h3>
+            <p class="help">The schedule stays the same until you approve a request.</p>
+            <a class="btn" href="#">Review requests</a>
+          </div>
+          <ul class="task-list" style="margin-top:14px">
+            <li>
+              <a href="#">
+                <svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>
+                <span class="copy"><strong>Next session</strong><span class="meta">Thursday 8 January</span><span class="meta">7:00 PM to 8:00 PM</span></span>
+                <svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <nav class="float-nav" aria-label="Admin">
+          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Students</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-desk" hidden>
+      <p class="stage-label">Tutor home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE <span>Tutoring</span></p>
+            <p class="who" style="margin:10px 8px 0">Sample tutor<br>Tutor</p>
+            <nav class="nav" aria-label="Tutor" style="margin-top:16px">
+              <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>My days</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Upcoming sessions</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Past sessions</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Change requests</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <div class="feature" style="margin-top:14px">
+              <div class="chip-row" style="margin-bottom:10px">
+                <span class="chip">Thursday 8 January</span>
+                <span class="chip">7:00 PM to 8:00 PM</span>
+              </div>
+              <h3 class="page-title">Next session</h3>
+              <p class="help">4 students are assigned to you.</p>
+              <p class="help">Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+              <div class="row">
+                <a class="btn" href="#">Log session</a>
+                <a class="btn btn-soft" href="#">Open session</a>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3 class="page-title" style="font-size:1.05rem">January availability</h3>
+              <p class="help">You marked 3 days. The monthly minimum is 4 sessions.</p>
+              <p class="warn">Mark 1 more day this month.</p>
+              <a class="btn btn-soft" href="#">Open my days</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-phone" hidden>
+      <p class="stage-label">Tutor home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="topbar">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample tutor</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <div class="feature">
+            <div class="chip-row" style="margin-bottom:10px">
+              <span class="chip">Thursday 8 January</span>
+              <span class="chip">7:00 PM to 8:00 PM</span>
+            </div>
+            <h3 class="page-title">Next session</h3>
+            <p class="help">4 students are assigned to you.</p>
+            <p class="help">Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+            <div class="row">
+              <a class="btn" href="#">Log session</a>
+              <a class="btn btn-soft" href="#">Open session</a>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h3 class="page-title" style="font-size:1.05rem">January availability</h3>
+            <p class="help">You marked 3 days. The monthly minimum is 4 sessions.</p>
+            <p class="warn">Mark 1 more day this month.</p>
+            <a class="btn btn-soft" href="#">Open my days</a>
+          </div>
+        </div>
+        <nav class="float-nav" aria-label="Tutor">
+          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>My days</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="stage" id="student-desk" hidden>
+      <p class="stage-label">Student home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE <span>Tutoring</span></p>
+            <p class="who" style="margin:10px 8px 0">Sample student<br>Student</p>
+            <nav class="nav" aria-label="Student" style="margin-top:16px">
+              <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Academic years</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+              <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Attendance</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <p class="help">Sample student, Grade 5, Intermediate English</p>
+            <div class="feature">
+              <div class="chip-row" style="margin-bottom:10px">
+                <span class="chip">Thursday 8 January</span>
+                <span class="chip">7:00 PM to 8:00 PM</span>
+              </div>
+              <h3 class="page-title">Next session</h3>
+              <p class="help">Tutor: Sample tutor</p>
+              <a class="btn" href="#">Open session</a>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <div class="row" style="justify-content:space-between">
+                <h3 class="page-title" style="font-size:1.05rem;margin:0">Term 1 attendance</h3>
+                <span class="chip chip-sky">Meets requirement</span>
+              </div>
+              <div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div>
+              <p class="help">You attended 8 of 10 required sessions.</p>
+              <p class="help">The target is 80 percent.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="student-phone" hidden>
+      <p class="stage-label">Student home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="topbar">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample student</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <p class="help">Sample student, Grade 5, Intermediate English</p>
+          <div class="feature">
+            <div class="chip-row" style="margin-bottom:10px">
+              <span class="chip">Thursday 8 January</span>
+              <span class="chip">7:00 PM to 8:00 PM</span>
+            </div>
+            <h3 class="page-title">Next session</h3>
+            <p class="help">Tutor: Sample tutor</p>
+            <a class="btn" href="#">Open session</a>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <div class="row" style="justify-content:space-between">
+              <h3 class="page-title" style="font-size:1.05rem;margin:0">Term 1 attendance</h3>
+              <span class="chip chip-sky">Meets requirement</span>
+            </div>
+            <div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div>
+            <p class="help">You attended 8 of 10 required sessions.</p>
+            <p class="help">The target is 80 percent.</p>
+          </div>
+        </div>
+        <nav class="float-nav" aria-label="Student">
+          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Attendance</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <script>
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const roleButtons = document.querySelectorAll("#roles button");
+    const views = {
+      public: document.getElementById("public-view"),
+      adminDesk: document.getElementById("admin-desk"),
+      adminPhone: document.getElementById("admin-phone"),
+      tutorDesk: document.getElementById("tutor-desk"),
+      tutorPhone: document.getElementById("tutor-phone"),
+      studentDesk: document.getElementById("student-desk"),
+      studentPhone: document.getElementById("student-phone"),
+    };
+    let role = "public";
+    let phoneMode = false;
+    const hash = location.hash.replace("#", "");
+    if (["public", "admin", "tutor", "student"].includes(hash.split("-")[0])) {
+      role = hash.split("-")[0];
+      phoneMode = hash.endsWith("-phone");
+    }
+
+    function hideAll() {
+      Object.values(views).forEach((view) => { view.hidden = true; });
+    }
+
+    function show() {
+      hideAll();
+      if (role === "public") {
+        views.public.hidden = false;
+        return;
+      }
+      views[role + (phoneMode ? "Phone" : "Desk")].hidden = false;
+    }
+
+    desk.addEventListener("click", () => {
+      phoneMode = false;
+      desk.setAttribute("aria-pressed", "true");
+      phone.setAttribute("aria-pressed", "false");
+      show();
+    });
+    phone.addEventListener("click", () => {
+      phoneMode = true;
+      desk.setAttribute("aria-pressed", "false");
+      phone.setAttribute("aria-pressed", "true");
+      show();
+    });
+    roleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        role = button.dataset.role;
+        roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        show();
+      });
+    });
+    roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.role === role)));
+    desk.setAttribute("aria-pressed", String(!phoneMode));
+    phone.setAttribute("aria-pressed", String(phoneMode));
+    show();
+  </script>
+</body>
+</html>

@@ -44,12 +44,12 @@ export default async function TutorSessionDetailPage({
           </Link>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">
+          <h1 className="page-title">
             {formatIsoDate(detail.session.date)}
           </h1>
           <SessionStatusBadge status={detail.session.status} />
         </div>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <p className="mt-1 page-help">
           {formatTimeRange(detail.session.startTime, detail.session.endTime)} ·{" "}
           {detail.session.academicYearName}
         </p>
@@ -64,7 +64,7 @@ export default async function TutorSessionDetailPage({
           </Link>
         </div>
       ) : (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           This session is read-only (the academic year is not active or you are no longer an active
           tutor for it).
         </p>
@@ -73,7 +73,7 @@ export default async function TutorSessionDetailPage({
       <div className="space-y-4">
         <h2 className="text-lg font-semibold text-shine-charcoal">Students</h2>
         {detail.students.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <p className={`${cardClass} page-help`}>
             No students are assigned to you for this session.
           </p>
         ) : (
@@ -147,24 +147,24 @@ export default async function TutorSessionDetailPage({
                       </div>
                     </dl>
                   ) : (
-                    <p className="text-sm text-shine-charcoal/70">
+                    <p className="page-help">
                       No notes have been saved for this student yet.
                     </p>
                   )}
                 </div>
 
-                <details className="rounded-xl border border-shine-sky bg-shine-mist/40 p-3">
+                <details className="inset">
                   <summary className="cursor-pointer text-sm font-medium text-shine-royal">
                     Previous logs for {student.name} ({student.previousLogs.length})
                   </summary>
                   {student.previousLogs.length === 0 ? (
-                    <p className="mt-2 text-sm text-shine-charcoal/70">No previous logs.</p>
+                    <p className="mt-2 page-help">No previous logs.</p>
                   ) : (
                     <ul className="mt-3 space-y-3">
                       {student.previousLogs.map((log, index) => (
                         <li
                           key={`${log.sessionId}-${index}`}
-                          className="rounded-lg border border-shine-sky bg-white p-3 text-sm"
+                          className="inset text-sm"
                         >
                           <p className="font-medium text-shine-charcoal">
                             {formatIsoDate(log.date)} ·{" "}

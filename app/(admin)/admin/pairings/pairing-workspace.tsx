@@ -353,10 +353,10 @@ export function PairingWorkspace({
       <div className={`space-y-3 ${cardClass}`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-shine-royal">
+            <h1 className="page-title">
               Pairing workspace
             </h1>
-            <p className="mt-1 text-sm text-shine-charcoal/70">
+            <p className="mt-1 page-help">
               {formatIsoDate(session.date)} · {formatTimeRange(session.startTime, session.endTime)}{" "}
               · {session.academicYearName}
             </p>
@@ -399,7 +399,7 @@ export function PairingWorkspace({
           </p>
         ) : null}
         {cancelled ? (
-          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="alert-error">
             This session is cancelled and cannot be paired.
           </p>
         ) : null}
@@ -408,7 +408,7 @@ export function PairingWorkspace({
       {error ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="alert-error"
         >
           {error}
         </p>
@@ -416,14 +416,14 @@ export function PairingWorkspace({
       {success ? (
         <p
           role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          className="alert-success"
         >
           {success}
         </p>
       ) : null}
 
       {confirmedMode ? (
-        <p className="text-sm text-shine-charcoal/70">
+        <p className="page-help">
           Confirmed pairings: changes save immediately, notify affected users when notifications are
           enabled, and are recorded in pairing history.
         </p>
@@ -468,7 +468,7 @@ export function PairingWorkspace({
             Students ({students.length})
           </h2>
           {students.length === 0 ? (
-            <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+            <p className={`${cardClass} page-help`}>
               No active enrolled students for this academic year yet.
             </p>
           ) : (
@@ -521,7 +521,7 @@ export function PairingWorkspace({
         <section className="space-y-4">
           <h2 className="text-lg font-semibold text-shine-charcoal">Tutors ({tutors.length})</h2>
           {tutors.length === 0 ? (
-            <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+            <p className={`${cardClass} page-help`}>
               No tutors are available for this session. Tutors appear here after submitting
               availability for this date.
             </p>
@@ -537,12 +537,12 @@ export function PairingWorkspace({
       <section className={`space-y-3 ${cardClass}`}>
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Pairing history</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Who changed what and when. Previous assignments are preserved.
           </p>
         </div>
         {history.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">No pairing changes recorded yet.</p>
+          <p className="page-help">No pairing changes recorded yet.</p>
         ) : (
           <>
             <ul className="divide-y divide-shine-sky">
@@ -578,7 +578,7 @@ export function PairingWorkspace({
             role="dialog"
             aria-modal="true"
             aria-label={`${selectedStudent.name} details`}
-            className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-shine-sky bg-white p-5 shadow-2xl sm:rounded-2xl"
+            className="card relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -624,7 +624,7 @@ export function PairingWorkspace({
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">Not paired yet.</p>
+                  <p className="mt-1 page-help">Not paired yet.</p>
                 )}
               </div>
 
@@ -635,7 +635,7 @@ export function PairingWorkspace({
                     : "Assign to a tutor"}
                 </h3>
                 {tutors.length === 0 ? (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">
+                  <p className="mt-1 page-help">
                     No tutors are available for this session.
                   </p>
                 ) : (
@@ -649,7 +649,7 @@ export function PairingWorkspace({
                             type="button"
                             disabled={interactionDisabled || isCurrent}
                             onClick={() => void handleAssign(selectedStudent.enrolmentId, tutor.id)}
-                            className="flex w-full items-center justify-between gap-2 rounded-lg border border-shine-sky px-3 py-2 text-left text-sm transition hover:border-shine-royal disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inset flex w-full items-center justify-between gap-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <span className="font-medium text-shine-charcoal">
                               {tutor.displayName}
@@ -672,9 +672,9 @@ export function PairingWorkspace({
               <div>
                 <h3 className="text-sm font-semibold text-shine-charcoal">Previous tutors</h3>
                 {selectedStudent.previousTutors.length === 0 ? (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">No previous tutors.</p>
+                  <p className="mt-1 page-help">No previous tutors.</p>
                 ) : (
-                  <ul className="mt-1 space-y-1 text-sm text-shine-charcoal/80">
+                  <ul className="mt-1 space-y-1 page-help">
                     {selectedStudent.previousTutors.map((item, index) => (
                       <li key={`${item.tutorName}-${item.sessionDate}-${index}`}>
                         {item.tutorName} · {formatIsoDate(item.sessionDate)}
@@ -705,7 +705,7 @@ export function PairingWorkspace({
             role="dialog"
             aria-modal="true"
             aria-label={`${selectedTutor.displayName} details`}
-            className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-shine-sky bg-white p-5 shadow-2xl sm:rounded-2xl"
+            className="card relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -739,7 +739,7 @@ export function PairingWorkspace({
                     assignmentByStudent.get(student.enrolmentId)?.tutorProfileId ===
                     selectedTutor.id,
                 ).length === 0 ? (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">No students paired yet.</p>
+                  <p className="mt-1 page-help">No students paired yet.</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-shine-sky">
                     {students
@@ -775,7 +775,7 @@ export function PairingWorkspace({
                     assignmentByStudent.get(student.enrolmentId)?.tutorProfileId !==
                     selectedTutor.id,
                 ).length === 0 ? (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">
+                  <p className="mt-1 page-help">
                     All students are already paired with this tutor.
                   </p>
                 ) : (
@@ -796,7 +796,7 @@ export function PairingWorkspace({
                               onClick={() =>
                                 void handleAssign(student.enrolmentId, selectedTutor.id)
                               }
-                              className="flex w-full items-center justify-between gap-2 rounded-lg border border-shine-sky px-3 py-2 text-left text-sm transition hover:border-shine-royal disabled:cursor-not-allowed disabled:opacity-60"
+                              className="inset flex w-full items-center justify-between gap-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               <span className="font-medium text-shine-charcoal">
                                 {student.name}
@@ -817,9 +817,9 @@ export function PairingWorkspace({
                   Previous pairing history
                 </h3>
                 {selectedTutor.previousPairings.length === 0 ? (
-                  <p className="mt-1 text-sm text-shine-charcoal/70">No previous pairings.</p>
+                  <p className="mt-1 page-help">No previous pairings.</p>
                 ) : (
-                  <ul className="mt-1 space-y-1 text-sm text-shine-charcoal/80">
+                  <ul className="mt-1 space-y-1 page-help">
                     {selectedTutor.previousPairings.map((item, index) => (
                       <li key={`${item.studentName}-${item.sessionDate}-${index}`}>
                         {item.studentName} · {formatIsoDate(item.sessionDate)}
@@ -849,7 +849,7 @@ export function PairingWorkspace({
             role="dialog"
             aria-modal="true"
             aria-label="Review pairings"
-            className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-shine-sky bg-white p-5 shadow-2xl sm:rounded-2xl"
+            className="card relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

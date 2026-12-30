@@ -16,22 +16,22 @@ export default async function AdminUsersPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Users &amp; roles</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Users &amp; roles</h1>
+        <p className="mt-1 page-help">
           Admin-created accounts. Users can hold more than one role.
         </p>
       </div>
 
       <CreateUserForm />
 
-      <div className="rounded-2xl border border-shine-sky bg-white p-5 shadow-sm">
+      <div className="card">
         <h2 className="text-lg font-semibold text-shine-charcoal">
           All accounts{" "}
           <span className="text-sm font-normal text-shine-charcoal/60">({users.length})</span>
         </h2>
 
         {users.length === 0 ? (
-          <p className="mt-3 text-sm text-shine-charcoal/70">
+          <p className="mt-3 page-help">
             No accounts yet. Create the first account above.
           </p>
         ) : (
@@ -43,7 +43,7 @@ export default async function AdminUsersPage() {
               >
                 <div>
                   <p className="text-sm font-medium text-shine-charcoal">{user.displayName}</p>
-                  <p className="text-sm text-shine-charcoal/70">{user.email}</p>
+                  <p className="page-help">{user.email}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {user.roles.map((role) => (

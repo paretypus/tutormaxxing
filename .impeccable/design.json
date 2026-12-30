@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T09:20:00.000Z",
+  "title": "Design System: SHINE Tutoring",
+  "extensions": {
+    "colorMeta": {
+      "royal": {
+        "role": "primary",
+        "displayName": "Royal",
+        "canonical": "#0754a5",
+        "tonalRamp": [
+          "#02182e",
+          "#04315c",
+          "#054482",
+          "#0754a5",
+          "#2d74b8",
+          "#6aa0d0",
+          "#a9cce6",
+          "#dceaf5"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Session Yellow",
+        "canonical": "#ffdf59",
+        "tonalRamp": [
+          "#3d3208",
+          "#6b560e",
+          "#9a7b16",
+          "#c9a11f",
+          "#e8c43a",
+          "#ffdf59",
+          "#ffeb96",
+          "#fff6d0"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky",
+        "canonical": "#c6e8fa",
+        "tonalRamp": [
+          "#0d2a3a",
+          "#16445c",
+          "#24627f",
+          "#3d84a4",
+          "#6aa8c4",
+          "#97cbe3",
+          "#c6e8fa",
+          "#e8f6fd"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#eef6fb",
+        "tonalRamp": [
+          "#1a242b",
+          "#2d3c46",
+          "#4d6170",
+          "#6f8492",
+          "#97a9b5",
+          "#c3d2db",
+          "#eef6fb",
+          "#f7fbfd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles outside the app chrome."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles inside the app."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Brand wordmark."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Help text, lists, and form values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, nav items, and signed-in names."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 10px 30px rgba(23, 52, 84, 0.08)",
+        "purpose": "Cards, sidebar, and floating bars."
+      },
+      {
+        "name": "phone-lift",
+        "value": "0 18px 40px rgba(23, 52, 84, 0.12)",
+        "purpose": "Mockup device frames."
+      },
+      {
+        "name": "button-lift",
+        "value": "0 8px 18px rgba(7, 84, 165, 0.18)",
+        "purpose": "Primary royal buttons."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "390px"
+      },
+      {
+        "name": "desktop",
+        "value": "800px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Sign in</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; border: 0; border-radius: 999px; background: #0754a5; color: #fff; font: 700 16px Figtree, sans-serif; box-shadow: 0 8px 18px rgba(7, 84, 165, 0.18); } .ds-btn-primary:hover { background: #054482; } .ds-btn-primary:focus-visible { outline: 3px solid #0754a5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Soft Button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Secondary action beside the main action.",
+      "html": "<button class=\"ds-btn-soft\">Record attendance</button>",
+      "css": ".ds-btn-soft { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; border: 0; border-radius: 999px; background: #fff; color: #171717; font: 700 16px Figtree, sans-serif; box-shadow: 0 6px 16px rgba(23, 52, 84, 0.08); } .ds-btn-soft:focus-visible { outline: 3px solid #0754a5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Ordinary content container.",
+      "html": "<div class=\"ds-card\"><strong>Home</strong><p>3 tutors have not sent January availability.</p></div>",
+      "css": ".ds-card { padding: 18px; border-radius: 28px; background: #fff; color: #171717; font: 400 16px/1.5 Figtree, sans-serif; box-shadow: 0 10px 30px rgba(23, 52, 84, 0.08); } .ds-card p { margin: 6px 0 0; color: #4d6170; }"
+    },
+    {
+      "name": "Session Card",
+      "kind": "custom",
+      "refersTo": "feature-card",
+      "description": "Yellow card for the next session or the item that needs attention.",
+      "html": "<div class=\"ds-feature\"><span class=\"ds-chip\">Thursday 8 January</span><div class=\"ds-inner\"><strong>Ready to tutor</strong><p>4 students are matched with you.</p></div></div>",
+      "css": ".ds-feature { padding: 16px; border-radius: 30px; background: #ffdf59; color: #171717; font: 400 16px/1.5 Figtree, sans-serif; box-shadow: 0 10px 30px rgba(23, 52, 84, 0.08); } .ds-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: #fff; font: 600 14px Figtree, sans-serif; } .ds-inner { margin-top: 12px; padding: 14px; border-radius: 22px; background: rgba(255,255,255,0.72); } .ds-inner p { margin: 6px 0 0; color: #4d6170; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Short status or time label.",
+      "html": "<span class=\"ds-chip-plain\">4 students</span>",
+      "css": ".ds-chip-plain { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: #fff; color: #171717; font: 600 14px Figtree, sans-serif; box-shadow: 0 4px 12px rgba(23, 52, 84, 0.06); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field.",
+      "html": "<label class=\"ds-label\">Email<input class=\"ds-input\" value=\"tutor@example.org\"></label>",
+      "css": ".ds-label { display: block; font: 700 16px Figtree, sans-serif; color: #171717; } .ds-input { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 14px; border: 0; border-radius: 16px; background: #f4f8fb; box-shadow: inset 0 0 0 1px rgba(7, 84, 165, 0.12); font: 400 16px Figtree, sans-serif; } .ds-input:focus-visible { outline: 3px solid #0754a5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Phone Nav",
+      "kind": "nav",
+      "description": "Frosted floating bar for phone tasks.",
+      "html": "<nav class=\"ds-float\"><a class=\"is-current\" href=\"#\">Home</a><a href=\"#\">My days</a><a href=\"#\">Sessions</a><a href=\"#\">More</a></nav>",
+      "css": ".ds-float { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; border-radius: 999px; background: rgba(255,255,255,0.78); box-shadow: 0 10px 30px rgba(23, 52, 84, 0.08); backdrop-filter: blur(18px); } .ds-float a { padding: 10px 6px; border-radius: 999px; color: #171717; font: 700 13px Figtree, sans-serif; text-align: center; text-decoration: none; } .ds-float a.is-current { background: #0754a5; color: #fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Session Card",
+    "overview": "SHINE Tutoring is a signed-in operations app for admins, volunteer tutors, and students. The visual world is modern and calm: mist ground, white rounded cards, light shadow, and Figtree. The one loud surface is the SHINE-yellow session card, which holds the next session or the item that needs attention.\n\nThis replaces the earlier generic Tailwind admin and the rejected flat, boxy mockups. It keeps the SHINE poster colours and refuses poster decoration, medical-app styling, and black-button systems copied from the phone reference.",
+    "keyCharacteristics": [
+      "Figtree for every label, title, and body line",
+      "Mist page ground with white rounded cards and light shadow",
+      "Royal pill buttons for the main action",
+      "Yellow reserved for the session or attention card, plus a small reminder chip",
+      "Desktop admin uses a rounded sidebar; phone uses a frosted floating bar"
+    ],
+    "rules": [
+      {
+        "name": "The Yellow Means Now Rule",
+        "body": "Yellow marks the current session or the one thing that needs attention. It is not a general fill, decoration, or second button colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Soft Lift Rule",
+        "body": "Depth comes from offset, blurred shadow and frosted bars. Hard offset shadows and decorative glow are out.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Figtree for all UI text.",
+      "Do keep labels in plain language a non-technical admin, tutor, or student can read.",
+      "Do put the next session or the item that needs attention in the yellow feature card.",
+      "Do keep the admin sidebar on desktop and the floating bar on phone.",
+      "Do use royal pills for the main action on a screen."
+    ],
+    "donts": [
+      "Don't return to the flat, boxy, border-only admin look.",
+      "Don't use yellow as a page background or as a second primary button.",
+      "Don't hide admin tasks behind a phone-style More menu on a computer.",
+      "Don't copy the reference's black buttons or medical content.",
+      "Don't change a live screen until its mockup has been reviewed."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "eb463049e9891eb97c7d88ddaacac356b1fb8f9ee2885ea17f071f72a757e182"
+  }
+}

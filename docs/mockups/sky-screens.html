@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sky ground screens</title>
+  <style>
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2"); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #ececec; color: #3d5160; font: 16px/1.45 "Plus Jakarta Sans", sans-serif; }
+    ::selection { background: #c6e8fa; color: #171717; }
+    input, textarea, select { caret-color: #171717; }
+    .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    h1 { margin: 0 0 10px; font-size: 2rem; letter-spacing: -0.03em; color: #054482; }
+    .lead { max-width: 46rem; margin: 0 0 22px; color: #3d5160; }
+    .back { display: inline-flex; margin-bottom: 16px; color: #171717; font-weight: 600; text-decoration: none; }
+    .switch, .roles, .screens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px;
+      background: #0754a5; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .switch button, .roles button, .screens button { background: #fff; color: #171717; min-height: 48px; }
+    .switch button[aria-pressed="true"], .roles button[aria-pressed="true"], .screens button[aria-pressed="true"] {
+      background: #111; color: #fff;
+    }
+    button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #0754a5; outline-offset: 2px;
+    }
+    .btn-soft { background: #fff; color: #0754a5; box-shadow: inset 0 0 0 1px rgba(7, 84, 165, 0.18); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stage { padding: 18px; background: #f7f7f7; }
+    .stage-label { margin: 0 0 12px; color: #3d5160; font-size: 0.92rem; }
+    .icon { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .phone { width: min(100%, 390px); margin: 0 auto; min-height: 760px; position: relative; padding-bottom: 108px; background: #eef6fb; border-radius: 28px; overflow: hidden; }
+    .desktop { display: grid; grid-template-columns: 248px 1fr; min-height: 640px; background: #eef6fb; border-radius: 28px; overflow: hidden; }
+    .desktop.login-desk { grid-template-columns: 1fr; }
+    .login-wrap { display: grid; place-items: center; min-height: 640px; padding: 28px 20px; }
+    .login { width: min(100%, 420px); }
+    .login .brand, .login h2 { font-family: "Plus Jakarta Sans", sans-serif; color: #054482; }
+    .login .brand { margin: 0; font-weight: 700; }
+    .login h2 { margin: 8px 0; font-size: 2rem; letter-spacing: -0.04em; }
+    .login .help { margin: 0 0 16px; }
+    .login .panel { display: grid; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #fff; }
+    .login .field { display: grid; gap: 6px; }
+    .login .field label { font-size: 0.92rem; font-weight: 700; color: #171717; }
+    .login input {
+      width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 16px;
+      background: #eef6fb; color: #171717; font: inherit;
+    }
+    .login .alert { margin: 0; padding: 12px 14px; border-radius: 16px; background: #fdecec; color: #9b2c2c; }
+    .login button { min-height: 48px; }
+    .phone.login-phone { padding-bottom: 24px; }
+    .side { margin: 10px 0 10px 10px; padding: 14px; border-radius: 16px; background: #fff; }
+    .brand { margin: 0; font-weight: 700; font-size: 0.95rem; color: #054482; }
+    .who { margin: 6px 0 0; color: #3d5160; font-size: 0.86rem; }
+    .nav a { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 10px; border-radius: 10px; color: #3d5160; text-decoration: none; white-space: nowrap; font-size: 0.86rem; }
+    .nav a[aria-current="page"] { background: #c6e8fa; color: #054482; font-weight: 700; }
+    .app { padding: 16px; }
+    .phone .app { padding: 8px 14px 16px; }
+    .title { margin: 0 0 6px; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: #054482; }
+    .help { margin: 0 0 12px; color: #3d5160; font-size: 0.92rem; }
+    .board { padding: 14px; border-radius: 14px; background: #ffdf59; color: #171717; }
+    .board p, .board .when, .board .help { color: #171717; }
+    .board p { margin: 0 0 8px; font-size: 0.92rem; }
+    .when { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; color: #171717; }
+    .board .btn { width: 100%; margin-top: 4px; }
+    .list-head { margin: 12px 0 0; color: #3d5160; font-size: 0.86rem; font-weight: 700; }
+    .list, .days, .stack { display: grid; gap: 12px; margin-top: 12px; }
+    .row, .day, .form, .panel {
+      display: grid; gap: 12px; padding: 12px 14px;
+      border-radius: 12px; background: #fff;
+    }
+    .row, .day { display: flex; justify-content: space-between; align-items: center; }
+    .row strong, .day strong, .student-head strong, .panel .when {
+      display: block; color: #171717; font-size: 1rem; font-weight: 700;
+    }
+    .row span, .day span { display: block; color: #3d5160; font-size: 0.86rem; }
+    .mark { align-self: center; color: #054482; font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 16px 14px 8px; }
+    .phone-nav {
+      position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 3;
+      display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+      padding: 8px 6px 10px; border-radius: 999px; background: #fff;
+      box-shadow: 0 10px 28px rgba(23, 52, 84, 0.10);
+    }
+    .phone-nav button {
+      display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 2px 4px 0;
+      background: transparent; color: #3d5160; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .phone-nav .icon {
+      width: 34px; height: 34px; flex: 0 0 34px; padding: 7px; border-radius: 999px;
+    }
+    .phone-nav .on { background: transparent; color: #171717; font-weight: 700; }
+    .phone-nav .on .icon { background: #c6e8fa; color: #054482; }
+    .more-scrim {
+      display: block; position: absolute; inset: 0; z-index: 1;
+      width: 100%; height: 100%; min-height: 0; padding: 0; border-radius: 0;
+      background: rgba(23, 52, 84, 0.32);
+    }
+    .more-sheet {
+      position: absolute; left: 12px; right: 12px; bottom: 104px; z-index: 2;
+      display: grid; gap: 4px; padding: 8px; max-height: calc(100% - 188px); overflow: auto;
+      border-radius: 16px; background: #fff;
+      box-shadow: 0 16px 36px rgba(23, 52, 84, 0.18);
+    }
+    .more-sheet a {
+      display: flex; align-items: center; gap: 12px; min-height: 48px;
+      padding: 10px 12px; border-radius: 12px;
+      color: #171717; text-decoration: none; font-size: 1rem; font-weight: 600;
+    }
+    .more-sheet a[aria-current="page"] { background: #c6e8fa; color: #054482; font-weight: 700; }
+    .more-sheet .icon { color: #054482; }
+    .app .field, .app .form, .app .form .field { width: 100%; min-width: 0; }
+    .app .field { display: grid; gap: 6px; }
+    .app .field label { font-size: 0.86rem; font-weight: 700; color: #171717; }
+    .app input:not([type="checkbox"]), .app textarea, .app select {
+      width: 100%; max-width: none; min-width: 0; min-height: 44px;
+      padding: 10px 12px; border: 0; border-radius: 10px;
+      background: #eef6fb; color: #171717; font: inherit;
+      box-shadow: inset 0 0 0 1px rgba(7, 84, 165, 0.12);
+    }
+    .app input::placeholder, .app textarea::placeholder { color: #3d5160; }
+    .app select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23054482' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+    .app textarea { min-height: 72px; resize: vertical; }
+    .app .ok, .app .alert { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; }
+    .app .ok { background: #e7f6ee; color: #1d6b3c; }
+    .app .alert { background: #fdecec; color: #9b2c2c; }
+    .check { display: flex; gap: 10px; align-items: center; min-height: 44px; color: #171717; font-weight: 700; }
+    .check input { width: 22px; height: 22px; min-height: 22px; margin: 0; accent-color: #0754a5; flex: 0 0 22px; }
+    .student-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .notes { display: grid; gap: 12px; }
+    .desktop .notes { grid-template-columns: 1fr 1fr; }
+    .desktop .notes .span { grid-column: 1 / -1; }
+    .search { margin-top: 12px; }
+    .attend { display: grid; gap: 8px; }
+    .attend-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .attend-top strong { color: #171717; font-size: 1rem; font-weight: 700; }
+    .attend p { margin: 0; color: #3d5160; font-size: 0.92rem; }
+    .bar { height: 8px; margin: 4px 0 0; overflow: hidden; border-radius: 999px; background: #c6e8fa; }
+    .bar span { display: block; height: 100%; background: #0754a5; }
+    .app .form > button, .app .stack > .btn { justify-self: start; width: auto; }
+    .phone .app .btn, .phone .app .form > button, .phone .app .stack > .btn { width: 100%; justify-self: stretch; }
+    .phone .app .btn-row .btn, .phone .app .btn-row button { flex: 1 1 120px; width: auto; }
+    @media (max-width: 800px) {
+      .desktop { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .desktop .notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c.8-3.4 3.4-5 7-5s6.2 1.6 7 5"/></symbol>
+    <symbol id="i-days" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8 14h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 5.5v16"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 19c.6-3 2.6-4.5 5-4.5S13.4 16 14 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.6c1.8.3 3.2 1.6 3.8 4.4"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M4.5 18c.5-2.4 2-3.6 3.5-3.6S11 15.6 11.5 18M12.5 18c.5-2.4 2-3.6 3.5-3.6s3 1.2 3.5 3.6"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13h4l2 3h4l2-3h4v6H4z"/><path d="M4 13 6.5 5h11L20 13"/></symbol>
+  </svg>
+
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Sky ground screens</h1>
+    <p class="lead">Signed-in Sky ground screens with tighter cards, clearer type, and full-width forms. Switch role, screen, and viewport. Sign in and the live app are unchanged.</p>
+
+    <div class="switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="roles" id="roles">
+      <button type="button" data-role="signin" aria-pressed="false">Sign in</button>
+      <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+      <button type="button" data-role="tutor" aria-pressed="true">Tutor</button>
+      <button type="button" data-role="student" aria-pressed="false">Student</button>
+    </div>
+    <div class="screens" id="screens"></div>
+
+    <section class="stage">
+      <p class="stage-label" id="stage-label">Tutor, my days, on a computer</p>
+      <div id="frame"></div>
+    </section>
+  </main>
+
+  <script>
+    const roles = {
+      signin: {
+        who: "",
+        screens: [
+          { id: "ready", label: "Ready" },
+          { id: "error", label: "Could not sign in" }
+        ],
+        nav: [],
+        phoneNav: []
+      },
+      admin: {
+        who: "Sample admin",
+        screens: [
+          { id: "requests", label: "Change Requests" },
+          { id: "sessions", label: "Sessions" },
+          { id: "availability", label: "Availability" },
+          { id: "pairings", label: "Pairings" },
+          { id: "students", label: "Students" }
+        ],
+        nav: [
+          ["home", "Home", "i-home"],
+          ["years", "Academic Years", "i-book"],
+          ["sessions", "Sessions", "i-cal"],
+          ["tutors", "Tutors", "i-users"],
+          ["students", "Students", "i-user"],
+          ["availability", "Availability", "i-days"],
+          ["pairings", "Pairings", "i-pair"],
+          ["attendance", "Attendance & Notes", "i-check"],
+          ["requests", "Change Requests", "i-inbox"],
+          ["accounts", "Users", "i-user"]
+        ],
+        phoneNav: [
+          ["home", "Home", "i-home"],
+          ["sessions", "Sessions", "i-cal"],
+          ["students", "Students", "i-user"],
+          ["more", "More", "i-more"]
+        ],
+        more: ["requests", "availability", "pairings", "years", "tutors", "attendance", "accounts"]
+      },
+      tutor: {
+        who: "Sample tutor",
+        screens: [
+          { id: "days", label: "Availability" },
+          { id: "upcoming", label: "Upcoming Sessions" },
+          { id: "log", label: "Log session" },
+          { id: "past", label: "Past Sessions" },
+          { id: "requests", label: "Change Requests" }
+        ],
+        nav: [
+          ["home", "Home", "i-home"],
+          ["days", "Availability", "i-days"],
+          ["upcoming", "Upcoming Sessions", "i-cal"],
+          ["past", "Past Sessions", "i-book"],
+          ["requests", "Change Requests", "i-inbox"]
+        ],
+        phoneNav: [
+          ["home", "Home", "i-home"],
+          ["days", "My days", "i-days"],
+          ["upcoming", "Sessions", "i-cal"],
+          ["more", "More", "i-more"]
+        ],
+        more: ["past", "requests", "log"]
+      },
+      student: {
+        who: "Sample student",
+        screens: [
+          { id: "sessions", label: "My Sessions" },
+          { id: "attendance", label: "My Attendance" },
+          { id: "years", label: "My Academic Years" }
+        ],
+        nav: [
+          ["home", "Home", "i-home"],
+          ["years", "My Academic Years", "i-book"],
+          ["sessions", "My Sessions", "i-cal"],
+          ["attendance", "My Attendance", "i-check"]
+        ],
+        phoneNav: [
+          ["home", "Home", "i-home"],
+          ["sessions", "Sessions", "i-cal"],
+          ["attendance", "Attendance", "i-check"],
+          ["more", "More", "i-more"]
+        ],
+        more: ["years"]
+      }
+    };
+
+    const pages = {
+      "signin-ready": `
+        <div class="login-wrap"><div class="login">
+          <p class="brand">SHINE Tutoring</p>
+          <h2>Sign in</h2>
+          <p class="help">Use the account a SHINE administrator created for you.</p>
+          <form class="panel" onsubmit="return false">
+            <div class="field"><label for="email-ready">Email</label><input id="email-ready" type="email" autocomplete="email"></div>
+            <div class="field"><label for="password-ready">Password</label><input id="password-ready" type="password" autocomplete="current-password"></div>
+            <button type="submit">Sign in</button>
+          </form>
+        </div></div>`,
+      "signin-error": `
+        <div class="login-wrap"><div class="login">
+          <p class="brand">SHINE Tutoring</p>
+          <h2>Sign in</h2>
+          <p class="help">Use the account a SHINE administrator created for you.</p>
+          <form class="panel" onsubmit="return false">
+            <p class="alert" role="alert">Email or password is incorrect. Check both and try again.</p>
+            <div class="field"><label for="email-error">Email</label><input id="email-error" type="email" value="tutor@example.org"></div>
+            <div class="field"><label for="password-error">Password</label><input id="password-error" type="password" value="wrong"></div>
+            <button type="submit">Sign in</button>
+          </form>
+        </div></div>`,
+      "tutor-days": `
+        <h2 class="title">Availability</h2>
+        <p class="help">Mark the days you can tutor in January.</p>
+        <section class="board">
+          <p class="when">1 more day needed</p>
+          <p>3 of 4 days marked.</p>
+          <a class="btn" href="#">Send days</a>
+        </section>
+        <p class="list-head">January days</p>
+        <div class="days">
+          <div class="day"><div><strong>8 January</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Available</span></div>
+          <div class="day"><div><strong>15 January</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Available</span></div>
+          <div class="day"><div><strong>22 January</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Available</span></div>
+          <div class="day"><div><strong>29 January</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Not marked</span></div>
+        </div>`,
+      "tutor-upcoming": `
+        <h2 class="title">Upcoming Sessions</h2>
+        <p class="help">Sessions you are assigned to tutor.</p>
+        <section class="board">
+          <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+          <p>4 students: Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+          <a class="btn" href="#">Log session</a>
+        </section>
+        <p class="list-head">Later sessions</p>
+        <div class="list">
+          <div class="row"><div><strong>15 January</strong><span>7:00 PM to 8:00 PM. Pairing confirmed.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>22 January</strong><span>7:00 PM to 8:00 PM. Pairing confirmed.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>29 January</strong><span>7:00 PM to 8:00 PM. Pairing not started.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "tutor-log": `
+        <h2 class="title">Log session</h2>
+        <p class="help">8 January, 7:00 PM to 8:00 PM.</p>
+        <div class="stack">
+          <article class="form student">
+            <div class="student-head">
+              <strong>Ada Chan</strong>
+              <label class="check"><input type="checkbox" checked> Present</label>
+            </div>
+            <div class="notes">
+              <div class="field"><label for="covered-ada">Covered</label><textarea id="covered-ada">Fractions worksheet, questions 1 to 8.</textarea></div>
+              <div class="field"><label for="progress-ada">Progress</label><textarea id="progress-ada">Ada finished the first six questions without help.</textarea></div>
+              <div class="field span"><label for="follow-ada">Follow-up</label><textarea id="follow-ada">Mixed numbers next week.</textarea></div>
+            </div>
+          </article>
+          <article class="form student">
+            <div class="student-head">
+              <strong>Ben Li</strong>
+              <label class="check"><input type="checkbox" checked> Present</label>
+            </div>
+            <div class="notes">
+              <div class="field"><label for="covered-ben">Covered</label><textarea id="covered-ben"></textarea></div>
+              <div class="field"><label for="progress-ben">Progress</label><textarea id="progress-ben"></textarea></div>
+              <div class="field span"><label for="follow-ben">Follow-up</label><textarea id="follow-ben"></textarea></div>
+            </div>
+          </article>
+          <article class="form student">
+            <div class="student-head">
+              <strong>Cara Wong</strong>
+              <label class="check"><input type="checkbox" checked> Present</label>
+            </div>
+            <div class="notes">
+              <div class="field"><label for="covered-cara">Covered</label><textarea id="covered-cara"></textarea></div>
+              <div class="field"><label for="progress-cara">Progress</label><textarea id="progress-cara"></textarea></div>
+              <div class="field span"><label for="follow-cara">Follow-up</label><textarea id="follow-cara"></textarea></div>
+            </div>
+          </article>
+          <article class="form student">
+            <div class="student-head">
+              <strong>Dan Ho</strong>
+              <span class="mark">Not marked</span>
+            </div>
+            <label class="check"><input type="checkbox"> Present</label>
+          </article>
+          <a class="btn" href="#">Save log</a>
+        </div>`,
+      "tutor-past": `
+        <h2 class="title">Past Sessions</h2>
+        <p class="help">Open a session to read the notes.</p>
+        <div class="list">
+          <div class="row"><div><strong>18 December</strong><span>7:00 PM to 8:00 PM. 4 students present.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>11 December</strong><span>7:00 PM to 8:00 PM. 3 students present.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>4 December</strong><span>7:00 PM to 8:00 PM. 4 students present.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "tutor-requests": `
+        <h2 class="title">Change Requests</h2>
+        <p class="help">Ask an admin before a January date changes.</p>
+        <p class="ok">None waiting.</p>
+        <form class="form" onsubmit="return false">
+          <div class="field"><label for="change-date">Date</label>
+            <select id="change-date"><option>29 January</option><option>22 January</option></select>
+          </div>
+          <div class="field"><label for="change-to">Change to</label>
+            <select id="change-to"><option>Unavailable</option><option>Available</option></select>
+          </div>
+          <div class="field"><label for="change-reason">Reason</label><textarea id="change-reason"></textarea></div>
+          <label class="check"><input type="checkbox"> I have spoken with SHINE leads and they agreed.</label>
+          <button type="submit">Send request</button>
+        </form>`,
+      "admin-requests": `
+        <h2 class="title">Change Requests</h2>
+        <p class="help">Approve or reject each request.</p>
+        <section class="board">
+          <p class="when">3 requests need a decision</p>
+          <p>Sample tutor asked to mark 29 January unavailable.</p>
+        </section>
+        <form class="form" onsubmit="return false" style="margin-top:12px">
+          <div class="field"><label for="admin-note">Admin note</label><textarea id="admin-note"></textarea></div>
+          <div class="btn-row"><button type="button">Approve</button><button type="button" class="btn-soft">Reject</button></div>
+        </form>
+        <p class="list-head">Waiting</p>
+        <div class="list">
+          <div class="row"><div><strong>Tutor 2</strong><span>Mark 15 January available.</span></div><span class="mark">Waiting</span></div>
+          <div class="row"><div><strong>Tutor 3</strong><span>Mark 22 January unavailable.</span></div><span class="mark">Waiting</span></div>
+        </div>`,
+      "admin-sessions": `
+        <h2 class="title">Sessions</h2>
+        <p class="help">January Thursday sessions.</p>
+        <div class="btn-row" style="margin-top:12px"><a class="btn" href="#">Add session</a></div>
+        <div class="list">
+          <div class="row"><div><strong>8 January</strong><span>7:00 PM to 8:00 PM. Pairing confirmed. 4 students.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>15 January</strong><span>7:00 PM to 8:00 PM. Pairing draft.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>22 January</strong><span>7:00 PM to 8:00 PM. Pairing not started.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>29 January</strong><span>7:00 PM to 8:00 PM. Pairing not started.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "admin-availability": `
+        <h2 class="title">Availability</h2>
+        <p class="help">January days for 2026-27.</p>
+        <section class="board">
+          <p class="when">3 tutors have not sent their days</p>
+          <p>Open a tutor to see January.</p>
+        </section>
+        <div class="list">
+          <div class="row"><div><strong>Sample tutor</strong><span>Submitted 2 January. 3 days marked.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Tutor 2</strong><span>Not submitted.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Tutor 3</strong><span>Draft saved. Not submitted.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Tutor 4</strong><span>Not submitted.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "admin-pairings": `
+        <h2 class="title">Pairings</h2>
+        <p class="help">Match students with tutors who sent that day.</p>
+        <section class="board">
+          <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+          <p>Pairing confirmed for 4 students.</p>
+          <a class="btn" href="#">Open pairing</a>
+        </section>
+        <div class="list">
+          <div class="row"><div><strong>Ada Chan</strong><span>Sample tutor</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Ben Li</strong><span>Sample tutor</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Cara Wong</strong><span>Sample tutor</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Dan Ho</strong><span>Sample tutor</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "admin-students": `
+        <h2 class="title">Students</h2>
+        <p class="help">Student profiles and this year's enrolment.</p>
+        <div class="btn-row" style="margin-top:12px"><a class="btn" href="#">Add student</a></div>
+        <div class="form search"><div class="field"><label for="student-search">Search</label><input id="student-search" type="search" placeholder="Name"></div></div>
+        <div class="list">
+          <div class="row"><div><strong>Ada Chan</strong><span>Active. Secondary 2.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Ben Li</strong><span>Active. Secondary 1.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Cara Wong</strong><span>Active. Secondary 3.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>Dan Ho</strong><span>Trial. Secondary 1.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "student-sessions": `
+        <h2 class="title">My Sessions</h2>
+        <p class="help">Your sessions for 2026-27.</p>
+        <section class="board">
+          <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+          <p>Tutor: Sample tutor</p>
+          <a class="btn" href="#">Open session</a>
+        </section>
+        <p class="list-head">Other sessions</p>
+        <div class="list">
+          <div class="row"><div><strong>15 January</strong><span>7:00 PM to 8:00 PM. Sample tutor.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>18 December</strong><span>Present. Sample tutor.</span></div><span class="mark">Open</span></div>
+          <div class="row"><div><strong>11 December</strong><span>Present. Sample tutor.</span></div><span class="mark">Open</span></div>
+        </div>`,
+      "student-attendance": `
+        <h2 class="title">My Attendance</h2>
+        <p class="help">Term 1 attendance for 2026-27.</p>
+        <div class="panel attend">
+          <div class="attend-top"><strong>Term 1</strong><span class="mark">On track</span></div>
+          <p>8 of 10 sessions attended. Target is 80%.</p>
+          <div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div>
+          <p>You have met the 80% target.</p>
+        </div>
+        <p class="list-head">Term 1 sessions</p>
+        <div class="list">
+          <div class="row"><div><strong>18 December</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Present</span></div>
+          <div class="row"><div><strong>11 December</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Present</span></div>
+          <div class="row"><div><strong>4 December</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Absent</span></div>
+          <div class="row"><div><strong>27 November</strong><span>7:00 PM to 8:00 PM</span></div><span class="mark">Present</span></div>
+        </div>`,
+      "student-years": `
+        <h2 class="title">My Academic Years</h2>
+        <p class="help">Years you joined.</p>
+        <div class="list">
+          <div class="row"><div><strong>2026-27</strong><span>1 September 2026 to 31 May 2027. Active.</span></div></div>
+          <div class="row"><div><strong>2025-26</strong><span>1 September 2025 to 31 May 2026. Closed.</span></div></div>
+        </div>`
+    };
+
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const roleButtons = document.querySelectorAll("#roles button");
+    const screensEl = document.getElementById("screens");
+    const frame = document.getElementById("frame");
+    const stageLabel = document.getElementById("stage-label");
+    let role = "tutor";
+    let screen = "days";
+    let phoneMode = false;
+    let moreOpen = false;
+
+    const hash = location.hash.replace("#", "");
+    const parts = hash.split("-");
+    if (["signin", "admin", "tutor", "student"].includes(parts[0])) role = parts[0];
+    if (parts[1]) screen = parts[1];
+    phoneMode = hash.endsWith("-phone");
+
+    function icon(id) {
+      return '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
+    }
+
+    function currentNavId() {
+      if (screen === "log") return "upcoming";
+      return screen;
+    }
+
+    function navHtml(items, current) {
+      return items.map(([id, label, ic]) => {
+        const on = id === current ? ' aria-current="page"' : "";
+        return '<a href="#" data-screen="' + id + '"' + on + '>' + icon(ic) + label + "</a>";
+      }).join("");
+    }
+
+    function phoneNavHtml(items, current, moreIds) {
+      return items.map(([id, label, ic]) => {
+        const active = id === current || (id === "more" && moreIds.includes(current));
+        return '<button type="button" data-screen="' + id + '" class="' + (active ? "on" : "") + '">' + icon(ic) + label + "</button>";
+      }).join("");
+    }
+
+    function moreHtml(roleData) {
+      const items = Object.fromEntries(roleData.nav.map(([id, label, ic]) => [id, { label, ic }]));
+      items.log = { label: "Log session", ic: "i-check" };
+      return roleData.more.map((id) => {
+        const item = items[id] || { label: id, ic: "i-more" };
+        const on = id === currentNavId() || id === screen ? ' aria-current="page"' : "";
+        return '<a href="#" data-screen="' + id + '"' + on + '>' + icon(item.ic) + item.label + "</a>";
+      }).join("");
+    }
+
+    function renderScreens() {
+      const list = roles[role].screens;
+      if (!list.some((item) => item.id === screen)) screen = list[0].id;
+      screensEl.innerHTML = list.map((item) =>
+        '<button type="button" data-screen="' + item.id + '" aria-pressed="' + String(item.id === screen) + '">' + item.label + "</button>"
+      ).join("");
+      screensEl.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          screen = button.dataset.screen;
+          moreOpen = false;
+          show();
+        });
+      });
+    }
+
+    function bindFrame() {
+      frame.querySelectorAll("[data-screen]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          event.preventDefault();
+          const next = el.dataset.screen;
+          if (next === "more") {
+            moreOpen = !moreOpen;
+            show();
+            return;
+          }
+          if (next === "home") {
+            location.href = "sky-type.html#jakarta-split-" + role + (phoneMode ? "-phone" : "");
+            return;
+          }
+          if (roles[role].screens.some((item) => item.id === next) || next === "log") {
+            screen = next;
+            moreOpen = false;
+            show();
+          }
+        });
+      });
+    }
+
+    function show() {
+      renderScreens();
+      const roleData = roles[role];
+      const content = pages[role + "-" + screen] || "";
+      const current = currentNavId();
+      const viewport = phoneMode ? "phone" : "computer";
+      const screenLabel = roleData.screens.find((item) => item.id === screen).label;
+      stageLabel.textContent = (role === "signin" ? "Sign in" : roleData.who.replace("Sample ", "").replace(/^./, (c) => c.toUpperCase()) + ", " + screenLabel.toLowerCase()) + " on a " + viewport;
+      if (role === "signin") {
+        stageLabel.textContent = "Sign in, " + screenLabel.toLowerCase() + ", on a " + viewport;
+      }
+
+      if (phoneMode) {
+        if (role === "signin") {
+          frame.innerHTML = '<div class="phone login-phone">' + content + "</div>";
+        } else {
+          frame.innerHTML =
+            '<div class="phone">' +
+              '<div class="top"><p class="brand">SHINE Tutoring</p><p class="who">' + roleData.who + "</p></div>" +
+              '<div class="app">' + content + "</div>" +
+              (moreOpen ? '<button type="button" class="more-scrim" data-screen="more" aria-label="Close more"></button><nav class="more-sheet" aria-label="More">' + moreHtml(roleData) + "</nav>" : "") +
+              '<nav class="phone-nav" aria-label="' + role + '">' + phoneNavHtml(roleData.phoneNav, current, roleData.more) + "</nav>" +
+            "</div>";
+        }
+      } else if (role === "signin") {
+        frame.innerHTML = '<div class="desktop login-desk">' + content + "</div>";
+      } else {
+        frame.innerHTML =
+          '<div class="desktop">' +
+            '<aside class="side"><p class="brand">SHINE Tutoring</p><p class="who">' + roleData.who + '</p><nav class="nav" aria-label="' + role + '">' +
+              navHtml(roleData.nav, current) +
+            "</nav></aside>" +
+            '<div class="app">' + content + "</div>" +
+          "</div>";
+      }
+      bindFrame();
+    }
+
+    desk.addEventListener("click", () => {
+      phoneMode = false;
+      moreOpen = false;
+      desk.setAttribute("aria-pressed", "true");
+      phone.setAttribute("aria-pressed", "false");
+      show();
+    });
+    phone.addEventListener("click", () => {
+      phoneMode = true;
+      moreOpen = false;
+      desk.setAttribute("aria-pressed", "false");
+      phone.setAttribute("aria-pressed", "true");
+      show();
+    });
+    roleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        role = button.dataset.role;
+        screen = roles[role].screens[0].id;
+        moreOpen = false;
+        roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        show();
+      });
+    });
+    roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.role === role)));
+    desk.setAttribute("aria-pressed", String(!phoneMode));
+    phone.setAttribute("aria-pressed", String(phoneMode));
+    show();
+  </script>
+</body>
+</html>

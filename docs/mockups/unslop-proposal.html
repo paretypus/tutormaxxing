@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unslop proposal</title>
+  <link rel="stylesheet" href="mockups.css">
+  <style>
+    .compare {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 28px;
+    }
+    .compare article {
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .compare h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .compare p { margin: 0 0 8px; }
+    .compare p:last-child { margin: 0; }
+    .now { color: var(--muted); }
+    .next { color: var(--ink); font-weight: 600; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      padding: 12px;
+      border-radius: 18px;
+      background: #f4f8fb;
+    }
+    .stat strong { display: block; font-size: 1.2rem; }
+    .bar {
+      height: 8px;
+      margin: 10px 0;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--sky);
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--royal);
+    }
+    .ok { color: #1d6b3c; font-weight: 700; }
+    .warn { color: #9b2c2c; font-weight: 700; }
+    @media (max-width: 800px) {
+      .stat-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Unslop proposal</h1>
+    <p class="lead">This mockup keeps the yellow session card, the rounded sidebar, the phone bar, and Figtree. It cuts repeated labels, Title Case, filler, and a second copy of the admin menu. The live app is unchanged.</p>
+
+    <h2>What to change</h2>
+    <div class="compare">
+      <article>
+        <h3>Home page</h3>
+        <p class="now">Now: SHINE Tutoring appears as the brand and again as the heading. The help line lists every programme task.</p>
+        <p class="next">Proposed: Keep the brand. Use Sign in as the heading. Tell people to use the account a SHINE administrator created.</p>
+      </article>
+      <article>
+        <h3>Admin home</h3>
+        <p class="now">Now: The dashboard lists the same nine tools already in the sidebar. Each row has a generic Open button. The heading says Admin dashboard. The help line says Signed in as.</p>
+        <p class="next">Proposed: Call the screen Home. Put waiting change requests in the yellow card. Show the next session under it. Leave the tools in the sidebar.</p>
+      </article>
+      <article>
+        <h3>Tutor home</h3>
+        <p class="now">Now: The heading says Ready to tutor. The phone bar says My days. The sidebar says Availability. Counts use middle dots.</p>
+        <p class="next">Proposed: Call the yellow card Next session. Name the students. Use My days on every tutor screen. Write the monthly count in a full sentence.</p>
+      </article>
+      <article>
+        <h3>Student home</h3>
+        <p class="now">Now: Nav labels use Title Case. Attendance copy packs percent, required count, eligible count, and target into one line.</p>
+        <p class="next">Proposed: Use Sessions and Attendance. Show the attended count, the required count, and the target on separate lines.</p>
+      </article>
+      <article>
+        <h3>Names</h3>
+        <p class="now">Now: Dashboard, Home, Change Requests, Change requests, Users, and Accounts all appear for the same jobs.</p>
+        <p class="next">Proposed: One name per job. Home, Academic years, Change requests, Attendance, Accounts.</p>
+      </article>
+    </div>
+
+    <h2>Proposed screens</h2>
+    <div class="preview-switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="role-switch" id="roles">
+      <button type="button" data-role="public" aria-pressed="true">Sign in</button>
+      <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+      <button type="button" data-role="tutor" aria-pressed="false">Tutor</button>
+      <button type="button" data-role="student" aria-pressed="false">Student</button>
+    </div>
+
+    <section class="stage" id="public-view">
+      <p class="stage-label">Sign in</p>
+      <div class="phone" id="public-frame">
+        <div class="login-screen">
+          <div class="login-card">
+            <p class="brand">SHINE Tutoring</p>
+            <h2 class="page-title">Sign in</h2>
+            <p class="help">Use the account a SHINE administrator created for you.</p>
+            <div class="card">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" value="tutor@example.org">
+              </div>
+              <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" value="password">
+              </div>
+              <button type="button">Sign in</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="admin-desk" hidden>
+      <p class="stage-label">Admin home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE Tutoring</p>
+            <p class="who">Sample admin<br>Admin</p>
+            <nav class="nav" aria-label="Admin" style="margin-top:16px">
+              <a href="#" aria-current="page">Home</a>
+              <a href="#">Academic years</a>
+              <a href="#">Sessions</a>
+              <a href="#">Tutors</a>
+              <a href="#">Students</a>
+              <a href="#">Availability</a>
+              <a href="#">Pairings</a>
+              <a href="#">Attendance</a>
+              <a href="#">Change requests</a>
+              <a href="#">Accounts</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#">Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <div class="feature" style="margin-top:14px">
+              <div class="chip-row">
+                <span class="chip">3 waiting</span>
+              </div>
+              <div class="inner">
+                <h3 class="page-title">3 change requests need a decision</h3>
+                <p class="help">The schedule stays the same until you approve a request.</p>
+                <a class="btn" href="#">Review requests</a>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3 class="page-title" style="font-size:1.05rem">Next session</h3>
+              <p class="help">Thursday 8 January, 7:00 PM to 8:00 PM</p>
+              <p class="help">12 students and 4 tutors are assigned.</p>
+              <a class="btn btn-soft" href="#">Open sessions</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="admin-phone" hidden>
+      <p class="stage-label">Admin home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="frost">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample admin</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <div class="feature">
+            <div class="chip-row">
+              <span class="chip">3 waiting</span>
+            </div>
+            <div class="inner">
+              <h3 class="page-title">3 change requests need a decision</h3>
+              <p class="help">The schedule stays the same until you approve a request.</p>
+              <a class="btn" href="#">Review requests</a>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h3 class="page-title" style="font-size:1.05rem">Next session</h3>
+            <p class="help">Thursday 8 January, 7:00 PM to 8:00 PM</p>
+            <p class="help">12 students and 4 tutors are assigned.</p>
+            <a class="btn btn-soft" href="#">Open sessions</a>
+          </div>
+        </div>
+        <nav class="float-nav" aria-label="Admin">
+          <a href="#" aria-current="page">Home</a>
+          <a href="#">Sessions</a>
+          <a href="#">Students</a>
+          <a href="#">More</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-desk" hidden>
+      <p class="stage-label">Tutor home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE Tutoring</p>
+            <p class="who">Sample tutor<br>Tutor</p>
+            <nav class="nav" aria-label="Tutor" style="margin-top:16px">
+              <a href="#" aria-current="page">Home</a>
+              <a href="#">My days</a>
+              <a href="#">Upcoming sessions</a>
+              <a href="#">Past sessions</a>
+              <a href="#">Change requests</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#">Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <div class="feature">
+              <div class="chip-row">
+                <span class="chip">Thursday 8 January</span>
+                <span class="chip">7:00 PM to 8:00 PM</span>
+              </div>
+              <div class="inner">
+                <h3 class="page-title">Next session</h3>
+                <p class="help">4 students are assigned to you.</p>
+                <p class="help">Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+                <div class="row" style="margin-top:14px">
+                  <a class="btn" href="#">Log session</a>
+                  <a class="btn btn-soft" href="#">Open session</a>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3 class="page-title" style="font-size:1.05rem">January availability</h3>
+              <p class="help">You marked 3 days. The monthly minimum is 4 sessions.</p>
+              <p class="warn">Mark 1 more day this month.</p>
+              <a class="btn btn-soft" href="#">Open my days</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="tutor-phone" hidden>
+      <p class="stage-label">Tutor home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="frost">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample tutor</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <div class="feature">
+            <div class="chip-row">
+              <span class="chip">Thursday 8 January</span>
+              <span class="chip">7:00 PM to 8:00 PM</span>
+            </div>
+            <div class="inner">
+              <h3 class="page-title">Next session</h3>
+              <p class="help">4 students are assigned to you.</p>
+              <p class="help">Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+              <div class="row" style="margin-top:14px">
+                <a class="btn" href="#">Log session</a>
+                <a class="btn btn-soft" href="#">Open session</a>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h3 class="page-title" style="font-size:1.05rem">January availability</h3>
+            <p class="help">You marked 3 days. The monthly minimum is 4 sessions.</p>
+            <p class="warn">Mark 1 more day this month.</p>
+            <a class="btn btn-soft" href="#">Open my days</a>
+          </div>
+        </div>
+        <nav class="float-nav" aria-label="Tutor">
+          <a href="#" aria-current="page">Home</a>
+          <a href="#">My days</a>
+          <a href="#">Sessions</a>
+          <a href="#">More</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="stage" id="student-desk" hidden>
+      <p class="stage-label">Student home on a computer</p>
+      <div class="desktop">
+        <div class="shell with-side">
+          <aside class="side">
+            <p class="brand">SHINE Tutoring</p>
+            <p class="who">Sample student<br>Student</p>
+            <nav class="nav" aria-label="Student" style="margin-top:16px">
+              <a href="#" aria-current="page">Home</a>
+              <a href="#">Academic years</a>
+              <a href="#">Sessions</a>
+              <a href="#">Attendance</a>
+            </nav>
+            <p style="margin:16px 8px 0"><a class="btn btn-soft" href="#">Sign out</a></p>
+          </aside>
+          <div class="app-pad">
+            <h2 class="page-title">Home</h2>
+            <p class="help">Sample student, Grade 5, Intermediate English</p>
+            <div class="feature">
+              <div class="chip-row">
+                <span class="chip">Thursday 8 January</span>
+                <span class="chip">7:00 PM to 8:00 PM</span>
+              </div>
+              <div class="inner">
+                <h3 class="page-title">Next session</h3>
+                <p class="help">Tutor: Sample tutor</p>
+                <a class="btn" href="#">Open session</a>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <div class="row" style="justify-content:space-between">
+                <h3 class="page-title" style="font-size:1.05rem;margin:0">Term 1 attendance</h3>
+                <span class="chip chip-sky">Meets requirement</span>
+              </div>
+              <div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div>
+              <p class="help">You attended 8 of 10 required sessions.</p>
+              <p class="help">The target is 80 percent.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="student-phone" hidden>
+      <p class="stage-label">Student home on a phone</p>
+      <div class="phone phone-shell">
+        <div class="frost">
+          <p class="brand">SHINE</p>
+          <span class="who">Sample student</span>
+        </div>
+        <div class="app-pad">
+          <h2 class="page-title">Home</h2>
+          <p class="help">Sample student, Grade 5, Intermediate English</p>
+          <div class="feature">
+            <div class="chip-row">
+              <span class="chip">Thursday 8 January</span>
+              <span class="chip">7:00 PM to 8:00 PM</span>
+            </div>
+            <div class="inner">
+              <h3 class="page-title">Next session</h3>
+              <p class="help">Tutor: Sample tutor</p>
+              <a class="btn" href="#">Open session</a>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <div class="row" style="justify-content:space-between">
+              <h3 class="page-title" style="font-size:1.05rem;margin:0">Term 1 attendance</h3>
+              <span class="chip chip-sky">Meets requirement</span>
+            </div>
+            <div class="bar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Term 1 attendance"><span style="width:80%"></span></div>
+            <p class="help">You attended 8 of 10 required sessions.</p>
+            <p class="help">The target is 80 percent.</p>
+          </div>
+        </div>
+        <nav class="float-nav" aria-label="Student">
+          <a href="#" aria-current="page">Home</a>
+          <a href="#">Sessions</a>
+          <a href="#">Attendance</a>
+          <a href="#">More</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <script>
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const roleButtons = document.querySelectorAll("#roles button");
+    const views = {
+      public: document.getElementById("public-view"),
+      adminDesk: document.getElementById("admin-desk"),
+      adminPhone: document.getElementById("admin-phone"),
+      tutorDesk: document.getElementById("tutor-desk"),
+      tutorPhone: document.getElementById("tutor-phone"),
+      studentDesk: document.getElementById("student-desk"),
+      studentPhone: document.getElementById("student-phone"),
+    };
+    let role = "public";
+    let phoneMode = false;
+    const hash = location.hash.replace("#", "");
+    if (["public", "admin", "tutor", "student"].includes(hash.split("-")[0])) {
+      role = hash.split("-")[0];
+      phoneMode = hash.endsWith("-phone");
+    }
+
+    function hideAll() {
+      Object.values(views).forEach((view) => { view.hidden = true; });
+    }
+
+    function show() {
+      hideAll();
+      if (role === "public") {
+        views.public.hidden = false;
+        return;
+      }
+      const key = role + (phoneMode ? "Phone" : "Desk");
+      views[key].hidden = false;
+    }
+
+    desk.addEventListener("click", () => {
+      phoneMode = false;
+      desk.setAttribute("aria-pressed", "true");
+      phone.setAttribute("aria-pressed", "false");
+      show();
+    });
+    phone.addEventListener("click", () => {
+      phoneMode = true;
+      desk.setAttribute("aria-pressed", "false");
+      phone.setAttribute("aria-pressed", "true");
+      show();
+    });
+    roleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        role = button.dataset.role;
+        roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        show();
+      });
+    });
+    roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.role === role)));
+    desk.setAttribute("aria-pressed", String(!phoneMode));
+    phone.setAttribute("aria-pressed", String(phoneMode));
+    show();
+  </script>
+</body>
+</html>

@@ -24,8 +24,8 @@ export default async function AdminTutorsPage({
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Tutors</h1>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <h1 className="page-title">Tutors</h1>
+          <p className="mt-1 page-help">
             Tutor profiles and academic-year participation.
           </p>
         </div>
@@ -80,7 +80,7 @@ export default async function AdminTutorsPage({
       </form>
 
       {tutors.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+        <p className={`${cardClass} page-help`}>
           No tutors match the current filters.
         </p>
       ) : (
@@ -97,8 +97,8 @@ export default async function AdminTutorsPage({
                 >
                   {tutor.displayName}
                 </Link>
-                <p className="mt-1 text-sm text-shine-charcoal/70">{tutor.email}</p>
-                <p className="mt-1 text-sm text-shine-charcoal/70">
+                <p className="mt-1 page-help">{tutor.email}</p>
+                <p className="mt-1 page-help">
                   Contact: {tutor.contactNumber || "Not set"}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">

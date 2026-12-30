@@ -21,8 +21,8 @@ export default async function TutorPastSessionsPage() {
     if (isAppError(error)) {
       return (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Past Sessions</h1>
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>{error.message}</p>
+          <h1 className="page-title">Past Sessions</h1>
+          <p className={`${cardClass} page-help`}>{error.message}</p>
         </section>
       );
     }
@@ -32,14 +32,14 @@ export default async function TutorPastSessionsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Past Sessions</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Past Sessions</h1>
+        <p className="mt-1 page-help">
           Past sessions you tutored. You can still submit missing attendance or notes.
         </p>
       </div>
 
       {sessions.length === 0 ? (
-        <p className={`${cardClass} text-sm text-shine-charcoal/70`}>No past sessions yet.</p>
+        <p className={`${cardClass} page-help`}>No past sessions yet.</p>
       ) : (
         <ul className="space-y-4">
           {sessions.map((session) => (
@@ -49,7 +49,7 @@ export default async function TutorPastSessionsPage() {
                   <p className="text-base font-semibold text-shine-charcoal">
                     {formatIsoDate(session.date)}
                   </p>
-                  <p className="mt-1 text-sm text-shine-charcoal/70">
+                  <p className="mt-1 page-help">
                     {formatTimeRange(session.startTime, session.endTime)} ·{" "}
                     {session.academicYearName}
                   </p>
@@ -69,7 +69,7 @@ export default async function TutorPastSessionsPage() {
                   <SessionStatusBadge status={session.status} />
                 </div>
               </div>
-              <p className="text-sm text-shine-charcoal/80">
+              <p className="page-help">
                 Students:{" "}
                 {session.students.length === 0
                   ? "None assigned"

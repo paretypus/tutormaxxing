@@ -81,7 +81,7 @@ export function ChangeRequestForm({
         <h2 className="text-lg font-semibold text-shine-charcoal">
           Request an availability change
         </h2>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <p className="mt-1 page-help">
           Submitted availability is locked. Request a change for a day and an admin will review it.
         </p>
       </div>
@@ -90,7 +90,7 @@ export function ChangeRequestForm({
       <FormSuccess message={success ?? undefined} />
 
       {selectable.length === 0 ? (
-        <p className="text-sm text-shine-charcoal/70">
+        <p className="page-help">
           All days in this month already have a pending change request.
         </p>
       ) : (
@@ -119,7 +119,7 @@ export function ChangeRequestForm({
             <FieldError id="change-date-error" message={errors.date} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <div className="space-y-1.5">
               <label htmlFor="change-requested" className={labelClass}>
                 Requested change
@@ -182,7 +182,7 @@ export function ChangeRequestForm({
                     aria-describedby={
                       errors.leadAgreementConfirmed ? "lead-agreement-confirmed-error" : undefined
                     }
-                    className="mt-0.5 size-4 accent-shine-royal"
+                    className="mt-0.5 size-[22px] accent-shine-royal"
                   />
                   <span>
                     I confirm I have spoken with SHINE leads and obtained their agreement to cancel

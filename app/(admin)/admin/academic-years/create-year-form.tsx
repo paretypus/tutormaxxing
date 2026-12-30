@@ -19,7 +19,7 @@ export function CreateAcademicYearForm() {
     <form action={formAction} noValidate className={`space-y-4 ${cardClass}`}>
       <div>
         <h2 className="text-lg font-semibold text-shine-charcoal">Create academic year</h2>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <p className="mt-1 page-help">
           Set the year dates and default settings. Terms and sessions can be added afterwards.
         </p>
       </div>

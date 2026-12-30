@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sky ground button proposals</title>
+  <style>
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2"); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #ececec; color: #3d5160; font: 16px/1.45 "Plus Jakarta Sans", sans-serif; }
+    ::selection { background: #c6e8fa; color: #171717; }
+    .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    h1, h2, .title, .brand, .login h2 { font-family: "Plus Jakarta Sans", sans-serif; color: #054482; }
+    label { font-family: "Plus Jakarta Sans", sans-serif; color: #171717; }
+    h1 { margin: 0 0 10px; font-size: 2rem; letter-spacing: -0.03em; }
+    .lead { max-width: 46rem; margin: 0 0 22px; }
+    .back { display: inline-flex; margin-bottom: 16px; color: #171717; font-weight: 600; text-decoration: none; }
+    .switch, .looks, .screens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .switch button, .looks button, .screens button {
+      min-height: 48px; padding: 10px 18px; border: 0; border-radius: 999px;
+      background: #fff; color: #171717; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .switch button[aria-pressed="true"], .looks button[aria-pressed="true"], .screens button[aria-pressed="true"] {
+      background: #111; color: #fff;
+    }
+    button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid #0754a5; outline-offset: 2px; }
+    .stage { padding: 18px; background: #f7f7f7; }
+    .stage-label { margin: 0 0 12px; color: #3d5160; font-size: 0.92rem; }
+    .icon { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .phone { width: min(100%, 390px); margin: 0 auto; min-height: 760px; position: relative; padding-bottom: 108px; background: #eef6fb; border-radius: 28px; overflow: hidden; }
+    .desktop { display: grid; grid-template-columns: 248px 1fr; min-height: 640px; background: #eef6fb; border-radius: 28px; overflow: hidden; }
+    .desktop.login-desk { grid-template-columns: 1fr; }
+    .side { margin: 10px 0 10px 10px; padding: 14px; border-radius: 16px; background: #fff; }
+    .brand { margin: 0; font-weight: 700; font-size: 0.95rem; }
+    .who { margin: 6px 0 0; color: #3d5160; font-size: 0.86rem; }
+    .nav a { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 10px; border-radius: 10px; color: #3d5160; text-decoration: none; white-space: nowrap; font-size: 0.86rem; }
+    .nav a[aria-current="page"] { background: #c6e8fa; color: #054482; font-weight: 700; }
+    .app { padding: 16px; }
+    .title { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.03em; line-height: 1.2; }
+    .help { margin: 0 0 12px; font-size: 0.92rem; }
+    .board { padding: 14px; border-radius: 14px; background: #ffdf59; color: #171717; }
+    .board p, .board .when { color: #171717; }
+    .board p { margin: 0 0 8px; font-size: 0.92rem; }
+    .when { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; color: #171717; }
+    .board .btn, .form .btn, .login .btn { width: 100%; margin-top: 8px; }
+    .form .btn-row .btn, .form .btn-row .btn-soft { flex: 0 0 auto; width: auto; margin-top: 0; }
+    .btn-soft { box-shadow: inset 0 0 0 1px rgba(7, 84, 165, 0.18); }
+    .list { display: grid; gap: 12px; margin-top: 12px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; }
+    .panel, .form { display: grid; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #fff; }
+    .field, .form, .form .field, .login input, .login .btn { width: 100%; min-width: 0; }
+    .row strong { display: block; color: #171717; font-size: 1rem; font-weight: 700; }
+    .row span { display: block; color: #3d5160; font-size: 0.86rem; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 16px 14px 8px; }
+    .phone .app { padding: 8px 14px 16px; }
+    .phone-nav {
+      position: absolute; left: 16px; right: 16px; bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+      padding: 8px 6px 10px; border-radius: 999px; background: #fff;
+      box-shadow: 0 10px 28px rgba(23, 52, 84, 0.10);
+    }
+    .phone-nav span { display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 2px 4px 0; text-align: center; color: #3d5160; font-size: 12px; font-weight: 600; }
+    .phone-nav .icon { width: 34px; height: 34px; flex: 0 0 34px; padding: 7px; border-radius: 999px; }
+    .phone-nav .on { color: #171717; font-weight: 700; }
+    .phone-nav .on .icon { background: #c6e8fa; color: #054482; }
+    .login-wrap { display: grid; place-items: center; min-height: 640px; padding: 28px 20px; }
+    .login { width: min(100%, 420px); }
+    .login h2 { margin: 8px 0; font-size: 2rem; letter-spacing: -0.04em; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 0.86rem; font-weight: 700; color: #171717; }
+    .login .panel { padding: 14px 16px; border-radius: 18px; }
+    .login .field label { font-size: 0.92rem; }
+    .login input {
+      width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 16px;
+      background: #eef6fb; color: #171717; font: inherit;
+    }
+    .app input, .app textarea {
+      width: 100%; max-width: none; min-width: 0; min-height: 44px; padding: 10px 12px;
+      border: 0; border-radius: 10px; background: #eef6fb; color: #171717; font: inherit;
+      box-shadow: inset 0 0 0 1px rgba(7, 84, 165, 0.12);
+    }
+    .app textarea { min-height: 72px; resize: vertical; }
+    .form { margin-top: 12px; }
+    .btn, .btn-soft {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 10px 18px; border: 0; border-radius: 999px;
+      font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .look-black .btn { background: #111; color: #fff; }
+    .look-black .btn-soft { background: #fff; color: #171717; }
+    .look-royal .btn { background: #0754a5; color: #fff; }
+    .look-royal .btn-soft { background: #fff; color: #0754a5; }
+    .look-sky .btn { background: #c6e8fa; color: #054482; }
+    .look-sky .btn-soft { background: #fff; color: #054482; }
+    .look-outline .btn { background: #fff; color: #171717; box-shadow: inset 0 0 0 2px #171717; }
+    .look-outline .btn-soft { background: transparent; color: #171717; box-shadow: inset 0 0 0 2px #171717; }
+    .look-outline .board .btn, .look-outline .board .btn-soft { background: #fff; }
+    @media (max-width: 800px) {
+      .desktop { grid-template-columns: 1fr; }
+      .side { display: none; }
+    }
+  </style>
+</head>
+<body class="look-royal">
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+    <symbol id="i-days" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M8 14h8"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 5.5v16"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13h4l2 3h4l2-3h4v6H4z"/><path d="M4 13 6.5 5h11L20 13"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c.8-3.4 3.4-5 7-5s6.2 1.6 7 5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 19c.6-3 2.6-4.5 5-4.5S13.4 16 14 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.6c1.8.3 3.2 1.6 3.8 4.4"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M4.5 18c.5-2.4 2-3.6 3.5-3.6S11 15.6 11.5 18M12.5 18c.5-2.4 2-3.6 3.5-3.6s3 1.2 3.5 3.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+  </svg>
+
+  <main class="page">
+    <a class="back" href="index.html">Back to all mockups</a>
+    <h1>Sky ground button proposals</h1>
+    <p class="lead">The black pill reads as one dark block. Switch the four treatments on the same tutor home, sign in, and admin request screens. Yellow stays on the board. The live app is unchanged.</p>
+
+    <div class="looks" id="looks">
+      <button type="button" data-look="black" aria-pressed="false">Black pill</button>
+      <button type="button" data-look="royal" aria-pressed="true">Royal pill</button>
+      <button type="button" data-look="sky" aria-pressed="false">Sky pill</button>
+      <button type="button" data-look="outline" aria-pressed="false">Outline pill</button>
+    </div>
+    <div class="screens" id="screens">
+      <button type="button" data-screen="tutor" aria-pressed="true">Tutor home</button>
+      <button type="button" data-screen="signin" aria-pressed="false">Sign in</button>
+      <button type="button" data-screen="admin" aria-pressed="false">Admin requests</button>
+    </div>
+    <div class="switch">
+      <button type="button" id="desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="phone" aria-pressed="false">Phone</button>
+    </div>
+
+    <section class="stage">
+      <p class="stage-label" id="stage-label">Royal pill, tutor home, on a computer</p>
+      <div id="frame"></div>
+    </section>
+  </main>
+
+  <script>
+    const looks = {
+      black: "Black pill",
+      royal: "Royal pill",
+      sky: "Sky pill",
+      outline: "Outline pill"
+    };
+    const screens = {
+      tutor: "tutor home",
+      signin: "sign in",
+      admin: "admin requests"
+    };
+    const pages = {
+      tutor: {
+        who: "Sample tutor",
+        nav: `
+          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>Availability</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Upcoming Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Past Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Change Requests</a>`,
+        phoneNav: `
+          <span class="on"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>My days</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</span>`,
+        body: `
+          <h2 class="title">Tutor dashboard</h2>
+          <section class="board">
+            <p class="when">8 January<br>7:00 PM to 8:00 PM</p>
+            <p>4 students: Ada Chan, Ben Li, Cara Wong, Dan Ho</p>
+            <a class="btn" href="#">Log session</a>
+          </section>
+          <div class="list">
+            <div class="row"><div><strong>January days</strong><span>3 marked. 1 more needed.</span></div><span>Open</span></div>
+            <div class="row"><div><strong>Change Requests</strong><span>None waiting</span></div><span>Open</span></div>
+          </div>`
+      },
+      admin: {
+        who: "Sample admin",
+        nav: `
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Academic Years</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Tutors</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Students</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-days"/></svg>Availability</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-pair"/></svg>Pairings</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Attendance & Notes</a>
+          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Change Requests</a>
+          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Users</a>`,
+        phoneNav: `
+          <span><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Sessions</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Students</span>
+          <span class="on"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</span>`,
+        body: `
+          <h2 class="title">Change Requests</h2>
+          <p class="help">Approve or reject each request.</p>
+          <section class="board">
+            <p class="when">3 requests need a decision</p>
+            <p>Sample tutor asked to mark 29 January unavailable.</p>
+          </section>
+          <form class="form" onsubmit="return false">
+            <div class="field"><label for="admin-note">Admin note</label><textarea id="admin-note"></textarea></div>
+            <div class="btn-row"><button type="button" class="btn">Approve</button><button type="button" class="btn-soft">Reject</button></div>
+          </form>
+          <div class="list">
+            <div class="row"><div><strong>Tutor 2</strong><span>Mark 15 January available. Waiting.</span></div><span>Open</span></div>
+          </div>`
+      },
+      signin: {
+        body: `
+          <div class="login-wrap"><div class="login">
+            <p class="brand">SHINE Tutoring</p>
+            <h2>Sign in</h2>
+            <p class="help">Use the account a SHINE administrator created for you.</p>
+            <form class="panel" onsubmit="return false">
+              <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+              <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+              <button type="submit" class="btn">Sign in</button>
+            </form>
+          </div></div>`
+      }
+    };
+
+    const lookButtons = document.querySelectorAll("#looks button");
+    const screenButtons = document.querySelectorAll("#screens button");
+    const desk = document.getElementById("desk");
+    const phone = document.getElementById("phone");
+    const frame = document.getElementById("frame");
+    const stageLabel = document.getElementById("stage-label");
+    let look = "royal";
+    let screen = "tutor";
+    let phoneMode = false;
+    const hash = location.hash.replace("#", "");
+    const parts = hash.split("-");
+    if (["black", "royal", "sky", "outline"].includes(parts[0])) look = parts[0];
+    if (["tutor", "signin", "admin"].includes(parts[1])) screen = parts[1];
+    phoneMode = hash.endsWith("-phone");
+
+    function show() {
+      document.body.className = "look-" + look;
+      const page = pages[screen];
+      const viewport = phoneMode ? "phone" : "computer";
+      stageLabel.textContent = looks[look] + ", " + screens[screen] + ", on a " + viewport;
+      lookButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.look === look)));
+      screenButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.screen === screen)));
+      desk.setAttribute("aria-pressed", String(!phoneMode));
+      phone.setAttribute("aria-pressed", String(phoneMode));
+
+      if (screen === "signin") {
+        frame.innerHTML = phoneMode
+          ? '<div class="phone" style="padding-bottom:24px">' + page.body + "</div>"
+          : '<div class="desktop login-desk">' + page.body + "</div>";
+        return;
+      }
+      if (phoneMode) {
+        frame.innerHTML =
+          '<div class="phone">' +
+            '<div class="top"><p class="brand">SHINE Tutoring</p><p class="who">' + page.who + "</p></div>" +
+            '<div class="app">' + page.body + "</div>" +
+            '<nav class="phone-nav" aria-label="' + screen + '">' + page.phoneNav + "</nav>" +
+          "</div>";
+      } else {
+        frame.innerHTML =
+          '<div class="desktop">' +
+            '<aside class="side"><p class="brand">SHINE Tutoring</p><p class="who">' + page.who + '</p><nav class="nav">' + page.nav + "</nav></aside>" +
+            '<div class="app">' + page.body + "</div>" +
+          "</div>";
+      }
+    }
+
+    lookButtons.forEach((button) => button.addEventListener("click", () => { look = button.dataset.look; show(); }));
+    screenButtons.forEach((button) => button.addEventListener("click", () => { screen = button.dataset.screen; show(); }));
+    desk.addEventListener("click", () => { phoneMode = false; show(); });
+    phone.addEventListener("click", () => { phoneMode = true; show(); });
+    show();
+  </script>
+</body>
+</html>

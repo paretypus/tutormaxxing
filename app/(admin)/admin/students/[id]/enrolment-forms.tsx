@@ -36,7 +36,7 @@ export function AddEnrolmentForm({
 
   if (availableYears.length === 0) {
     return (
-      <p className="text-sm text-shine-charcoal/70">
+      <p className="page-help">
         This student is already enrolled in every academic year.
       </p>
     );
@@ -47,7 +47,7 @@ export function AddEnrolmentForm({
       ref={formRef}
       action={formAction}
       noValidate
-      className="space-y-3 rounded-xl border border-shine-sky bg-shine-mist/60 p-4"
+      className="inset space-y-3"
     >
       <input type="hidden" name="studentProfileId" value={studentProfileId} />
       <h3 className="text-sm font-semibold text-shine-charcoal">Enrol in academic year</h3>

@@ -50,10 +50,10 @@ export default async function AdminTutorDetailPage({
         >
           ← Tutors
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">
+        <h1 className="page-title mt-2">
           {tutor.displayName}
         </h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">{tutor.email}</p>
+        <p className="mt-1 page-help">{tutor.email}</p>
       </div>
 
       <UpdateTutorForm
@@ -65,13 +65,13 @@ export default async function AdminTutorDetailPage({
       <div className={`space-y-4 ${cardClass}`}>
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Academic years</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Tutors only see academic years they are active members of.
           </p>
         </div>
 
         {activeMemberships.length === 0 ? (
-          <p className="text-sm text-shine-charcoal/70">Not assigned to any academic year yet.</p>
+          <p className="page-help">Not assigned to any academic year yet.</p>
         ) : (
           <ul className="divide-y divide-shine-sky">
             {activeMemberships.map((membership) => (
@@ -106,7 +106,7 @@ export default async function AdminTutorDetailPage({
         />
       </div>
 
-      <div className="rounded-2xl border border-shine-sky bg-white p-5 text-sm text-shine-charcoal/70 shadow-sm">
+      <div className="card page-help">
         Availability and monthly commitment progress will appear here in Milestone 4. Pairing
         history will appear in Milestone 5.
       </div>

@@ -53,7 +53,7 @@ export function AvailabilityForm({
       <div className={`space-y-4 ${cardClass}`}>
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Select your availability</h2>
-          <p className="mt-1 text-sm text-shine-charcoal/70">
+          <p className="mt-1 page-help">
             Select the days you are available. Being available on a date means you can tutor both
             sessions that day. Selected {selectedDates.length} of {days.length} days · Monthly
             minimum {minimumSessions}
@@ -69,7 +69,7 @@ export function AvailabilityForm({
             const label = `Available for ${formatIsoDate(day.date)}`;
             return (
               <li key={day.date}>
-                <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-xl border border-shine-sky bg-shine-mist/40 px-4 py-3">
+                <label className="inset flex cursor-pointer flex-wrap items-center justify-between gap-3">
                   <span>
                     <span className="block text-sm font-medium text-shine-charcoal">
                       {formatIsoDate(day.date)}

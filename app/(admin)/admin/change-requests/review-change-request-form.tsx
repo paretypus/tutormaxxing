@@ -60,7 +60,7 @@ export function ReviewChangeRequestForm({ requestId }: { requestId: string }) {
           {error}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="btn-row flex flex-wrap gap-2">
         <button
           type="button"
           disabled={busy !== null}

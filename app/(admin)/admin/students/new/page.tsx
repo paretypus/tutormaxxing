@@ -20,8 +20,8 @@ export default async function NewStudentPage() {
         >
           ← Students
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-shine-royal">Create student</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title mt-2">Create student</h1>
+        <p className="mt-1 page-help">
           Create the persistent student profile. Enrolments are added from the student page.
         </p>
       </div>

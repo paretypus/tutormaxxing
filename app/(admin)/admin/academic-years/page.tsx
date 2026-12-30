@@ -18,8 +18,8 @@ export default async function AdminAcademicYearsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-shine-royal">Academic years</h1>
-        <p className="mt-1 text-sm text-shine-charcoal/70">
+        <h1 className="page-title">Academic years</h1>
+        <p className="mt-1 page-help">
           Create years and configure terms, settings, memberships and sessions.
         </p>
       </div>
@@ -32,7 +32,7 @@ export default async function AdminAcademicYearsPage() {
         </h2>
 
         {years.length === 0 ? (
-          <p className={`${cardClass} text-sm text-shine-charcoal/70`}>
+          <p className={`${cardClass} page-help`}>
             No academic years yet. Create the first one above.
           </p>
         ) : (
@@ -48,7 +48,7 @@ export default async function AdminAcademicYearsPage() {
                   </Link>
                   <AcademicYearStatusBadge status={year.status} />
                 </div>
-                <p className="mt-2 text-sm text-shine-charcoal/70">
+                <p className="mt-2 page-help">
                   {formatIsoDateRange(year.startDate, year.endDate)}
                 </p>
                 <p className="mt-2 text-xs text-shine-charcoal/60">

@@ -20,7 +20,7 @@ export function CreateStudentForm() {
 
       <StudentProfileFields errors={errors} />
 
-      <fieldset className="space-y-3 rounded-xl border border-shine-sky bg-shine-mist/60 p-4">
+      <fieldset className="inset space-y-3">
         <legend className="px-1 text-sm font-semibold text-shine-charcoal">
           Student login (optional)
         </legend>
