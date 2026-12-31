@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import { listAcademicYears } from "@/src/modules/academic-years";
 import {
@@ -84,47 +85,49 @@ export default async function AdminAvailabilityPage({
         </p>
       </div>
 
-      <form method="get" className={`grid gap-3 sm:grid-cols-3 ${cardClass}`}>
-        <div className="space-y-1.5">
-          <label htmlFor="admin-availability-year" className={labelClass}>
-            Academic year
-          </label>
-          <select
-            id="admin-availability-year"
-            name="academicYearId"
-            defaultValue={overview.year.id}
-            className={inputClass}
-          >
-            {years.map((year) => (
-              <option key={year.id} value={year.id}>
-                {year.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="admin-availability-month" className={labelClass}>
-            Month
-          </label>
-          <select
-            id="admin-availability-month"
-            name="month"
-            defaultValue={overview.month}
-            className={inputClass}
-          >
-            {months.map((month) => (
-              <option key={month} value={month}>
-                {formatMonthLabel(month)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-end">
-          <button type="submit" className={primaryButtonClass}>
-            View
-          </button>
-        </div>
-      </form>
+      <div className="admin-list-tools">
+        <AdminFilterForm desktopClassName={`grid gap-3 sm:grid-cols-3 ${cardClass}`}>
+          <div className="space-y-1.5">
+            <label htmlFor="admin-availability-year" className={labelClass}>
+              Academic year
+            </label>
+            <select
+              id="admin-availability-year"
+              name="academicYearId"
+              defaultValue={overview.year.id}
+              className={inputClass}
+            >
+              {years.map((year) => (
+                <option key={year.id} value={year.id}>
+                  {year.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="admin-availability-month" className={labelClass}>
+              Month
+            </label>
+            <select
+              id="admin-availability-month"
+              name="month"
+              defaultValue={overview.month}
+              className={inputClass}
+            >
+              {months.map((month) => (
+                <option key={month} value={month}>
+                  {formatMonthLabel(month)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <button type="submit" className={primaryButtonClass}>
+              View
+            </button>
+          </div>
+        </AdminFilterForm>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {summaryCards.map((card) => (

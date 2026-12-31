@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import { listAcademicYears } from "@/src/modules/academic-years";
 import { listTutors, parseTutorFilters } from "@/src/modules/tutors";
@@ -18,64 +19,73 @@ export default async function AdminTutorsPage({
   const params = await searchParams;
   const actor = await requireRoleForPage("ADMIN");
   const filters = parseTutorFilters(params);
+  const activeFilterCount = [filters.search, filters.academicYearId].filter(Boolean).length;
   const [tutors, years] = await Promise.all([listTutors(actor, params), listAcademicYears(actor)]);
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="page-title">Tutors</h1>
-          <p className="mt-1 page-help">Tutor profiles and academic-year participation.</p>
-        </div>
-        <Link href={ROUTES.adminTutorsNew} className={primaryButtonClass}>
-          Create tutor
-        </Link>
-      </div>
-
-      <form method="get" className={`grid gap-3 sm:grid-cols-3 ${cardClass}`}>
-        <div className="space-y-1.5 sm:col-span-2">
-          <label htmlFor="tutor-search" className={labelClass}>
-            Search
-          </label>
-          <input
-            id="tutor-search"
-            name="search"
-            type="search"
-            placeholder="Name, email or contact number"
-            defaultValue={filters.search ?? ""}
-            className={inputClass}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="tutor-filter-year" className={labelClass}>
-            Academic year
-          </label>
-          <select
-            id="tutor-filter-year"
-            name="academicYearId"
-            defaultValue={filters.academicYearId ?? ""}
-            className={inputClass}
-          >
-            <option value="">All years</option>
-            {years.map((year) => (
-              <option key={year.id} value={year.id}>
-                {year.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-end gap-2 sm:col-span-3">
-          <button type="submit" className={primaryButtonClass}>
-            Apply filters
-          </button>
+      <div className="admin-list-tools admin-list-tools-pair">
+        <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="page-title">Tutors</h1>
+            <p className="mt-1 page-help">Tutor profiles and academic-year participation.</p>
+          </div>
           <Link
-            href={ROUTES.adminTutors}
-            className="px-2 py-2.5 text-sm font-medium text-shine-royal hover:underline"
+            href={ROUTES.adminTutorsNew}
+            className={`${primaryButtonClass} admin-create-action`}
           >
-            Reset
+            Create tutor
           </Link>
         </div>
-      </form>
+
+        <AdminFilterForm
+          desktopClassName={`grid gap-3 sm:grid-cols-3 ${cardClass}`}
+          activeCount={activeFilterCount}
+        >
+          <div className="space-y-1.5 sm:col-span-2">
+            <label htmlFor="tutor-search" className={labelClass}>
+              Search
+            </label>
+            <input
+              id="tutor-search"
+              name="search"
+              type="search"
+              placeholder="Name, email or contact number"
+              defaultValue={filters.search ?? ""}
+              className={inputClass}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="tutor-filter-year" className={labelClass}>
+              Academic year
+            </label>
+            <select
+              id="tutor-filter-year"
+              name="academicYearId"
+              defaultValue={filters.academicYearId ?? ""}
+              className={inputClass}
+            >
+              <option value="">All years</option>
+              {years.map((year) => (
+                <option key={year.id} value={year.id}>
+                  {year.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end gap-2 sm:col-span-3">
+            <button type="submit" className={primaryButtonClass}>
+              Apply filters
+            </button>
+            <Link
+              href={ROUTES.adminTutors}
+              className="px-2 py-2.5 text-sm font-medium text-shine-royal hover:underline"
+            >
+              Reset
+            </Link>
+          </div>
+        </AdminFilterForm>
+      </div>
 
       {tutors.length === 0 ? (
         <p className={`${cardClass} page-help`}>No tutors match the current filters.</p>

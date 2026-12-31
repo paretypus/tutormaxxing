@@ -44,7 +44,7 @@ export default async function AdminAcademicYearDetailPage({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link
             href={ROUTES.adminAcademicYears}
@@ -62,7 +62,7 @@ export default async function AdminAcademicYearDetailPage({
         </div>
         <Link
           href={`${ROUTES.adminSessionsNew}?yearId=${year.id}`}
-          className={secondaryButtonClass}
+          className={`${secondaryButtonClass} admin-create-action`}
         >
           Create session
         </Link>
