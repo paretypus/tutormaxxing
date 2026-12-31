@@ -80,3 +80,49 @@ jobs:
         run: pnpm test:e2e
         env:
           NODE_ENV: production
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push ARM64 image
+        run: |
+          az acr build \
+            --registry shineutoringacr \
+            --image shine-tutoring:${{ github.sha }} \
+            --image shine-tutoring:latest \
+            --platform linux/arm64 \
+            --file Dockerfile \
+            .
+
+      - name: Deploy to VM
+        run: |
+          az vm run-command invoke \
+            --resource-group rg-albertpare-1875 \
+            --name vm-shine-tutoring \
+            --command-id RunShellScript \
+            --scripts "set -euo pipefail
+          cd /opt/shine
+          export IMAGE_TAG=${{ github.sha }}
+          docker compose -f docker-compose.prod.yml pull web
+          docker compose -f docker-compose.prod.yml up -d web
+          for i in \$(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs --tail 80 shine-web-1
+          exit 1"
