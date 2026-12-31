@@ -149,6 +149,72 @@
     .app .form > button, .app .stack > .btn { justify-self: start; width: auto; }
     .phone .app .btn, .phone .app .form > button, .phone .app .stack > .btn { width: 100%; justify-self: stretch; }
     .phone .app .btn-row .btn, .phone .app .btn-row button { flex: 1 1 120px; width: auto; }
+    .layout-switch { display: none; }
+    .layout-switch.is-on { display: flex; }
+    .layout-note { margin: 0 0 16px; color: #3d5160; font-size: 0.92rem; }
+    .layout-block { margin-top: 20px; }
+    .layout-block:first-of-type { margin-top: 0; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .page-head > div:first-child { min-width: 0; flex: 1 1 16rem; }
+    .desktop .page-actions { flex: 0 0 auto; }
+    .page-actions, .view-switch, .tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .view-switch, .filter-open, .tool-row { margin-top: 12px; }
+    .tool-row .view-switch, .tool-row .filter-open { margin-top: 0; }
+    .empty { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; color: #3d5160; }
+    .empty a { color: #0754a5; font-weight: 700; }
+    .phone .layout-current .page-actions .btn,
+    .phone .layout-current .view-switch .btn,
+    .phone .layout-current .filter-open,
+    .phone .layout-current .btn-row .btn {
+      width: auto;
+      flex: 0 0 auto;
+    }
+    .phone .page-head { display: grid; }
+    .phone .layout-proposed .page-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .phone .layout-proposed .page-actions:has(> :only-child) { grid-template-columns: 1fr; }
+    .phone .layout-proposed .page-actions .btn,
+    .phone .layout-proposed .filter-open { width: 100%; }
+    .phone .layout-proposed .page-actions .btn,
+    .phone .layout-proposed .tool-row .btn,
+    .phone .layout-proposed .btn-row .btn {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .phone .layout-proposed .tool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .phone .layout-proposed .tool-row .view-switch { display: contents; }
+    .phone .layout-proposed .tool-row .btn,
+    .phone .layout-proposed .view-switch .btn { width: 100%; flex: none; }
+    .phone .layout-proposed .pair-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .phone .layout-proposed .pair-row .btn,
+    .phone .layout-proposed .pair-row .filter-open { width: 100%; margin-top: 0; }
+    .phone .layout-proposed .btn-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .phone .layout-proposed .btn-row .btn { width: 100%; flex: none; }
+    .desktop .page-actions .btn,
+    .desktop .view-switch .btn,
+    .desktop .filter-open { width: auto; }
+    .desktop .filter-open { display: none; }
+    .desktop .layout-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .phone .layout-filters { display: none; }
     @media (max-width: 800px) {
       .desktop { grid-template-columns: 1fr; }
       .side { display: none; }
@@ -173,7 +239,7 @@
   <main class="page">
     <a class="back" href="index.html">Back to all mockups</a>
     <h1>Sky ground screens</h1>
-    <p class="lead">Signed-in Sky ground screens with tighter cards, clearer type, and full-width forms. Switch role, screen, and viewport. Sign in and the live app are unchanged.</p>
+    <p class="lead">Signed-in Sky ground screens with tighter cards, clearer type, and full-width forms. Switch role, screen, and viewport. The Button layout screen shows a phone proposal with at most two rows of buttons. Desktop stays as it is. The live app is unchanged.</p>
 
     <div class="switch">
       <button type="button" id="desk" aria-pressed="true">Desktop</button>
@@ -186,6 +252,10 @@
       <button type="button" data-role="student" aria-pressed="false">Student</button>
     </div>
     <div class="screens" id="screens"></div>
+    <div class="switch layout-switch" id="layout-switch">
+      <button type="button" id="layout-current" aria-pressed="false">Current</button>
+      <button type="button" id="layout-proposed" aria-pressed="true">Proposed</button>
+    </div>
 
     <section class="stage">
       <p class="stage-label" id="stage-label">Tutor, my days, on a computer</p>
@@ -208,6 +278,7 @@
         who: "Sample admin",
         screens: [
           { id: "requests", label: "Change Requests" },
+          { id: "buttons", label: "Button layout" },
           { id: "sessions", label: "Sessions" },
           { id: "availability", label: "Availability" },
           { id: "pairings", label: "Pairings" },
@@ -505,22 +576,88 @@
         </div>`
     };
 
+    function buttonLayoutHtml(mode, isPhone) {
+      const note = !isPhone
+        ? "Desktop layout. Header actions stay in a row beside the title. Filters stay in the form. Current and Proposed match on a computer."
+        : mode === "proposed"
+        ? "Proposed phone layout. Sessions uses two rows: create actions, then List, Calendar, and Filters. Students puts Create student and Filters on one row. Approve request and Reject request stack so each label stays on one line. Desktop keeps the current row of actions."
+        : "Current phone layout. Header actions, List, Calendar, and Filters keep their leftover widths and wrap.";
+      return `
+        <div class="layout-${mode}">
+          <p class="layout-note">${note}</p>
+          <section class="layout-block">
+            <div class="page-head">
+              <div>
+                <h2 class="title">Sessions</h2>
+                <p class="help">Sessions use explicit dates, times and capacities — no fixed weekday schedule.</p>
+              </div>
+              <div class="page-actions">
+                <a class="btn btn-soft" href="#">Create multiple sessions</a>
+                <a class="btn" href="#">Create session</a>
+              </div>
+            </div>
+            <div class="tool-row">
+              <div class="view-switch" role="group" aria-label="Session view">
+                <a class="btn" href="#" aria-current="page">List</a>
+                <a class="btn btn-soft" href="#">Calendar</a>
+              </div>
+              <button type="button" class="btn btn-soft filter-open">Filters</button>
+            </div>
+            <div class="form layout-filters">
+              <div class="field"><label for="layout-year">Academic year</label><select id="layout-year"><option>All years</option></select></div>
+              <div class="field"><label for="layout-status">Status</label><select id="layout-status"><option>All statuses</option></select></div>
+              <div class="field"><label for="layout-from">From date</label><input id="layout-from" type="date"></div>
+            </div>
+            <p class="empty">No sessions match the current filters. <a href="#">Create a session</a></p>
+          </section>
+          <section class="layout-block">
+            <div class="page-head">
+              <div>
+                <h2 class="title">Students</h2>
+                <p class="help">Student profiles, year-specific enrolments and statuses.</p>
+              </div>
+              <div class="page-actions pair-row">
+                <a class="btn" href="#">Create student</a>
+                <button type="button" class="btn btn-soft filter-open">Filters</button>
+              </div>
+            </div>
+            <p class="empty">No students match the current filters.</p>
+          </section>
+          <section class="layout-block">
+            <h2 class="title">Change Requests</h2>
+            <p class="help">Approve or reject each request.</p>
+            <form class="form" onsubmit="return false">
+              <div class="field"><label for="layout-note">Admin note</label><textarea id="layout-note"></textarea></div>
+              <div class="btn-row">
+                <button type="button">Approve request</button>
+                <button type="button" class="btn-soft">Reject request</button>
+              </div>
+            </form>
+          </section>
+        </div>`;
+    }
+
     const desk = document.getElementById("desk");
     const phone = document.getElementById("phone");
     const roleButtons = document.querySelectorAll("#roles button");
     const screensEl = document.getElementById("screens");
     const frame = document.getElementById("frame");
     const stageLabel = document.getElementById("stage-label");
+    const layoutSwitch = document.getElementById("layout-switch");
+    const layoutCurrent = document.getElementById("layout-current");
+    const layoutProposed = document.getElementById("layout-proposed");
     let role = "tutor";
     let screen = "days";
     let phoneMode = false;
     let moreOpen = false;
+    let layoutMode = "proposed";
 
     const hash = location.hash.replace("#", "");
     const parts = hash.split("-");
     if (["signin", "admin", "tutor", "student"].includes(parts[0])) role = parts[0];
     if (parts[1]) screen = parts[1];
     phoneMode = hash.endsWith("-phone");
+    if (hash.includes("current")) layoutMode = "current";
 
     function icon(id) {
       return '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
@@ -596,13 +733,20 @@
     function show() {
       renderScreens();
       const roleData = roles[role];
-      const content = pages[role + "-" + screen] || "";
+      const onButtons = role === "admin" && screen === "buttons";
+      layoutSwitch.classList.toggle("is-on", onButtons);
+      layoutCurrent.setAttribute("aria-pressed", String(layoutMode === "current"));
+      layoutProposed.setAttribute("aria-pressed", String(layoutMode === "proposed"));
+      const content = onButtons ? buttonLayoutHtml(layoutMode, phoneMode) : (pages[role + "-" + screen] || "");
       const current = currentNavId();
       const viewport = phoneMode ? "phone" : "computer";
       const screenLabel = roleData.screens.find((item) => item.id === screen).label;
       stageLabel.textContent = (role === "signin" ? "Sign in" : roleData.who.replace("Sample ", "").replace(/^./, (c) => c.toUpperCase()) + ", " + screenLabel.toLowerCase()) + " on a " + viewport;
       if (role === "signin") {
         stageLabel.textContent = "Sign in, " + screenLabel.toLowerCase() + ", on a " + viewport;
+      }
+      if (onButtons) {
+        stageLabel.textContent = "Admin, button layout, " + layoutMode + ", on a " + viewport;
       }
 
       if (phoneMode) {
@@ -653,6 +797,14 @@
         roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
         show();
       });
+    });
+    layoutCurrent.addEventListener("click", () => {
+      layoutMode = "current";
+      show();
+    });
+    layoutProposed.addEventListener("click", () => {
+      layoutMode = "proposed";
+      show();
     });
     roleButtons.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.role === role)));
     desk.setAttribute("aria-pressed", String(!phoneMode));

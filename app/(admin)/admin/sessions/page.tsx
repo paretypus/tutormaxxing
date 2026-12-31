@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import {
   cardClass,
   inputClass,
@@ -106,6 +107,12 @@ export default async function AdminSessionsPage({
   const month =
     rawMonth && isValidMonthString(rawMonth) ? rawMonth : currentMonthInBusinessTimezone();
   const filters: SessionFilters = parseSessionFilters(params);
+  const activeFilterCount = [
+    filters.academicYearId,
+    filters.status,
+    view === "list" ? filters.fromDate : undefined,
+    view === "list" ? filters.toDate : undefined,
+  ].filter(Boolean).length;
   const years = await listAcademicYears(actor);
 
   let sessions: SessionView[];
@@ -126,123 +133,132 @@ export default async function AdminSessionsPage({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="page-title">Sessions</h1>
-          <p className="mt-1 page-help">
-            Sessions use explicit dates, times and capacities — no fixed weekday schedule.
-          </p>
+      <div className="admin-list-tools admin-list-tools-sessions">
+        <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="page-title">Sessions</h1>
+            <p className="mt-1 page-help">
+              Sessions use explicit dates, times and capacities — no fixed weekday schedule.
+            </p>
+          </div>
+          <div className="admin-page-actions flex flex-wrap gap-2">
+            <Link href={ROUTES.adminSessionsBulk} className={secondaryButtonClass}>
+              Create multiple sessions
+            </Link>
+            <Link href={ROUTES.adminSessionsNew} className={primaryButtonClass}>
+              Create session
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={ROUTES.adminSessionsBulk} className={secondaryButtonClass}>
-            Create multiple sessions
-          </Link>
-          <Link href={ROUTES.adminSessionsNew} className={primaryButtonClass}>
-            Create session
-          </Link>
-        </div>
-      </div>
 
-      <div className="flex items-center gap-2" role="group" aria-label="Session view">
-        <Link
-          href={listHref || ROUTES.adminSessions}
-          aria-current={view === "list" ? "page" : undefined}
-          className={view === "list" ? "btn" : "btn btn-soft"}
+        <div
+          className="admin-view-switch flex items-center gap-2"
+          role="group"
+          aria-label="Session view"
         >
-          List
-        </Link>
-        <Link
-          href={calendarHref}
-          aria-current={view === "calendar" ? "page" : undefined}
-          className={view === "calendar" ? "btn" : "btn btn-soft"}
-        >
-          Calendar
-        </Link>
-      </div>
-
-      <form method="get" className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-5 ${cardClass}`}>
-        <input type="hidden" name="view" value={view} />
-        {view === "calendar" ? <input type="hidden" name="month" value={month} /> : null}
-
-        <div className="space-y-1.5">
-          <label htmlFor="filter-year" className={labelClass}>
-            Academic year
-          </label>
-          <select
-            id="filter-year"
-            name="academicYearId"
-            defaultValue={filters.academicYearId ?? ""}
-            className={inputClass}
-          >
-            <option value="">All years</option>
-            {years.map((year) => (
-              <option key={year.id} value={year.id}>
-                {year.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="filter-status" className={labelClass}>
-            Status
-          </label>
-          <select
-            id="filter-status"
-            name="status"
-            defaultValue={filters.status ?? ""}
-            className={inputClass}
-          >
-            <option value="">All statuses</option>
-            {SESSION_STATUSES.map((code) => (
-              <option key={code} value={code}>
-                {SESSION_STATUS_LABELS[code]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {view === "list" ? (
-          <>
-            <div className="space-y-1.5">
-              <label htmlFor="filter-from" className={labelClass}>
-                From date
-              </label>
-              <input
-                id="filter-from"
-                name="fromDate"
-                type="date"
-                defaultValue={filters.fromDate ?? ""}
-                className={inputClass}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="filter-to" className={labelClass}>
-                To date
-              </label>
-              <input
-                id="filter-to"
-                name="toDate"
-                type="date"
-                defaultValue={filters.toDate ?? ""}
-                className={inputClass}
-              />
-            </div>
-          </>
-        ) : null}
-
-        <div className="flex items-end gap-2">
-          <button type="submit" className={primaryButtonClass}>
-            Apply filters
-          </button>
           <Link
-            href={view === "calendar" ? calendarHref : ROUTES.adminSessions}
-            className="px-2 py-2.5 text-sm font-medium text-shine-royal hover:underline"
+            href={listHref || ROUTES.adminSessions}
+            aria-current={view === "list" ? "page" : undefined}
+            className={view === "list" ? "btn" : "btn btn-soft"}
           >
-            Reset
+            List
+          </Link>
+          <Link
+            href={calendarHref}
+            aria-current={view === "calendar" ? "page" : undefined}
+            className={view === "calendar" ? "btn" : "btn btn-soft"}
+          >
+            Calendar
           </Link>
         </div>
-      </form>
+
+        <AdminFilterForm
+          desktopClassName={`grid gap-3 sm:grid-cols-2 lg:grid-cols-5 ${cardClass}`}
+          activeCount={activeFilterCount}
+        >
+          <input type="hidden" name="view" value={view} />
+          {view === "calendar" ? <input type="hidden" name="month" value={month} /> : null}
+
+          <div className="space-y-1.5">
+            <label htmlFor="filter-year" className={labelClass}>
+              Academic year
+            </label>
+            <select
+              id="filter-year"
+              name="academicYearId"
+              defaultValue={filters.academicYearId ?? ""}
+              className={inputClass}
+            >
+              <option value="">All years</option>
+              {years.map((year) => (
+                <option key={year.id} value={year.id}>
+                  {year.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="filter-status" className={labelClass}>
+              Status
+            </label>
+            <select
+              id="filter-status"
+              name="status"
+              defaultValue={filters.status ?? ""}
+              className={inputClass}
+            >
+              <option value="">All statuses</option>
+              {SESSION_STATUSES.map((code) => (
+                <option key={code} value={code}>
+                  {SESSION_STATUS_LABELS[code]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {view === "list" ? (
+            <>
+              <div className="space-y-1.5">
+                <label htmlFor="filter-from" className={labelClass}>
+                  From date
+                </label>
+                <input
+                  id="filter-from"
+                  name="fromDate"
+                  type="date"
+                  defaultValue={filters.fromDate ?? ""}
+                  className={inputClass}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="filter-to" className={labelClass}>
+                  To date
+                </label>
+                <input
+                  id="filter-to"
+                  name="toDate"
+                  type="date"
+                  defaultValue={filters.toDate ?? ""}
+                  className={inputClass}
+                />
+              </div>
+            </>
+          ) : null}
+
+          <div className="flex items-end gap-2">
+            <button type="submit" className={primaryButtonClass}>
+              Apply filters
+            </button>
+            <Link
+              href={view === "calendar" ? calendarHref : ROUTES.adminSessions}
+              className="px-2 py-2.5 text-sm font-medium text-shine-royal hover:underline"
+            >
+              Reset
+            </Link>
+          </div>
+        </AdminFilterForm>
+      </div>
 
       {view === "calendar" ? (
         <div className={`space-y-4 ${cardClass}`}>
