@@ -25,9 +25,7 @@ export default async function AdminTutorsPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">Tutors</h1>
-          <p className="mt-1 page-help">
-            Tutor profiles and academic-year participation.
-          </p>
+          <p className="mt-1 page-help">Tutor profiles and academic-year participation.</p>
         </div>
         <Link href={ROUTES.adminTutorsNew} className={primaryButtonClass}>
           Create tutor
@@ -80,9 +78,7 @@ export default async function AdminTutorsPage({
       </form>
 
       {tutors.length === 0 ? (
-        <p className={`${cardClass} page-help`}>
-          No tutors match the current filters.
-        </p>
+        <p className={`${cardClass} page-help`}>No tutors match the current filters.</p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {tutors.map((tutor) => {
@@ -98,9 +94,7 @@ export default async function AdminTutorsPage({
                   {tutor.displayName}
                 </Link>
                 <p className="mt-1 page-help">{tutor.email}</p>
-                <p className="mt-1 page-help">
-                  Contact: {tutor.contactNumber || "Not set"}
-                </p>
+                <p className="mt-1 page-help">Contact: {tutor.contactNumber || "Not set"}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {activeYears.length === 0 ? (
                     <span className="text-xs text-shine-charcoal/60">

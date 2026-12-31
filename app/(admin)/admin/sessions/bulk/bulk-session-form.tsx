@@ -316,9 +316,7 @@ export function BulkSessionForm({
           {!isValidIsoDate(startDate) || !isValidIsoDate(endDate) || endDate < startDate ? (
             <p className="page-help">Enter a valid date range.</p>
           ) : weekdays.length === 0 ? (
-            <p className="page-help">
-              Select at least one weekday to preview sessions.
-            </p>
+            <p className="page-help">Select at least one weekday to preview sessions.</p>
           ) : (
             <>
               <p className="page-help">

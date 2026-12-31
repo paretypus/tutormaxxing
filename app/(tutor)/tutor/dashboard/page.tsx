@@ -130,7 +130,11 @@ export default async function TutorDashboardPage() {
             {calendar.commitment.selectedSessions === 1 ? "day" : "days"} · Monthly minimum{" "}
             {calendar.minimumSessions} sessions
           </p>
-          <p className={calendar.commitment.met ? "font-bold text-[#1d6b3c]" : "font-bold text-[#9b2c2c]"}>
+          <p
+            className={
+              calendar.commitment.met ? "font-bold text-[#1d6b3c]" : "font-bold text-[#9b2c2c]"
+            }
+          >
             {calendar.commitment.met
               ? "Monthly commitment met."
               : `Below monthly minimum (${calendar.commitment.remaining} more needed).`}

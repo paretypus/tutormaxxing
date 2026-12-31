@@ -145,10 +145,7 @@ function RequestDetails({ request }: { request: AdminChangeRequestView }) {
           <h3 className="text-sm font-semibold text-shine-charcoal">Risk flags</h3>
           <ul className="space-y-2">
             {request.flags.map((flag) => (
-              <li
-                key={flag.id}
-                className="inset flex flex-wrap items-start justify-between gap-2"
-              >
+              <li key={flag.id} className="inset flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-shine-charcoal">
@@ -191,9 +188,7 @@ function RequestDetails({ request }: { request: AdminChangeRequestView }) {
       {request.adminNote ? (
         <div>
           <h3 className="text-sm font-semibold text-shine-charcoal">Admin note</h3>
-          <p className="mt-1 whitespace-pre-wrap page-help">
-            {request.adminNote}
-          </p>
+          <p className="mt-1 whitespace-pre-wrap page-help">{request.adminNote}</p>
         </div>
       ) : null}
 
@@ -234,9 +229,7 @@ export default async function AdminChangeRequestsPage() {
           Pending review ({pending.length})
         </h2>
         {pending.length === 0 ? (
-          <p className={`${cardClass} page-help`}>
-            No pending change requests.
-          </p>
+          <p className={`${cardClass} page-help`}>No pending change requests.</p>
         ) : (
           <ul className="space-y-4">
             {pending.map((request) => (

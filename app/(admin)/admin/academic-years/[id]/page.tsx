@@ -147,9 +147,7 @@ export default async function AdminAcademicYearDetailPage({
         </div>
 
         {sessions.length === 0 ? (
-          <p className="page-help">
-            No sessions scheduled yet. Create one to get started.
-          </p>
+          <p className="page-help">No sessions scheduled yet. Create one to get started.</p>
         ) : (
           <div className="space-y-4">
             {sessionDates.map((date) => (

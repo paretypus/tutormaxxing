@@ -44,9 +44,7 @@ export default async function TutorSessionDetailPage({
           </Link>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="page-title">
-            {formatIsoDate(detail.session.date)}
-          </h1>
+          <h1 className="page-title">{formatIsoDate(detail.session.date)}</h1>
           <SessionStatusBadge status={detail.session.status} />
         </div>
         <p className="mt-1 page-help">
@@ -147,9 +145,7 @@ export default async function TutorSessionDetailPage({
                       </div>
                     </dl>
                   ) : (
-                    <p className="page-help">
-                      No notes have been saved for this student yet.
-                    </p>
+                    <p className="page-help">No notes have been saved for this student yet.</p>
                   )}
                 </div>
 
@@ -162,10 +158,7 @@ export default async function TutorSessionDetailPage({
                   ) : (
                     <ul className="mt-3 space-y-3">
                       {student.previousLogs.map((log, index) => (
-                        <li
-                          key={`${log.sessionId}-${index}`}
-                          className="inset text-sm"
-                        >
+                        <li key={`${log.sessionId}-${index}`} className="inset text-sm">
                           <p className="font-medium text-shine-charcoal">
                             {formatIsoDate(log.date)} ·{" "}
                             {formatTimeRange(log.startTime, log.endTime)} · {log.tutorName}

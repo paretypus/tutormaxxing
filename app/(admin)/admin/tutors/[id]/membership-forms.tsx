@@ -36,19 +36,15 @@ export function AddTutorYearMembershipForm({
 
   if (availableYears.length === 0) {
     return (
-      <p className="page-help">
-        This tutor is already assigned to every academic year.
-      </p>
+      <div className="space-y-3">
+        <FormSuccess message={state.successMessage} />
+        <p className="page-help">This tutor is already assigned to every academic year.</p>
+      </div>
     );
   }
 
   return (
-    <form
-      ref={formRef}
-      action={formAction}
-      noValidate
-      className="inset space-y-3"
-    >
+    <form ref={formRef} action={formAction} noValidate className="inset space-y-3">
       <input type="hidden" name="tutorProfileId" value={tutorProfileId} />
       <h3 className="text-sm font-semibold text-shine-charcoal">Add to academic year</h3>
 

@@ -90,9 +90,7 @@ export function ChangeRequestForm({
       <FormSuccess message={success ?? undefined} />
 
       {selectable.length === 0 ? (
-        <p className="page-help">
-          All days in this month already have a pending change request.
-        </p>
+        <p className="page-help">All days in this month already have a pending change request.</p>
       ) : (
         <>
           <div className="space-y-1.5">

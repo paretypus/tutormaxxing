@@ -50,9 +50,7 @@ export default async function AdminTutorDetailPage({
         >
           ← Tutors
         </Link>
-        <h1 className="page-title mt-2">
-          {tutor.displayName}
-        </h1>
+        <h1 className="page-title mt-2">{tutor.displayName}</h1>
         <p className="mt-1 page-help">{tutor.email}</p>
       </div>
 

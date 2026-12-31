@@ -41,9 +41,7 @@ export default async function StudentAttendancePage() {
       </div>
 
       {records.length === 0 ? (
-        <p className={`${cardClass} page-help`}>
-          You are not enrolled in an academic year yet.
-        </p>
+        <p className={`${cardClass} page-help`}>You are not enrolled in an academic year yet.</p>
       ) : (
         records.map((record) => (
           <div key={record.enrolmentId} className="space-y-4">

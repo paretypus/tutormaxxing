@@ -44,6 +44,7 @@ and deploying over SSH. No Azure-only dependencies in the app.
 ### 1.2 Create the VM
 
 Portal → **Virtual machines** → **Create**:
+
 - Resource group: `shine-tutoring-rg`
 - Region: same as planned (e.g. East Asia / nearest cheaper region)
 - Image: Ubuntu 22.04 or 24.04 LTS
@@ -54,6 +55,7 @@ Portal → **Virtual machines** → **Create**:
 ### 1.3 Network security group (NSG)
 
 Inbound rules:
+
 - `22` (SSH) — **restricted to your IP**
 - `80` and `443` — public
 - Do **not** open `5432` (Postgres) or `3000` (Next.js)
@@ -161,6 +163,7 @@ docker compose -f docker-compose.prod.yml logs -f web
 ```
 
 Verify:
+
 - `https://yourdomain.com` redirects to `/login`
 - Sign in with the seeded admin credentials
 - `/api/health` returns `{"status":"ok","timezone":"Asia/Hong_Kong"}`
@@ -217,14 +220,14 @@ GitHub repo → **Settings → Branches** → branch protection rule for `main` 
    **Admin user** (simplest; managed identity/OIDC is the hardened option).
 2. GitHub repo → **Settings → Secrets and variables → Actions**, add:
 
-| Secret | Value |
-|---|---|
-| `ACR_LOGIN_SERVER` | `shinetutoringacr.azurecr.io` |
-| `ACR_USERNAME` | ACR → Access keys username |
-| `ACR_PASSWORD` | ACR → Access keys password |
-| `VM_HOST` | VM public IP / hostname |
-| `VM_USER` | `azureuser` |
-| `VM_SSH_PRIVATE_KEY` | private key for VM SSH |
+| Secret               | Value                         |
+| -------------------- | ----------------------------- |
+| `ACR_LOGIN_SERVER`   | `shinetutoringacr.azurecr.io` |
+| `ACR_USERNAME`       | ACR → Access keys username    |
+| `ACR_PASSWORD`       | ACR → Access keys password    |
+| `VM_HOST`            | VM public IP / hostname       |
+| `VM_USER`            | `azureuser`                   |
+| `VM_SSH_PRIVATE_KEY` | private key for VM SSH        |
 
 Optionally create a GitHub **Environment** named `production` with required reviewers.
 
@@ -285,6 +288,7 @@ jobs:
 ```
 
 What it does on every push to `main`:
+
 1. Builds the Docker image and pushes it tagged with the commit SHA (plus `latest`).
 2. Logs into ACR on the VM, pulls the SHA-tagged `web` image, restarts only `web`.
 3. The web container startup runs `prisma migrate deploy` + seed + start.
@@ -309,6 +313,7 @@ What it does on every push to `main`:
 ## 3. Alternative (not chosen): App Service + Flexible Server + ACR
 
 A managed alternative discussed, ~HKD 300–400/mo:
+
 - Azure Database for PostgreSQL Flexible Server (Burstable B1ms, 32 GB, public access
   allowed for Azure services, SSL required), DB `shine_tutoring`
 - Azure Container Registry (Basic)

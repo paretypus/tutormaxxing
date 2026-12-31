@@ -148,16 +148,11 @@ export default async function AdminAvailabilityPage({
         </div>
 
         {overview.rows.length === 0 ? (
-          <p className="page-help">
-            No tutors are active members of this academic year yet.
-          </p>
+          <p className="page-help">No tutors are active members of this academic year yet.</p>
         ) : (
           <ul className="space-y-3">
             {overview.rows.map((row) => (
-              <li
-                key={row.tutorProfileId}
-                className="inset"
-              >
+              <li key={row.tutorProfileId} className="inset">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-medium text-shine-charcoal">{row.displayName}</p>

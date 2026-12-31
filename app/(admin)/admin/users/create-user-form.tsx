@@ -33,12 +33,7 @@ export function CreateUserForm() {
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
-    <form
-      ref={formRef}
-      action={formAction}
-      noValidate
-      className="card space-y-4"
-    >
+    <form ref={formRef} action={formAction} noValidate className="card space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-shine-charcoal">Create account</h2>
         <p className="mt-1 page-help">
@@ -47,19 +42,13 @@ export function CreateUserForm() {
       </div>
 
       {state.error ? (
-        <p
-          role="alert"
-          className="alert-error"
-        >
+        <p role="alert" className="alert-error">
           {state.error}
         </p>
       ) : null}
 
       {state.successMessage ? (
-        <p
-          role="status"
-          className="alert-success"
-        >
+        <p role="status" className="alert-success">
           {state.successMessage}
         </p>
       ) : null}
@@ -113,7 +102,7 @@ export function CreateUserForm() {
           minLength={8}
           aria-invalid={Boolean(fieldErrors.password)}
           aria-describedby={fieldErrors.password ? "password-error" : "password-hint"}
-            className="field-input"
+          className="field-input"
         />
         <p id="password-hint" className="text-xs text-shine-charcoal/60">
           At least 8 characters. Share it with the user securely.
@@ -142,11 +131,7 @@ export function CreateUserForm() {
         <FieldError id="roles-error" message={fieldErrors.roles} />
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="btn"
-      >
+      <button type="submit" disabled={isPending} className="btn">
         {isPending ? "Creating account…" : "Create account"}
       </button>
     </form>

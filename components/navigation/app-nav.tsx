@@ -36,13 +36,7 @@ export function DesktopNav({ nav }: { nav: NavItem[] }) {
   );
 }
 
-export function PhoneNav({
-  nav,
-  phoneNav,
-}: {
-  nav: NavItem[];
-  phoneNav: NavItem[];
-}) {
+export function PhoneNav({ nav, phoneNav }: { nav: NavItem[]; phoneNav: NavItem[] }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const phoneHrefs = new Set(phoneNav.map((item) => item.href));

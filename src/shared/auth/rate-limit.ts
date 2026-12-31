@@ -60,4 +60,6 @@ export function createRateLimiter(options: RateLimiterOptions = {}): RateLimiter
   };
 }
 
-export const loginRateLimiter = createRateLimiter();
+export const loginRateLimiter = createRateLimiter({
+  limit: process.env.CI ? 200 : DEFAULT_LIMIT,
+});

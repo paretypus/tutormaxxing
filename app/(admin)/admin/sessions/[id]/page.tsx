@@ -82,9 +82,7 @@ export default async function AdminSessionDetailPage({
           </Link>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="page-title">
-            {formatIsoDate(session.date)}
-          </h1>
+          <h1 className="page-title">{formatIsoDate(session.date)}</h1>
           <SessionStatusBadge status={session.status} />
         </div>
         <dl className="mt-3 grid gap-2 page-help sm:grid-cols-2 lg:grid-cols-4">
@@ -178,10 +176,7 @@ export default async function AdminSessionDetailPage({
         ) : (
           <ul className="space-y-4">
             {attendanceDetail.students.map((student) => (
-              <li
-                key={student.enrolmentId}
-                className="inset space-y-3"
-              >
+              <li key={student.enrolmentId} className="inset space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-shine-charcoal">{student.name}</p>
@@ -236,10 +231,7 @@ export default async function AdminSessionDetailPage({
                   ) : (
                     <ul className="space-y-2">
                       {student.notes.map((note) => (
-                        <li
-                          key={note.id}
-                          className="inset text-sm"
-                        >
+                        <li key={note.id} className="inset text-sm">
                           <p className="text-xs text-shine-charcoal/60">
                             {note.tutorName} · {formatBusinessDate(note.updatedAt)}
                           </p>
@@ -311,9 +303,7 @@ export default async function AdminSessionDetailPage({
       <div className="card space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-shine-charcoal">Session change history</h2>
-          <p className="mt-1 page-help">
-            Official schedule changes applied after admin approval.
-          </p>
+          <p className="mt-1 page-help">Official schedule changes applied after admin approval.</p>
         </div>
         {changeHistory.length === 0 ? (
           <p className="page-help">No session changes recorded yet.</p>

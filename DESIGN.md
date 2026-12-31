@@ -109,6 +109,7 @@ Signed-in SHINE Tutoring is a compact operations app. The page sits on mist. Whi
 Sign-in keeps its current look. The signed-in screens follow the reviewed Sky ground mockups.
 
 **Key Characteristics:**
+
 - Plus Jakarta Sans on signed-in screens
 - Royal headings and slate body text
 - Tighter 10px to 16px corners, with pills kept for buttons and the phone bar
@@ -143,29 +144,36 @@ Signed-in cards sit flat on mist. The phone bar and More sheet keep a light lift
 ## Components
 
 ### Buttons
+
 Primary actions are royal pills. Secondary actions are white pills with royal text and a hairline.
 
 ### Cards
+
 Lists and forms sit in white 12px cards. Inner groups use a mist inset.
 
 ### Inputs
+
 Labels sit above full-width 44px fields with 10px corners, mist fill, and a royal hairline.
 
 ### Navigation
+
 Desktop uses a white sidebar with icons. Phone uses a white capsule bar. More opens a white sheet with large labeled rows.
 
 ### Attendance summary
+
 The term card shows the term, On track or Below requirement, attended count, target, progress bar, and a short status line.
 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** use Plus Jakarta Sans on sign-in and signed-in screens.
 - **Do** keep sign-in on the Sky ground layout: brand, heading, help, then the white form panel.
 - **Do** put the next session or waiting decision on the yellow board.
 - **Do** keep the sidebar on desktop and the floating bar on phone.
 
 ### Don't:
+
 - **Don't** use yellow as a page background or second primary button.
 - **Don't** hide admin tasks behind More on a computer.
 - **Don't** put form fields inside the yellow board.

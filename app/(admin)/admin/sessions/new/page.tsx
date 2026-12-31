@@ -54,9 +54,7 @@ export default async function NewSessionPage({
 
       {options.length === 0 ? (
         <div className={cardClass}>
-          <p className="page-help">
-            Create an academic year before scheduling sessions.
-          </p>
+          <p className="page-help">Create an academic year before scheduling sessions.</p>
           <Link
             href={ROUTES.adminAcademicYears}
             className="mt-2 inline-block text-sm font-medium text-shine-royal hover:underline"

@@ -17,9 +17,7 @@ export default async function AdminUsersPage() {
     <section className="space-y-6">
       <div>
         <h1 className="page-title">Users &amp; roles</h1>
-        <p className="mt-1 page-help">
-          Admin-created accounts. Users can hold more than one role.
-        </p>
+        <p className="mt-1 page-help">Admin-created accounts. Users can hold more than one role.</p>
       </div>
 
       <CreateUserForm />
@@ -31,9 +29,7 @@ export default async function AdminUsersPage() {
         </h2>
 
         {users.length === 0 ? (
-          <p className="mt-3 page-help">
-            No accounts yet. Create the first account above.
-          </p>
+          <p className="mt-3 page-help">No accounts yet. Create the first account above.</p>
         ) : (
           <ul className="mt-4 divide-y divide-shine-sky">
             {users.map((user) => (

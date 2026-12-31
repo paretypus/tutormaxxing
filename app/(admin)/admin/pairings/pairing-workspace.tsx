@@ -353,9 +353,7 @@ export function PairingWorkspace({
       <div className={`space-y-3 ${cardClass}`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="page-title">
-              Pairing workspace
-            </h1>
+            <h1 className="page-title">Pairing workspace</h1>
             <p className="mt-1 page-help">
               {formatIsoDate(session.date)} · {formatTimeRange(session.startTime, session.endTime)}{" "}
               · {session.academicYearName}
@@ -399,25 +397,17 @@ export function PairingWorkspace({
           </p>
         ) : null}
         {cancelled ? (
-          <p className="alert-error">
-            This session is cancelled and cannot be paired.
-          </p>
+          <p className="alert-error">This session is cancelled and cannot be paired.</p>
         ) : null}
       </div>
 
       {error ? (
-        <p
-          role="alert"
-          className="alert-error"
-        >
+        <p role="alert" className="alert-error">
           {error}
         </p>
       ) : null}
       {success ? (
-        <p
-          role="status"
-          className="alert-success"
-        >
+        <p role="status" className="alert-success">
           {success}
         </p>
       ) : null}
@@ -635,9 +625,7 @@ export function PairingWorkspace({
                     : "Assign to a tutor"}
                 </h3>
                 {tutors.length === 0 ? (
-                  <p className="mt-1 page-help">
-                    No tutors are available for this session.
-                  </p>
+                  <p className="mt-1 page-help">No tutors are available for this session.</p>
                 ) : (
                   <ul className="mt-2 space-y-2">
                     {tutors.map((tutor) => {
@@ -775,9 +763,7 @@ export function PairingWorkspace({
                     assignmentByStudent.get(student.enrolmentId)?.tutorProfileId !==
                     selectedTutor.id,
                 ).length === 0 ? (
-                  <p className="mt-1 page-help">
-                    All students are already paired with this tutor.
-                  </p>
+                  <p className="mt-1 page-help">All students are already paired with this tutor.</p>
                 ) : (
                   <ul className="mt-2 space-y-2">
                     {students

@@ -17,18 +17,14 @@ export default async function AdminAttendancePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="page-title">
-          Attendance &amp; notes
-        </h1>
+        <h1 className="page-title">Attendance &amp; notes</h1>
         <p className="mt-1 page-help">
           Session attendance summaries, admin overrides and missing tutor notes.
         </p>
       </div>
 
       {sessions.length === 0 ? (
-        <p className={`${cardClass} page-help`}>
-          No sessions have been created yet.
-        </p>
+        <p className={`${cardClass} page-help`}>No sessions have been created yet.</p>
       ) : (
         <ul className="space-y-3">
           {sessions.map((session) => (

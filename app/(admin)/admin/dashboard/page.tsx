@@ -82,7 +82,9 @@ export default async function AdminDashboardPage() {
                 ? "1 request is waiting for approval"
                 : `${pendingCount} requests are waiting for approval`}
             </h2>
-            <p className="page-help">Review schedule and availability changes before they take effect.</p>
+            <p className="page-help">
+              Review schedule and availability changes before they take effect.
+            </p>
             <div style={{ marginTop: 14 }}>
               <Link href={ROUTES.adminChangeRequests} className="btn">
                 Review requests

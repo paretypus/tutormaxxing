@@ -34,9 +34,7 @@ export default async function StudentAcademicYearsPage() {
                 <h2 className="text-base font-semibold text-shine-charcoal">{year.name}</h2>
                 <AcademicYearStatusBadge status={year.status} />
               </div>
-              <p className="mt-2 page-help">
-                {formatIsoDateRange(year.startDate, year.endDate)}
-              </p>
+              <p className="mt-2 page-help">{formatIsoDateRange(year.startDate, year.endDate)}</p>
               <p className="mt-2 text-xs text-shine-charcoal/60">Read-only historical record</p>
             </li>
           ))}

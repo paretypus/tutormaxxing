@@ -147,22 +147,14 @@ export default async function AdminSessionsPage({
         <Link
           href={listHref || ROUTES.adminSessions}
           aria-current={view === "list" ? "page" : undefined}
-          className={
-            view === "list"
-              ? "btn"
-              : "btn btn-soft"
-          }
+          className={view === "list" ? "btn" : "btn btn-soft"}
         >
           List
         </Link>
         <Link
           href={calendarHref}
           aria-current={view === "calendar" ? "page" : undefined}
-          className={
-            view === "calendar"
-              ? "btn"
-              : "btn btn-soft"
-          }
+          className={view === "calendar" ? "btn" : "btn btn-soft"}
         >
           Calendar
         </Link>

@@ -48,9 +48,7 @@ export default async function AdminAcademicYearsPage() {
                   </Link>
                   <AcademicYearStatusBadge status={year.status} />
                 </div>
-                <p className="mt-2 page-help">
-                  {formatIsoDateRange(year.startDate, year.endDate)}
-                </p>
+                <p className="mt-2 page-help">{formatIsoDateRange(year.startDate, year.endDate)}</p>
                 <p className="mt-2 text-xs text-shine-charcoal/60">
                   Capacity {year.settings.sessionDefaultCapacity} · Tutor min{" "}
                   {year.settings.tutorMinSessionsPerMonth}/mo · Student min{" "}

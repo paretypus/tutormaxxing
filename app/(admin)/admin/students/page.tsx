@@ -36,9 +36,7 @@ export default async function AdminStudentsPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">Students</h1>
-          <p className="mt-1 page-help">
-            Student profiles, year-specific enrolments and statuses.
-          </p>
+          <p className="mt-1 page-help">Student profiles, year-specific enrolments and statuses.</p>
         </div>
         <Link href={ROUTES.adminStudentsNew} className={primaryButtonClass}>
           Create student
@@ -140,9 +138,7 @@ export default async function AdminStudentsPage({
       </form>
 
       {students.length === 0 ? (
-        <p className={`${cardClass} page-help`}>
-          No students match the current filters.
-        </p>
+        <p className={`${cardClass} page-help`}>No students match the current filters.</p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {students.map((student) => (

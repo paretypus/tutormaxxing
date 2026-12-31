@@ -103,7 +103,9 @@ export default async function StudentDashboardPage() {
             <div key={record.enrolmentId} className="card space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="m-0 text-[1.05rem] font-bold">{record.academicYearName}</h3>
-                <span className="chip chip-sky">{STUDENT_STATUS_LABELS[record.enrolmentStatus]}</span>
+                <span className="chip chip-sky">
+                  {STUDENT_STATUS_LABELS[record.enrolmentStatus]}
+                </span>
               </div>
               {record.terms.length === 0 ? (
                 <p className="page-help">No terms configured yet.</p>
@@ -115,11 +117,7 @@ export default async function StudentDashboardPage() {
                       <li key={termRecord.term.id} className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="m-0 font-bold">{termRecord.term.name}</p>
-                          <span
-                            className={
-                              compliance.meetsRequirement ? "chip chip-sky" : "chip"
-                            }
-                          >
+                          <span className={compliance.meetsRequirement ? "chip chip-sky" : "chip"}>
                             {compliance.meetsRequirement
                               ? "Meets requirement"
                               : "Below requirement"}

@@ -1,14 +1,5 @@
 export type NavIconName =
-  | "home"
-  | "calendar"
-  | "user"
-  | "days"
-  | "check"
-  | "more"
-  | "book"
-  | "users"
-  | "pair"
-  | "inbox";
+  "home" | "calendar" | "user" | "days" | "check" | "more" | "book" | "users" | "pair" | "inbox";
 
 const PATHS: Record<NavIconName, string> = {
   home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z",
@@ -18,7 +9,8 @@ const PATHS: Record<NavIconName, string> = {
   check: "M5 12.5 9.5 17 19 7.5",
   more: "",
   book: "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5z M5 5.5v16",
-  users: "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M4 19c.6-3 2.6-4.5 5-4.5S13.4 16 14 19 M17 9a2.4 2.4 0 1 0 0-4.8A2.4 2.4 0 0 0 17 9z M16.2 14.6c1.8.3 3.2 1.6 3.8 4.4",
+  users:
+    "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M4 19c.6-3 2.6-4.5 5-4.5S13.4 16 14 19 M17 9a2.4 2.4 0 1 0 0-4.8A2.4 2.4 0 0 0 17 9z M16.2 14.6c1.8.3 3.2 1.6 3.8 4.4",
   pair: "M8 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M16 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M4.5 18c.5-2.4 2-3.6 3.5-3.6S11 15.6 11.5 18 M12.5 18c.5-2.4 2-3.6 3.5-3.6s3 1.2 3.5 3.6",
   inbox: "M4 13h4l2 3h4l2-3h4v6H4z M4 13 6.5 5h11L20 13",
 };

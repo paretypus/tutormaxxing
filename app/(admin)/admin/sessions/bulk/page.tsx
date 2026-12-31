@@ -48,9 +48,7 @@ export default async function BulkSessionsPage({
         >
           ← Sessions
         </Link>
-        <h1 className="page-title mt-2">
-          Create multiple sessions
-        </h1>
+        <h1 className="page-title mt-2">Create multiple sessions</h1>
         <p className="mt-1 page-help">
           Pick a date range, weekdays and one or more time slots. Each matching date gets its own
           explicit session rows — nothing recurring is stored.
@@ -59,9 +57,7 @@ export default async function BulkSessionsPage({
 
       {options.length === 0 ? (
         <div className={cardClass}>
-          <p className="page-help">
-            Create an academic year before scheduling sessions.
-          </p>
+          <p className="page-help">Create an academic year before scheduling sessions.</p>
           <Link
             href={ROUTES.adminAcademicYears}
             className="mt-2 inline-block text-sm font-medium text-shine-royal hover:underline"
