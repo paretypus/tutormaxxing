@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AttendanceStatusBadge } from "@/components/attendance/attendance-status-badge";
-import { cardClass } from "@/components/forms/styles";
 import { getStudentAttendanceRecords } from "@/src/modules/attendance";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { isAppError } from "@/src/shared/errors/app-error";
@@ -21,7 +20,7 @@ export default async function StudentAttendancePage() {
       return (
         <section className="space-y-4">
           <h1 className="page-title">My Attendance</h1>
-          <p className={`${cardClass} page-help`}>
+          <p className="card page-help">
             Your student profile is not set up yet. Contact a SHINE administrator.
           </p>
         </section>
@@ -41,14 +40,14 @@ export default async function StudentAttendancePage() {
       </div>
 
       {records.length === 0 ? (
-        <p className={`${cardClass} page-help`}>You are not enrolled in an academic year yet.</p>
+        <p className="card page-help">You are not enrolled in an academic year yet.</p>
       ) : (
         records.map((record) => (
           <div key={record.enrolmentId} className="space-y-4">
             <p className="page-help">{record.academicYearName}</p>
 
             {record.terms.length === 0 ? (
-              <p className={`${cardClass} page-help`}>No terms configured yet.</p>
+              <p className="card page-help">No terms configured yet.</p>
             ) : (
               record.terms.map((termRecord) => {
                 const { compliance } = termRecord;
@@ -58,7 +57,7 @@ export default async function StudentAttendancePage() {
                 );
                 return (
                   <div key={termRecord.term.id} className="space-y-3">
-                    <div className={`${cardClass} attend`}>
+                    <div className="card attend">
                       <div className="attend-top">
                         <strong>{termRecord.term.name}</strong>
                         <span className="mark">
@@ -94,11 +93,11 @@ export default async function StudentAttendancePage() {
                     </div>
 
                     {termRecord.sessions.length === 0 ? (
-                      <p className={`${cardClass} page-help`}>No sessions in this term yet.</p>
+                      <p className="card page-help">No sessions in this term yet.</p>
                     ) : (
                       <>
                         <p className="list-head">{termRecord.term.name} sessions</p>
-                        <div className="grid gap-3">
+                        <div className="row-list">
                           {termRecord.sessions.map((session) => (
                             <div key={session.sessionId} className="session-row">
                               <div>

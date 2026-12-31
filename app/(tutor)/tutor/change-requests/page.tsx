@@ -8,7 +8,6 @@ import {
   RISK_RULE_LABELS,
   formatNoticeDuration,
   listTutorChangeRequests,
-  type ChangeRequestStatus,
   type ChangeRequestType,
 } from "@/src/modules/change-requests";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
@@ -18,13 +17,6 @@ import { formatBusinessDate } from "@/src/shared/time/format";
 
 export const metadata: Metadata = {
   title: "Change requests",
-};
-
-const STATUS_STYLES: Record<ChangeRequestStatus, string> = {
-  PENDING: "bg-amber-100 text-amber-900",
-  APPROVED: "bg-emerald-100 text-emerald-800",
-  REJECTED: "bg-red-100 text-red-800",
-  WITHDRAWN: "bg-shine-charcoal/10 text-shine-charcoal/70",
 };
 
 function originalSessionLabel(
@@ -64,37 +56,26 @@ export default async function TutorChangeRequestsPage() {
   function renderRequest(request: (typeof requests)[number]) {
     const typeLabel = CHANGE_REQUEST_TYPE_LABELS[request.type as ChangeRequestType];
     return (
-      <li key={request.id} className={`space-y-2 ${cardClass}`}>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-shine-sky px-2.5 py-1 text-xs font-medium text-shine-royal">
-              {typeLabel}
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                STATUS_STYLES[request.status]
-              }`}
-            >
-              {CHANGE_REQUEST_STATUS_LABELS[request.status]}
-            </span>
-            {request.commitmentWarningTriggered ? (
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">
-                Below minimum warning
-              </span>
-            ) : null}
+      <li key={request.id} className={`${cardClass} space-y-2`}>
+        <div className="student-head">
+          <div>
+            <strong className="text-base font-bold text-shine-charcoal">{typeLabel}</strong>
+            <p className="page-help">Submitted {formatBusinessDate(request.createdAt)}</p>
           </div>
-          <span className="text-xs text-shine-charcoal/60">
-            Submitted {formatBusinessDate(request.createdAt)}
-          </span>
+          <span className="mark">{CHANGE_REQUEST_STATUS_LABELS[request.status]}</span>
         </div>
 
-        <div className="grid gap-2 text-sm sm:grid-cols-2">
+        {request.commitmentWarningTriggered ? (
+          <p className="page-help">Below minimum warning</p>
+        ) : null}
+
+        <div className="notes">
           {request.session ? (
             <div>
-              <p className="text-xs text-shine-charcoal/60">
+              <p className="field-label">
                 {request.type === "RESCHEDULE" ? "Original slot" : "Session"}
               </p>
-              <p className="text-shine-charcoal">
+              <p>
                 {request.academicYearName ? `${request.academicYearName} · ` : ""}
                 {originalSessionLabel(request.session)}
               </p>
@@ -102,8 +83,8 @@ export default async function TutorChangeRequestsPage() {
           ) : null}
           {request.availability ? (
             <div>
-              <p className="text-xs text-shine-charcoal/60">Availability change</p>
-              <p className="text-shine-charcoal">
+              <p className="field-label">Availability change</p>
+              <p>
                 {request.academicYearName ? `${request.academicYearName} · ` : ""}
                 {request.availability.date ? formatIsoDate(request.availability.date) : "—"} ·{" "}
                 {request.availability.requestedAvailability
@@ -114,8 +95,8 @@ export default async function TutorChangeRequestsPage() {
           ) : null}
           {request.proposed && request.proposed.date ? (
             <div>
-              <p className="text-xs text-shine-charcoal/60">Proposed slot</p>
-              <p className="text-shine-charcoal">
+              <p className="field-label">Proposed slot</p>
+              <p>
                 {formatIsoDate(request.proposed.date)}
                 {request.proposed.startTime && request.proposed.endTime
                   ? ` · ${formatTimeRange(request.proposed.startTime, request.proposed.endTime)}`
@@ -125,32 +106,29 @@ export default async function TutorChangeRequestsPage() {
           ) : null}
           {request.noticeMinutes !== null ? (
             <div>
-              <p className="text-xs text-shine-charcoal/60">Notice period</p>
-              <p className="text-shine-charcoal">{formatNoticeDuration(request.noticeMinutes)}</p>
+              <p className="field-label">Notice period</p>
+              <p>{formatNoticeDuration(request.noticeMinutes)}</p>
             </div>
           ) : null}
-          <div>
-            <p className="text-xs text-shine-charcoal/60">Reason</p>
-            <p className="whitespace-pre-wrap text-shine-charcoal">{request.reason}</p>
+          <div className="span">
+            <p className="field-label">Reason</p>
+            <p className="whitespace-pre-wrap">{request.reason}</p>
           </div>
           {request.adminNote ? (
-            <div>
-              <p className="text-xs text-shine-charcoal/60">Admin note</p>
-              <p className="whitespace-pre-wrap text-shine-charcoal">{request.adminNote}</p>
+            <div className="span">
+              <p className="field-label">Admin note</p>
+              <p className="whitespace-pre-wrap">{request.adminNote}</p>
             </div>
           ) : null}
         </div>
 
         {request.flags.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="space-y-1">
             {request.flags.map((flag) => (
-              <span
-                key={flag.id}
-                className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900"
-              >
+              <p key={flag.id} className="page-help">
                 Flagged: {RISK_RULE_LABELS[flag.ruleCode] ?? flag.ruleCode} ·{" "}
                 {RISK_FLAG_STATUS_LABELS[flag.status]}
-              </span>
+              </p>
             ))}
           </div>
         ) : null}
@@ -168,34 +146,32 @@ export default async function TutorChangeRequestsPage() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="page-title">Change Requests</h1>
-        <p className="mt-1 page-help">
-          Your availability change and cancellation requests. Official availability changes happen
-          only after admin approval.
+        <p className="page-help">
+          Ask an admin before a submitted day changes. Official availability changes happen only
+          after admin approval.
         </p>
       </div>
 
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-shine-charcoal">
-          Pending review ({pending.length})
-        </h2>
+      <div>
+        <h2 className="list-head">Pending review ({pending.length})</h2>
         {pending.length === 0 ? (
-          <p className={`${cardClass} page-help`}>
+          <p className={`${cardClass} page-help mt-3`}>
             No pending requests. Open Availability to request a change or cancellation.
           </p>
         ) : (
-          <ul className="space-y-3">{pending.map(renderRequest)}</ul>
+          <ul className="row-list">{pending.map(renderRequest)}</ul>
         )}
       </div>
 
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-shine-charcoal">History ({history.length})</h2>
+      <div>
+        <h2 className="list-head">History ({history.length})</h2>
         {history.length === 0 ? (
-          <p className={`${cardClass} page-help`}>No reviewed requests yet.</p>
+          <p className={`${cardClass} page-help mt-3`}>No reviewed requests yet.</p>
         ) : (
-          <ul className="space-y-3">{history.map(renderRequest)}</ul>
+          <ul className="row-list">{history.map(renderRequest)}</ul>
         )}
       </div>
     </section>

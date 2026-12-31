@@ -48,7 +48,7 @@ export function AppShell({
       <div>
         <header className="app-top">
           <Link href={homeHref} className="app-brand">
-            SHINE
+            SHINE Tutoring
           </Link>
           <span className="app-who">{actor.displayName}</span>
         </header>

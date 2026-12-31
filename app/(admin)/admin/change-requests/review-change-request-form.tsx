@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { reviewChangeRequestAction } from "@/app/(admin)/admin/change-requests/actions";
 import {
-  dangerButtonClass,
   inputClass,
   labelClass,
   primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/forms/styles";
 
 export function ReviewChangeRequestForm({ requestId }: { requestId: string }) {
@@ -56,11 +56,11 @@ export function ReviewChangeRequestForm({ requestId }: { requestId: string }) {
         />
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {error}
         </p>
       ) : null}
-      <div className="btn-row flex flex-wrap gap-2">
+      <div className="btn-row">
         <button
           type="button"
           disabled={busy !== null}
@@ -73,7 +73,7 @@ export function ReviewChangeRequestForm({ requestId }: { requestId: string }) {
           type="button"
           disabled={busy !== null}
           onClick={() => void review("REJECT")}
-          className={dangerButtonClass}
+          className={secondaryButtonClass}
         >
           {busy === "REJECT" ? "Rejecting…" : "Reject request"}
         </button>

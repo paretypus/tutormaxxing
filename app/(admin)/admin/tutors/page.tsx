@@ -23,12 +23,12 @@ export default async function AdminTutorsPage({
   const [tutors, years] = await Promise.all([listTutors(actor, params), listAcademicYears(actor)]);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div className="admin-list-tools admin-list-tools-pair">
         <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="page-title">Tutors</h1>
-            <p className="mt-1 page-help">Tutor profiles and academic-year participation.</p>
+            <p className="page-help">Tutor profiles and academic-year participation.</p>
           </div>
           <Link
             href={ROUTES.adminTutorsNew}
@@ -90,37 +90,26 @@ export default async function AdminTutorsPage({
       {tutors.length === 0 ? (
         <p className={`${cardClass} page-help`}>No tutors match the current filters.</p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="row-list">
           {tutors.map((tutor) => {
             const activeYears = tutor.memberships.filter(
               (membership) => membership.status === "ACTIVE",
             );
+            const yearMeta =
+              activeYears.length === 0
+                ? "Not assigned to an academic year"
+                : activeYears.map((membership) => membership.academicYearName).join(", ");
             return (
-              <li key={tutor.id} className={cardClass}>
-                <Link
-                  href={`/admin/tutors/${tutor.id}`}
-                  className="text-base font-semibold text-shine-royal hover:underline"
-                >
-                  {tutor.displayName}
-                </Link>
-                <p className="mt-1 page-help">{tutor.email}</p>
-                <p className="mt-1 page-help">Contact: {tutor.contactNumber || "Not set"}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {activeYears.length === 0 ? (
-                    <span className="text-xs text-shine-charcoal/60">
-                      Not assigned to an academic year
+              <li key={tutor.id}>
+                <Link href={`/admin/tutors/${tutor.id}`} className="session-row">
+                  <div>
+                    <strong>{tutor.displayName}</strong>
+                    <span>
+                      {tutor.email} · Contact: {tutor.contactNumber || "Not set"} · {yearMeta}
                     </span>
-                  ) : (
-                    activeYears.map((membership) => (
-                      <span
-                        key={membership.id}
-                        className="rounded-full bg-shine-sky px-2.5 py-1 text-xs font-medium text-shine-royal"
-                      >
-                        {membership.academicYearName}
-                      </span>
-                    ))
-                  )}
-                </div>
+                  </div>
+                  <span className="mark">Open</span>
+                </Link>
               </li>
             );
           })}

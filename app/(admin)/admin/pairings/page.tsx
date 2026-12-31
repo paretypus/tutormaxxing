@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, primaryButtonClass } from "@/components/forms/styles";
-import { SessionStatusBadge } from "@/components/sessions/status-badge";
 import { listPairingSessions } from "@/src/modules/pairings";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
-import { formatIsoDate, formatTimeRange } from "@/src/shared/time/calendar";
+import {
+  formatIsoDate,
+  formatTimeRange,
+  todayIsoDateInBusinessTimezone,
+} from "@/src/shared/time/calendar";
 
 export const metadata: Metadata = {
   title: "Pairings",
@@ -17,22 +20,25 @@ const PAIRING_STATUS_LABELS: Record<string, string> = {
   CONFIRMED: "Confirmed",
 };
 
-const PAIRING_STATUS_STYLES: Record<string, string> = {
-  NONE: "bg-shine-charcoal/10 text-shine-charcoal/70",
-  DRAFT: "bg-amber-100 text-amber-900",
-  CONFIRMED: "bg-emerald-100 text-emerald-800",
-};
-
 export default async function AdminPairingsPage() {
   const actor = await requireRoleForPage("ADMIN");
   const sessions = await listPairingSessions(actor);
+  const today = todayIsoDateInBusinessTimezone();
+  const featured =
+    sessions.find(
+      (session) =>
+        session.date >= today && session.status !== "CANCELLED" && session.status !== "COMPLETED",
+    ) ?? null;
+  const remaining = featured
+    ? sessions.filter((session) => session.sessionId !== featured.sessionId)
+    : sessions;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">Pairings</h1>
-          <p className="mt-1 page-help">
+          <p className="page-help">
             Select a session to pair enrolled students with available tutors.
           </p>
         </div>
@@ -54,45 +60,55 @@ export default async function AdminPairingsPage() {
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {sessions.map((session) => (
-            <li key={session.sessionId} className={cardClass}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <Link
-                    href={`/admin/sessions/${session.sessionId}/pairings`}
-                    className="text-base font-semibold text-shine-royal hover:underline"
-                  >
-                    {formatIsoDate(session.date)}
-                  </Link>
-                  <p className="mt-1 page-help">
-                    {formatTimeRange(session.startTime, session.endTime)} ·{" "}
-                    {session.academicYearName}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SessionStatusBadge status={session.status} />
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                      PAIRING_STATUS_STYLES[session.pairingStatus] ?? PAIRING_STATUS_STYLES.NONE
-                    }`}
-                  >
-                    {PAIRING_STATUS_LABELS[session.pairingStatus] ?? session.pairingStatus}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-3 page-help">
-                {session.assignedCount} of {session.capacity} students paired
+        <>
+          {featured ? (
+            <div className="feature">
+              <p className="board-when">
+                {formatIsoDate(featured.date)}
+                <br />
+                {formatTimeRange(featured.startTime, featured.endTime)}
+              </p>
+              <p>
+                {featured.assignedCount} of {featured.capacity} students paired.{" "}
+                {featured.academicYearName}.
+              </p>
+              <p className="mark">
+                {PAIRING_STATUS_LABELS[featured.pairingStatus] ?? featured.pairingStatus}
               </p>
               <Link
-                href={`/admin/sessions/${session.sessionId}/pairings`}
-                className="mt-3 inline-block text-sm font-medium text-shine-royal hover:underline"
+                href={`/admin/sessions/${featured.sessionId}/pairings`}
+                className="btn"
               >
-                Open pairing workspace →
+                Open pairing
               </Link>
-            </li>
-          ))}
-        </ul>
+            </div>
+          ) : null}
+
+          {remaining.length > 0 ? (
+            <ul className="row-list">
+              {remaining.map((session) => (
+                <li key={session.sessionId}>
+                  <Link
+                    href={`/admin/sessions/${session.sessionId}/pairings`}
+                    className="session-row"
+                  >
+                    <div>
+                      <strong>{formatIsoDate(session.date)}</strong>
+                      <span>
+                        {formatTimeRange(session.startTime, session.endTime)} ·{" "}
+                        {session.academicYearName} · {session.assignedCount} of {session.capacity}{" "}
+                        students paired
+                      </span>
+                    </div>
+                    <span className="mark">
+                      {PAIRING_STATUS_LABELS[session.pairingStatus] ?? session.pairingStatus}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
       )}
     </section>
   );

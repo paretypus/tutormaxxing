@@ -6,7 +6,6 @@ import { listAcademicYears } from "@/src/modules/academic-years";
 import {
   getAdminAvailabilityOverview,
   listPendingAvailabilityChangeRequests,
-  type AvailabilitySubmissionStatus,
 } from "@/src/modules/availability";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
@@ -17,17 +16,9 @@ export const metadata: Metadata = {
   title: "Availability",
 };
 
-const STATUS_LABELS: Record<AvailabilitySubmissionStatus, string> = {
-  SUBMITTED: "Submitted",
-  DRAFT: "Draft",
-  NONE: "Not submitted",
-};
-
-const STATUS_STYLES: Record<AvailabilitySubmissionStatus, string> = {
-  SUBMITTED: "bg-emerald-100 text-emerald-800",
-  DRAFT: "bg-amber-100 text-amber-900",
-  NONE: "bg-shine-charcoal/10 text-shine-charcoal/70",
-};
+function monthName(month: string): string {
+  return formatMonthLabel(month).replace(/ \d{4}$/, "");
+}
 
 export default async function AdminAvailabilityPage({
   searchParams,
@@ -68,19 +59,13 @@ export default async function AdminAvailabilityPage({
 
   const months =
     overview.monthsWithSessions.length > 0 ? overview.monthsWithSessions : [overview.month];
-
-  const summaryCards = [
-    { label: "Active tutors", value: overview.summary.totalTutors },
-    { label: "Submitted", value: overview.summary.submittedCount },
-    { label: "Outstanding", value: overview.summary.outstandingCount },
-    { label: "Below minimum", value: overview.summary.belowMinimumCount },
-  ];
+  const outstandingCount = overview.summary.outstandingCount;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="page-title">Availability</h1>
-        <p className="mt-1 page-help">
+        <p className="page-help">
           Track submissions, outstanding responses and monthly commitment across active tutors.
         </p>
       </div>
@@ -129,117 +114,107 @@ export default async function AdminAvailabilityPage({
         </AdminFilterForm>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {summaryCards.map((card) => (
-          <div key={card.label} className={cardClass}>
-            <p className="text-xs font-medium text-shine-charcoal/60">{card.label}</p>
-            <p className="mt-1 text-2xl font-bold text-shine-royal">{card.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className={`space-y-4 ${cardClass}`}>
-        <div>
-          <h2 className="text-lg font-semibold text-shine-charcoal">
-            Tutor availability · {formatMonthLabel(overview.month)}
-          </h2>
-          <p className="mt-1 page-help">
-            Monthly commitment counts available days in submitted availability against the
-            configured minimum of {overview.minimumSessions} sessions per month. Being available on
-            a day covers both sessions scheduled that day.
+      {outstandingCount > 0 ? (
+        <div className="feature">
+          <p className="board-when">
+            {outstandingCount === 1
+              ? "1 tutor has not sent their days"
+              : `${outstandingCount} tutors have not sent their days`}
           </p>
+          <p>Open a tutor to see {monthName(overview.month)}.</p>
         </div>
+      ) : null}
+
+      <div>
+        <h2 className="list-head">Tutor availability · {formatMonthLabel(overview.month)}</h2>
+        <p className="page-help">
+          Monthly commitment counts available days in submitted availability against the
+          configured minimum of {overview.minimumSessions} sessions per month. Being available on
+          a day covers both sessions scheduled that day.
+        </p>
 
         {overview.rows.length === 0 ? (
-          <p className="page-help">No tutors are active members of this academic year yet.</p>
+          <p className={`${cardClass} page-help`}>
+            No tutors are active members of this academic year yet.
+          </p>
         ) : (
-          <ul className="space-y-3">
-            {overview.rows.map((row) => (
-              <li key={row.tutorProfileId} className="inset">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-shine-charcoal">{row.displayName}</p>
-                    <p className="text-xs text-shine-charcoal/60">{row.email}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[row.submissionStatus]}`}
-                    >
-                      {STATUS_LABELS[row.submissionStatus]}
-                    </span>
-                    {row.submittedAt ? (
-                      <span className="text-xs text-shine-charcoal/60">
-                        {formatBusinessDate(row.submittedAt)}
+          <ul className="row-list">
+            {overview.rows.map((row) => {
+              const submissionLabel =
+                row.submissionStatus === "NONE"
+                  ? "Not submitted"
+                  : row.submissionStatus === "DRAFT"
+                    ? "Draft"
+                    : "Submitted";
+              const submissionMeta =
+                row.submissionStatus === "NONE"
+                  ? "Not submitted"
+                  : row.submissionStatus === "DRAFT"
+                    ? `Draft saved. Not submitted. ${row.selectedCount} ${
+                        row.selectedCount === 1 ? "day" : "days"
+                      } selected.`
+                    : `Submitted${
+                        row.submittedAt ? ` ${formatBusinessDate(row.submittedAt)}` : ""
+                      }. ${row.selectedCount} ${row.selectedCount === 1 ? "day" : "days"} selected.`;
+              const commitmentMeta = `Commitment: ${row.commitment.selectedSessions} / ${
+                overview.minimumSessions
+              } available days. ${
+                row.commitment.met
+                  ? "Meets minimum"
+                  : `Below minimum (${row.commitment.remaining} short)`
+              }`;
+              return (
+                <li key={row.tutorProfileId}>
+                  <Link href={`/admin/tutors/${row.tutorProfileId}`} className="session-row">
+                    <div>
+                      <strong>{row.displayName}</strong>
+                      <span>
+                        {submissionMeta}. {commitmentMeta}
                       </span>
-                    ) : null}
-                  </div>
-                </div>
-                <p className="mt-2 page-help">
-                  {row.submissionStatus === "NONE"
-                    ? "No availability submission yet."
-                    : `${row.selectedCount} ${row.selectedCount === 1 ? "day" : "days"} selected${
-                        row.submissionStatus === "DRAFT" ? " (draft, not submitted)" : ""
-                      }.`}
-                </p>
-                <p className="mt-1 page-help">
-                  Commitment: {row.commitment.selectedSessions} / {overview.minimumSessions}{" "}
-                  available days (submitted)
-                </p>
-                <p
-                  className={
-                    row.commitment.met
-                      ? "mt-1 text-sm font-medium text-emerald-800"
-                      : "mt-1 text-sm font-medium text-amber-900"
-                  }
-                >
-                  {row.commitment.met
-                    ? "Meets minimum"
-                    : `Below minimum (${row.commitment.remaining} short)`}
-                </p>
-              </li>
-            ))}
+                    </div>
+                    <span className="mark">{submissionLabel}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
-      <div className={`space-y-4 ${cardClass}`}>
-        <div>
-          <h2 className="text-lg font-semibold text-shine-charcoal">
-            Pending availability change requests
-          </h2>
-          <p className="mt-1 page-help">
-            Tutor requests to change submitted availability.{" "}
-            <Link
-              href={ROUTES.adminChangeRequests}
-              className="font-medium text-shine-royal hover:underline"
-            >
-              Review in Change Requests →
-            </Link>
-          </p>
-        </div>
+      <div>
+        <h2 className="list-head">Pending availability change requests</h2>
+        <p className="page-help">
+          Tutor requests to change submitted availability.{" "}
+          <Link
+            href={ROUTES.adminChangeRequests}
+            className="font-medium text-shine-royal hover:underline"
+          >
+            Review in Change Requests →
+          </Link>
+        </p>
 
         {pendingRequests.length === 0 ? (
-          <p className="page-help">No pending availability change requests.</p>
+          <p className={`${cardClass} page-help`}>No pending availability change requests.</p>
         ) : (
-          <ul className="divide-y divide-shine-sky">
+          <ul className="row-list">
             {pendingRequests.map((request) => (
-              <li key={request.id} className="py-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+              <li key={request.id}>
+                <Link href={ROUTES.adminChangeRequests} className="session-row">
                   <div>
-                    <p className="text-sm font-medium text-shine-charcoal">{request.tutorName}</p>
-                    <p className="text-xs text-shine-charcoal/60">{request.tutorEmail}</p>
+                    <strong>{request.tutorName}</strong>
+                    <span>
+                      {request.academicYearName} · {formatIsoDate(request.date)}
+                      {request.startTime && request.endTime
+                        ? ` · ${formatTimeRange(request.startTime, request.endTime)}`
+                        : ""}
+                      {" · "}
+                      {request.requestedAvailability ? "Mark as available" : "Mark as unavailable"}
+                      {" · Reason: "}
+                      {request.reason}
+                    </span>
                   </div>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">
-                    {request.requestedAvailability ? "Mark as available" : "Mark as unavailable"}
-                  </span>
-                </div>
-                <p className="mt-2 page-help">
-                  {request.academicYearName} · {formatIsoDate(request.date)}
-                  {request.startTime && request.endTime
-                    ? ` · ${formatTimeRange(request.startTime, request.endTime)}`
-                    : ""}
-                </p>
-                <p className="mt-1 page-help">Reason: {request.reason}</p>
+                  <span className="mark">Waiting</span>
+                </Link>
               </li>
             ))}
           </ul>

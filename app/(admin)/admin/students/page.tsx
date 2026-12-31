@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
-import { StudentStatusBadge } from "@/components/students/status-badge";
 import { listAcademicYears } from "@/src/modules/academic-years";
 import {
   ENGLISH_LEVEL_LABELS,
@@ -40,12 +39,12 @@ export default async function AdminStudentsPage({
   ]);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div className="admin-list-tools admin-list-tools-pair">
         <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="page-title">Students</h1>
-            <p className="mt-1 page-help">
+            <p className="page-help">
               Student profiles, year-specific enrolments and statuses.
             </p>
           </div>
@@ -158,42 +157,31 @@ export default async function AdminStudentsPage({
       {students.length === 0 ? (
         <p className={`${cardClass} page-help`}>No students match the current filters.</p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {students.map((student) => (
-            <li key={student.id} className={cardClass}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <Link
-                  href={`/admin/students/${student.id}`}
-                  className="text-base font-semibold text-shine-royal hover:underline"
-                >
-                  {student.name}
-                </Link>
-                <span className="text-xs text-shine-charcoal/60">{student.grade}</span>
-              </div>
-              <p className="mt-1 page-help">{student.school}</p>
-              <p className="mt-1 text-xs text-shine-charcoal/60">
-                {ENGLISH_LEVEL_LABELS[student.englishLevel]}
-                {student.loginEmail ? ` · ${student.loginEmail}` : " · No login account"}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                {student.enrolments.length === 0 ? (
-                  <span className="text-xs text-shine-charcoal/60">
-                    Not enrolled in an academic year
-                  </span>
-                ) : (
-                  student.enrolments.map((enrolment) => (
-                    <span
-                      key={enrolment.id}
-                      className="inline-flex items-center gap-1 rounded-full bg-shine-sky px-2.5 py-1 text-xs font-medium text-shine-royal"
-                    >
-                      {enrolment.academicYearName}
-                      <StudentStatusBadge status={enrolment.status} />
+        <ul className="row-list">
+          {students.map((student) => {
+            const enrolmentMeta =
+              student.enrolments.length === 0
+                ? "Not enrolled in an academic year"
+                : student.enrolments
+                    .map(
+                      (enrolment) =>
+                        `${enrolment.academicYearName} ${STUDENT_STATUS_LABELS[enrolment.status]}`,
+                    )
+                    .join(", ");
+            return (
+              <li key={student.id}>
+                <Link href={`/admin/students/${student.id}`} className="session-row">
+                  <div>
+                    <strong>{student.name}</strong>
+                    <span>
+                      {student.grade}, {student.school}, {enrolmentMeta}
                     </span>
-                  ))
-                )}
-              </div>
-            </li>
-          ))}
+                  </div>
+                  <span className="mark">Open</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

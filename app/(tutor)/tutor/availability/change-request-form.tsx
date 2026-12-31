@@ -78,10 +78,8 @@ export function ChangeRequestForm({
     <form onSubmit={handleSubmit} noValidate className={`space-y-4 ${cardClass}`}>
       <input type="hidden" name="academicYearId" value={academicYearId} />
       <div>
-        <h2 className="text-lg font-semibold text-shine-charcoal">
-          Request an availability change
-        </h2>
-        <p className="mt-1 page-help">
+        <h2 className="page-title">Request an availability change</h2>
+        <p className="page-help">
           Submitted availability is locked. Request a change for a day and an admin will review it.
         </p>
       </div>
@@ -93,7 +91,7 @@ export function ChangeRequestForm({
         <p className="page-help">All days in this month already have a pending change request.</p>
       ) : (
         <>
-          <div className="space-y-1.5">
+          <div>
             <label htmlFor="change-date" className={labelClass}>
               Date
             </label>
@@ -117,61 +115,58 @@ export function ChangeRequestForm({
             <FieldError id="change-date-error" message={errors.date} />
           </div>
 
-          <div className="grid gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="change-requested" className={labelClass}>
-                Requested change
-              </label>
-              <select
-                id="change-requested"
-                name="requestedAvailability"
-                value={requestedAvailability}
-                onChange={(event) => {
-                  setRequestedAvailability(event.target.value);
-                  if (event.target.value === "true") {
-                    setLeadAgreementConfirmed(false);
-                  }
-                }}
-                className={inputClass}
-              >
-                <option value="false">Mark as unavailable</option>
-                <option value="true">Mark as available</option>
-              </select>
-              <p className="text-xs text-shine-charcoal/60">
-                Marking a date unavailable is a cancellation request.
-              </p>
-              <FieldError id="change-requested-error" message={errors.requestedAvailability} />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="change-reason" className={labelClass}>
-                Reason
-              </label>
-              <input
-                id="change-reason"
-                name="reason"
-                type="text"
-                required
-                maxLength={500}
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                className={inputClass}
-              />
-              <FieldError id="change-reason-error" message={errors.reason} />
-            </div>
+          <div>
+            <label htmlFor="change-requested" className={labelClass}>
+              Requested change
+            </label>
+            <select
+              id="change-requested"
+              name="requestedAvailability"
+              value={requestedAvailability}
+              onChange={(event) => {
+                setRequestedAvailability(event.target.value);
+                if (event.target.value === "true") {
+                  setLeadAgreementConfirmed(false);
+                }
+              }}
+              className={inputClass}
+            >
+              <option value="false">Mark as unavailable</option>
+              <option value="true">Mark as available</option>
+            </select>
+            <p className="page-help">Marking a date unavailable is a cancellation request.</p>
+            <FieldError id="change-requested-error" message={errors.requestedAvailability} />
+          </div>
+
+          <div>
+            <label htmlFor="change-reason" className={labelClass}>
+              Reason
+            </label>
+            <input
+              id="change-reason"
+              name="reason"
+              type="text"
+              required
+              maxLength={500}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              className={inputClass}
+            />
+            <FieldError id="change-reason-error" message={errors.reason} />
           </div>
 
           {requestedAvailability === "false" ? (
             <div className="space-y-3">
               {showCancelWarning ? (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <p className="page-help">
                   Warning: marking {formatIsoDate(selectedDate)} unavailable would leave you with{" "}
                   {remainingAfter} scheduled session{remainingAfter === 1 ? "" : "s"} in {month}{" "}
                   against the monthly minimum of {minimumSessions}. You can still submit this
-                  request — SHINE leads will review it.
-                </div>
+                  request. SHINE leads will review it.
+                </p>
               ) : null}
-              <div className="space-y-1.5">
-                <label className="flex items-start gap-2 text-sm text-shine-charcoal">
+              <div>
+                <label className="check">
                   <input
                     type="checkbox"
                     name="leadAgreementConfirmed"
@@ -180,12 +175,9 @@ export function ChangeRequestForm({
                     aria-describedby={
                       errors.leadAgreementConfirmed ? "lead-agreement-confirmed-error" : undefined
                     }
-                    className="mt-0.5 size-[22px] accent-shine-royal"
                   />
-                  <span>
-                    I confirm I have spoken with SHINE leads and obtained their agreement to cancel
-                    this date.
-                  </span>
+                  I confirm I have spoken with SHINE leads and obtained their agreement to cancel
+                  this date.
                 </label>
                 <FieldError
                   id="lead-agreement-confirmed-error"

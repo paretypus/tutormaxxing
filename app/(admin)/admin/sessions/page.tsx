@@ -8,7 +8,6 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/forms/styles";
-import { SessionStatusBadge } from "@/components/sessions/status-badge";
 import { listAcademicYears } from "@/src/modules/academic-years";
 import {
   listSessions,
@@ -74,22 +73,19 @@ function groupByDate(sessions: SessionView[]): [string, SessionView[]][] {
   return Array.from(groups.entries());
 }
 
-function SessionCard({ session }: { session: SessionView }) {
+function SessionRow({ session }: { session: SessionView }) {
   return (
-    <Link
-      href={`/admin/sessions/${session.id}`}
-      className="card flex flex-wrap items-center justify-between gap-3"
-    >
+    <Link href={`/admin/sessions/${session.id}`} className="session-row">
       <div>
-        <p className="text-sm font-semibold text-shine-charcoal">
-          {formatTimeRange(session.startTime, session.endTime)}
-        </p>
-        <p className="text-xs text-shine-charcoal/60">
+        <strong>{formatTimeRange(session.startTime, session.endTime)}</strong>
+        <span>
           {session.academicYearName}
           {session.termName ? ` · ${session.termName}` : ""} · Capacity {session.capacity}
-        </p>
+        </span>
       </div>
-      <SessionStatusBadge status={session.status} />
+      <span className="mark">
+        {session.status === "OPEN" ? "Open" : SESSION_STATUS_LABELS[session.status]}
+      </span>
     </Link>
   );
 }
@@ -132,12 +128,12 @@ export default async function AdminSessionsPage({
   const calendarHref = buildQuery(params, { view: "calendar", month });
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div className="admin-list-tools admin-list-tools-sessions">
         <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="page-title">Sessions</h1>
-            <p className="mt-1 page-help">
+            <p className="page-help">
               Sessions use explicit dates, times and capacities — no fixed weekday schedule.
             </p>
           </div>
@@ -343,14 +339,14 @@ export default async function AdminSessionsPage({
           </Link>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div>
           {groupByDate(sessions).map(([date, dateSessions]) => (
             <div key={date}>
-              <h2 className="text-sm font-semibold text-shine-charcoal">{formatIsoDate(date)}</h2>
-              <ul className="mt-2 space-y-2">
+              <h2 className="list-head">{formatIsoDate(date)}</h2>
+              <ul className="row-list">
                 {dateSessions.map((session) => (
                   <li key={session.id}>
-                    <SessionCard session={session} />
+                    <SessionRow session={session} />
                   </li>
                 ))}
               </ul>

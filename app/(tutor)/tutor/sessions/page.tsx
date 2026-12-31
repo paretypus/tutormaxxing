@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cardClass, primaryButtonClass, secondaryButtonClass } from "@/components/forms/styles";
-import { SessionStatusBadge } from "@/components/sessions/status-badge";
+import { cardClass } from "@/components/forms/styles";
+import { SESSION_STATUS_LABELS } from "@/src/modules/sessions/domain/status";
 import { getTutorUpcomingSessions } from "@/src/modules/attendance";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { isAppError } from "@/src/shared/errors/app-error";
@@ -11,6 +11,17 @@ import { formatIsoDate, formatTimeRange } from "@/src/shared/time/calendar";
 export const metadata: Metadata = {
   title: "Upcoming sessions",
 };
+
+function studentSummary(
+  students: { name: string }[],
+): string {
+  if (students.length === 0) {
+    return "No students assigned yet.";
+  }
+  return `${students.length} ${students.length === 1 ? "student" : "students"}: ${
+    students.map((student) => student.name).join(", ")
+  }`;
+}
 
 export default async function TutorUpcomingSessionsPage() {
   const actor = await requireRoleForPage("TUTOR");
@@ -30,13 +41,14 @@ export default async function TutorUpcomingSessionsPage() {
     throw error;
   }
 
+  const nextSession = sessions[0] ?? null;
+  const laterSessions = sessions.slice(1);
+
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="page-title">Upcoming Sessions</h1>
-        <p className="mt-1 page-help">
-          Sessions you are assigned to tutor. Dates and times are shown in HKT.
-        </p>
+        <p className="page-help">Sessions you are assigned to tutor. Dates and times are shown in HKT.</p>
       </div>
 
       {sessions.length === 0 ? (
@@ -51,44 +63,51 @@ export default async function TutorUpcomingSessionsPage() {
           for previous sessions.
         </p>
       ) : (
-        <ul className="space-y-4">
-          {sessions.map((session) => (
-            <li key={session.sessionId} className={`space-y-3 ${cardClass}`}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <p className="text-base font-semibold text-shine-charcoal">
-                    {formatIsoDate(session.date)}
-                  </p>
-                  <p className="mt-1 page-help">
-                    {formatTimeRange(session.startTime, session.endTime)} ·{" "}
-                    {session.academicYearName}
-                  </p>
-                </div>
-                <SessionStatusBadge status={session.status} />
-              </div>
-              <p className="page-help">
-                Students:{" "}
-                {session.students.length === 0
-                  ? "None assigned"
-                  : session.students.map((student) => student.name).join(", ")}
+        <>
+          {nextSession ? (
+            <div className="feature">
+              <p className="board-when">
+                {formatIsoDate(nextSession.date)}
+                <br />
+                {formatTimeRange(nextSession.startTime, nextSession.endTime)}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href={`/tutor/sessions/${session.sessionId}`}
-                  className={secondaryButtonClass}
-                >
-                  View session
-                </Link>
-                <Link
-                  href={`/tutor/sessions/${session.sessionId}/log`}
-                  className={primaryButtonClass}
-                >
-                  Log session
-                </Link>
+              <p>{studentSummary(nextSession.students)}</p>
+              <Link href={`/tutor/sessions/${nextSession.sessionId}/log`} className="btn">
+                Log session
+              </Link>
+              <Link
+                href={`/tutor/sessions/${nextSession.sessionId}`}
+                className="btn btn-soft"
+              >
+                View session
+              </Link>
+            </div>
+          ) : null}
+
+          {laterSessions.length > 0 ? (
+            <>
+              <p className="list-head">Later sessions</p>
+              <div className="row-list">
+                {laterSessions.map((session) => (
+                  <Link
+                    key={session.sessionId}
+                    href={`/tutor/sessions/${session.sessionId}`}
+                    className="session-row"
+                  >
+                    <div>
+                      <strong>{formatIsoDate(session.date)}</strong>
+                      <span>
+                        {formatTimeRange(session.startTime, session.endTime)}.{" "}
+                        {SESSION_STATUS_LABELS[session.status]}.
+                      </span>
+                    </div>
+                    <span className="mark">Open</span>
+                  </Link>
+                ))}
               </div>
-            </li>
-          ))}
-        </ul>
+            </>
+          ) : null}
+        </>
       )}
     </section>
   );

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { saveTutorSessionLogAction } from "@/app/(tutor)/tutor/sessions/actions";
 import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
-import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
+import { inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import type { AttendanceSource, AttendanceStatus } from "@/src/modules/attendance";
 
 export interface LogFormStudent {
@@ -32,26 +32,32 @@ interface EntryState {
   handover: string;
 }
 
-const PROMPTS: { key: keyof Omit<EntryState, "present">; label: string; fieldLabel: string }[] = [
+const PROMPTS: {
+  key: keyof Omit<EntryState, "present">;
+  label: string;
+  fieldLabel: string;
+  span?: boolean;
+}[] = [
   {
     key: "covered",
-    label: "What was covered?",
+    label: "Covered",
     fieldLabel: "What was covered?",
   },
   {
     key: "progress",
-    label: "Student's progress/understanding",
+    label: "Progress",
     fieldLabel: "Student's progress/understanding",
   },
   {
     key: "followUp",
-    label: "Areas needing follow-up",
+    label: "Follow-up",
     fieldLabel: "Areas needing follow-up",
   },
   {
     key: "handover",
-    label: "Handover notes",
+    label: "Handover",
     fieldLabel: "Handover notes",
+    span: true,
   },
 ];
 
@@ -133,7 +139,7 @@ export function SessionLogForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <FormError message={error ?? undefined} />
       <FormSuccess message={success ?? undefined} />
       <FieldError id="session-log-error" message={fieldErrors.entries} />
@@ -143,77 +149,77 @@ export function SessionLogForm({
         stays marked as notes required and can be reopened later.
       </p>
 
-      {students.map((student) => {
-        const entry = entries[student.enrolmentId] ?? {
-          present: false,
-          covered: "",
-          progress: "",
-          followUp: "",
-          handover: "",
-        };
-        const isOverride = Boolean(student.attendance?.isAdminOverride);
-        return (
-          <fieldset key={student.enrolmentId} className={`space-y-4 ${cardClass}`}>
-            <legend className="px-1 text-base font-semibold text-shine-charcoal">
-              {student.name}
-            </legend>
-            <p className="-mt-2 text-xs text-shine-charcoal/60">{student.grade}</p>
+      <div className="stack">
+        {students.map((student) => {
+          const entry = entries[student.enrolmentId] ?? {
+            present: false,
+            covered: "",
+            progress: "",
+            followUp: "",
+            handover: "",
+          };
+          const isOverride = Boolean(student.attendance?.isAdminOverride);
+          return (
+            <article key={student.enrolmentId} className="card space-y-3">
+              <div className="student-head">
+                <div>
+                  <strong className="text-base font-bold text-shine-charcoal">{student.name}</strong>
+                  <p className="page-help">{student.grade}</p>
+                </div>
+                <label htmlFor={`present-${student.enrolmentId}`} className="check">
+                  <input
+                    id={`present-${student.enrolmentId}`}
+                    type="checkbox"
+                    checked={isOverride ? false : entry.present}
+                    disabled={busy || isOverride}
+                    onChange={(event) =>
+                      updateEntry(student.enrolmentId, { present: event.target.checked })
+                    }
+                    aria-label={`${student.name}: present`}
+                    className="disabled:cursor-not-allowed"
+                  />
+                  Present
+                </label>
+              </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor={`present-${student.enrolmentId}`} className="check">
-                <input
-                  id={`present-${student.enrolmentId}`}
-                  type="checkbox"
-                  checked={isOverride ? false : entry.present}
-                  disabled={busy || isOverride}
-                  onChange={(event) =>
-                    updateEntry(student.enrolmentId, { present: event.target.checked })
-                  }
-                  aria-label={`${student.name}: present`}
-                  className="disabled:cursor-not-allowed"
-                />
-                Present
-              </label>
               {isOverride ? (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <p className="page-help">
                   Admin marked this student absent (override). Attendance cannot be changed. You can
                   still add or update notes.
                 </p>
               ) : null}
-            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {PROMPTS.map((prompt) => (
-                <div key={prompt.key} className="space-y-1.5">
-                  <label htmlFor={`${prompt.key}-${student.enrolmentId}`} className={labelClass}>
-                    {prompt.label}{" "}
-                    <span className="font-normal text-shine-charcoal/50">(optional)</span>
-                  </label>
-                  <textarea
-                    id={`${prompt.key}-${student.enrolmentId}`}
-                    rows={3}
-                    value={entry[prompt.key]}
-                    disabled={busy}
-                    onChange={(event) =>
-                      updateEntry(student.enrolmentId, { [prompt.key]: event.target.value })
-                    }
-                    aria-label={`${student.name}: ${prompt.fieldLabel}`}
-                    className={`${inputClass} min-h-20`}
-                  />
-                </div>
-              ))}
-            </div>
-          </fieldset>
-        );
-      })}
+              <div className="notes">
+                {PROMPTS.map((prompt) => (
+                  <div key={prompt.key} className={prompt.span ? "span" : undefined}>
+                    <label
+                      htmlFor={`${prompt.key}-${student.enrolmentId}`}
+                      className={labelClass}
+                    >
+                      {prompt.label}{" "}
+                      <span className="font-normal text-shine-charcoal/50">(optional)</span>
+                    </label>
+                    <textarea
+                      id={`${prompt.key}-${student.enrolmentId}`}
+                      rows={3}
+                      value={entry[prompt.key]}
+                      disabled={busy}
+                      onChange={(event) =>
+                        updateEntry(student.enrolmentId, { [prompt.key]: event.target.value })
+                      }
+                      aria-label={`${student.name}: ${prompt.fieldLabel}`}
+                      className={inputClass}
+                    />
+                  </div>
+                ))}
+              </div>
+            </article>
+          );
+        })}
 
-      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className={primaryButtonClass}>
           {busy ? "Saving session log…" : "Save session log"}
         </button>
-        <p className="text-xs text-shine-charcoal/60">
-          Attendance and notes are saved together for all assigned students.
-        </p>
       </div>
     </form>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
+import { cardClass, inputClass, labelClass, secondaryButtonClass } from "@/components/forms/styles";
 import {
   getTutorAvailabilityCalendar,
   listTutorAvailabilityYears,
@@ -26,6 +26,22 @@ function submissionStatusLabel(calendar: TutorAvailabilityCalendar): string {
       : "Submitted";
   }
   return "Draft saved (not submitted)";
+}
+
+function remainingDaysLabel(remaining: number): string {
+  return remaining === 1 ? "1 more day needed" : `${remaining} more days needed`;
+}
+
+function monthDaysHead(month: string): string {
+  return `${formatMonthLabel(month).replace(/ \d{4}$/, "")} days`;
+}
+
+function dayTimeLabel(day: TutorAvailabilityCalendar["days"][number]): string {
+  return `${day.sessions.length} session${day.sessions.length === 1 ? "" : "s"}: ${
+    day.sessions
+      .map((session) => formatTimeRange(session.startTime, session.endTime))
+      .join(", ")
+  }`;
 }
 
 export default async function TutorAvailabilityPage({
@@ -88,17 +104,17 @@ export default async function TutorAvailabilityPage({
     calendar.monthsWithSessions.length > 0 ? calendar.monthsWithSessions : [calendar.month];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="page-title">Availability</h1>
-        <p className="mt-1 page-help">
-          Select the days you can tutor and submit your availability for the month. Being available
-          on a day covers all sessions scheduled on that day.
+        <p className="page-help">
+          Mark the days you can tutor in {formatMonthLabel(calendar.month)}. Being available on a day
+          covers all sessions that day.
         </p>
       </div>
 
       <form method="get" className={`grid gap-3 sm:grid-cols-3 ${cardClass}`}>
-        <div className="space-y-1.5">
+        <div>
           <label htmlFor="availability-year" className={labelClass}>
             Academic year
           </label>
@@ -115,7 +131,7 @@ export default async function TutorAvailabilityPage({
             ))}
           </select>
         </div>
-        <div className="space-y-1.5">
+        <div>
           <label htmlFor="availability-month" className={labelClass}>
             Month
           </label>
@@ -133,7 +149,7 @@ export default async function TutorAvailabilityPage({
           </select>
         </div>
         <div className="flex items-end">
-          <button type="submit" className={primaryButtonClass}>
+          <button type="submit" className={secondaryButtonClass}>
             View sessions
           </button>
         </div>
@@ -146,32 +162,20 @@ export default async function TutorAvailabilityPage({
         </p>
       ) : null}
 
-      <div className={`space-y-2 ${cardClass}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-shine-charcoal">
-            {formatMonthLabel(calendar.month)} status
-          </h2>
-          <span className="rounded-full bg-shine-sky px-2.5 py-1 text-xs font-medium text-shine-royal">
-            {submissionStatusLabel(calendar)}
-          </span>
+      {!calendar.canEdit && !calendar.commitment.met ? (
+        <div className="feature">
+          <p className="board-when">{remainingDaysLabel(calendar.commitment.remaining)}</p>
+          <p>
+            {calendar.commitment.selectedSessions} of {calendar.minimumSessions} days marked.
+          </p>
         </div>
-        <p className="page-help">
-          Selected {calendar.commitment.selectedSessions} available{" "}
-          {calendar.commitment.selectedSessions === 1 ? "day" : "days"} · Monthly minimum{" "}
-          {calendar.minimumSessions} sessions
-        </p>
-        <p
-          className={
-            calendar.commitment.met
-              ? "text-sm font-medium text-emerald-800"
-              : "text-sm font-medium text-amber-900"
-          }
-        >
-          {calendar.commitment.met
-            ? "Monthly minimum met."
-            : `Below monthly minimum (${calendar.commitment.remaining} more needed).`}
-        </p>
-      </div>
+      ) : null}
+
+      {!calendar.canEdit && calendar.commitment.met ? (
+        <p className="page-help">Monthly minimum met.</p>
+      ) : null}
+
+      <p className="page-help">{submissionStatusLabel(calendar)}</p>
 
       {calendar.days.length === 0 ? (
         <p className={`${cardClass} page-help`}>
@@ -194,52 +198,35 @@ export default async function TutorAvailabilityPage({
             selected: day.selected,
           }))}
           minimumSessions={calendar.minimumSessions}
+          monthDaysHead={monthDaysHead(calendar.month)}
         />
       ) : (
-        <div className={`space-y-3 ${cardClass}`}>
-          <div>
-            <h2 className="text-lg font-semibold text-shine-charcoal">
-              Your availability for {formatMonthLabel(calendar.month)}
-            </h2>
-            <p className="mt-1 page-help">
-              Submitted availability is read-only. Use the change request form below to ask for a
-              change.
-            </p>
-          </div>
-          <ul className="divide-y divide-shine-sky">
+        <div>
+          <h2 className="page-title">
+            Your availability for {formatMonthLabel(calendar.month)}
+          </h2>
+          <p className="page-help">
+            Submitted availability is read-only. Use the change request form below to ask for a
+            change.
+          </p>
+          <p className="list-head">{monthDaysHead(calendar.month)}</p>
+          <div className="row-list">
             {calendar.days.map((day) => (
-              <li key={day.date} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div key={day.date} className="session-row">
                 <div>
-                  <p className="text-sm font-medium text-shine-charcoal">
-                    {formatIsoDate(day.date)}
-                  </p>
-                  <p className="text-xs text-shine-charcoal/60">
-                    {day.sessions.length} session{day.sessions.length === 1 ? "" : "s"}:{" "}
-                    {day.sessions
-                      .map((session) => formatTimeRange(session.startTime, session.endTime))
-                      .join(", ")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={
-                      day.selected
-                        ? "rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
-                        : "rounded-full bg-shine-charcoal/10 px-2.5 py-1 text-xs font-medium text-shine-charcoal/70"
-                    }
-                  >
-                    {day.selected ? "Available" : "Not available"}
-                  </span>
+                  <strong>{formatIsoDate(day.date)}</strong>
+                  <span>{dayTimeLabel(day)}</span>
                   {day.pendingRequest ? (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">
+                    <span>
                       Change requested:{" "}
                       {day.pendingRequest.requestedAvailability ? "available" : "unavailable"}
                     </span>
                   ) : null}
                 </div>
-              </li>
+                <span className="mark">{day.selected ? "Available" : "Not marked"}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       )}
 

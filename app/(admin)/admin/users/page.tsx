@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cardClass } from "@/components/forms/styles";
 import { listUsers } from "@/src/modules/identity/application/users";
 import { ROLE_LABELS } from "@/src/modules/identity/domain/roles";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
@@ -14,53 +15,34 @@ export default async function AdminUsersPage() {
   const users = await listUsers(actor);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="page-title">Users &amp; roles</h1>
-        <p className="mt-1 page-help">Admin-created accounts. Users can hold more than one role.</p>
+        <p className="page-help">Admin-created accounts. Users can hold more than one role.</p>
       </div>
 
       <CreateUserForm />
 
-      <div className="card">
-        <h2 className="text-lg font-semibold text-shine-charcoal">
-          All accounts{" "}
-          <span className="text-sm font-normal text-shine-charcoal/60">({users.length})</span>
-        </h2>
+      <div>
+        <h2 className="list-head">All accounts ({users.length})</h2>
 
         {users.length === 0 ? (
-          <p className="mt-3 page-help">No accounts yet. Create the first account above.</p>
+          <p className={`${cardClass} page-help`}>No accounts yet. Create the first account above.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-shine-sky">
+          <ul className="row-list">
             {users.map((user) => (
-              <li
-                key={user.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="text-sm font-medium text-shine-charcoal">{user.displayName}</p>
-                  <p className="page-help">{user.email}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  {user.roles.map((role) => (
-                    <span
-                      key={role}
-                      className="rounded-full bg-shine-sky px-2.5 py-1 font-medium text-shine-royal"
-                    >
-                      {ROLE_LABELS[role]}
+              <li key={user.id}>
+                <div className="session-row">
+                  <div>
+                    <strong>{user.displayName}</strong>
+                    <span>{user.email}</span>
+                    <span>
+                      {user.roles.map((role) => ROLE_LABELS[role]).join(", ")} · Added{" "}
+                      {formatBusinessDate(user.createdAt)}
                     </span>
-                  ))}
-                  <span
-                    className={
-                      user.accountStatus === "ACTIVE"
-                        ? "rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800"
-                        : "rounded-full bg-shine-charcoal/10 px-2.5 py-1 font-medium text-shine-charcoal/70"
-                    }
-                  >
+                  </div>
+                  <span className="mark">
                     {user.accountStatus === "ACTIVE" ? "Active" : "Deactivated"}
-                  </span>
-                  <span className="text-shine-charcoal/60">
-                    Added {formatBusinessDate(user.createdAt)}
                   </span>
                 </div>
               </li>

@@ -27,7 +27,7 @@ export default async function TutorLogSessionPage({ params }: { params: Promise<
   }
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6">
+    <section className="space-y-4">
       <div>
         <Link
           href={`/tutor/sessions/${id}`}
@@ -36,10 +36,9 @@ export default async function TutorLogSessionPage({ params }: { params: Promise<
           ← Back to session
         </Link>
         <h1 className="page-title mt-2">Log session</h1>
-        <p className="mt-1 page-help">
-          {formatIsoDate(detail.session.date)} ·{" "}
-          {formatTimeRange(detail.session.startTime, detail.session.endTime)} ·{" "}
-          {detail.session.academicYearName}
+        <p className="page-help">
+          {formatIsoDate(detail.session.date)},{" "}
+          {formatTimeRange(detail.session.startTime, detail.session.endTime)}.
         </p>
       </div>
 
