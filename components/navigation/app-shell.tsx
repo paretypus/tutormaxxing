@@ -2,7 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/(auth)/actions";
 import { DesktopNav, PhoneNav, type NavItem } from "@/components/navigation/app-nav";
-import { getDefaultRouteForRoles, ROLE_LABELS } from "@/src/modules/identity/domain/roles";
+import { RoleSwitcher } from "@/components/navigation/role-switcher";
+import {
+  getDefaultRouteForRoles,
+  getRoleWorkspaces,
+  ROLE_LABELS,
+} from "@/src/modules/identity/domain/roles";
 import type { AuthenticatedActor } from "@/src/shared/auth/current-actor";
 
 export type { NavItem };
@@ -19,6 +24,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const homeHref = getDefaultRouteForRoles(actor.roles);
+  const workspaces = getRoleWorkspaces(actor.roles);
 
   return (
     <div className="app-shell">
@@ -31,6 +37,7 @@ export function AppShell({
           <br />
           {actor.roles.map((role) => ROLE_LABELS[role]).join(", ")}
         </p>
+        <RoleSwitcher workspaces={workspaces} />
         <DesktopNav nav={nav} />
         <form action={logoutAction} style={{ margin: "16px 8px 0" }}>
           <button type="submit" className="btn btn-soft">
@@ -45,6 +52,9 @@ export function AppShell({
           </Link>
           <span className="app-who">{actor.displayName}</span>
         </header>
+        <div className="app-role-bar">
+          <RoleSwitcher workspaces={workspaces} />
+        </div>
         <main className="app-main">{children}</main>
       </div>
       <PhoneNav nav={nav} phoneNav={phoneNav} />

@@ -82,6 +82,7 @@ test("admin creates a tutor account; tutor can sign in but cannot access admin a
     await login(page, tutorEmail, "tutor-password-1");
     await expect(page).toHaveURL(/\/tutor\/dashboard$/);
     await expect(page.getByRole("heading", { name: "Tutor dashboard" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Switch role" })).toHaveCount(0);
 
     await page.goto("/admin/dashboard");
     await expect(page).toHaveURL(/\/tutor\/dashboard$/);
@@ -123,10 +124,21 @@ test("an account with Admin and Tutor roles can access both workflows", async ({
 
     await login(page, email, "dual-password-1");
     await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await expect(page.getByRole("navigation", { name: "Switch role" })).toBeVisible();
 
-    await page.goto("/tutor/dashboard");
+    await page
+      .getByRole("navigation", { name: "Switch role" })
+      .getByRole("link", { name: "Tutor" })
+      .click();
     await expect(page).toHaveURL(/\/tutor\/dashboard$/);
     await expect(page.getByRole("heading", { name: "Tutor dashboard" })).toBeVisible();
+
+    await page
+      .getByRole("navigation", { name: "Switch role" })
+      .getByRole("link", { name: "Admin" })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/dashboard$/);
+    await expect(page.getByRole("heading", { name: "Admin dashboard" })).toBeVisible();
   } finally {
     await cleanupUsers([email]);
   }

@@ -6,12 +6,16 @@ export {
   ROLE_CODES,
   ROLE_LABELS,
   getDefaultRouteForRoles,
+  getRoleWorkspaces,
+  getWorkspaceRoleFromPath,
   hasAnyRole,
   hasRole,
   isRoleCode,
   type ActorLike,
   type DefaultRoute,
   type RoleCode,
+  type RoleHome,
+  type RoleWorkspace,
 } from "./domain/roles";
 export { hashPassword, verifyPassword } from "./infrastructure/password";
 export {

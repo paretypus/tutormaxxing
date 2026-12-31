@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   getDefaultRouteForRoles,
+  getRoleWorkspaces,
+  getWorkspaceRoleFromPath,
   hasAnyRole,
   hasRole,
   isRoleCode,
@@ -28,5 +30,22 @@ describe("role helpers", () => {
     expect(getDefaultRouteForRoles(["TUTOR", "STUDENT"])).toBe("/tutor/dashboard");
     expect(getDefaultRouteForRoles(["STUDENT"])).toBe("/student/dashboard");
     expect(getDefaultRouteForRoles([])).toBe("/");
+  });
+
+  it("lists role workspaces in Admin, Tutor, Student order", () => {
+    expect(getRoleWorkspaces(["TUTOR", "ADMIN"])).toEqual([
+      { role: "ADMIN", href: "/admin/dashboard", label: "Admin" },
+      { role: "TUTOR", href: "/tutor/dashboard", label: "Tutor" },
+    ]);
+    expect(getRoleWorkspaces(["STUDENT"])).toEqual([
+      { role: "STUDENT", href: "/student/dashboard", label: "Student" },
+    ]);
+  });
+
+  it("reads the current workspace from the path", () => {
+    expect(getWorkspaceRoleFromPath("/admin/users")).toBe("ADMIN");
+    expect(getWorkspaceRoleFromPath("/tutor/availability")).toBe("TUTOR");
+    expect(getWorkspaceRoleFromPath("/student/sessions")).toBe("STUDENT");
+    expect(getWorkspaceRoleFromPath("/login")).toBeNull();
   });
 });

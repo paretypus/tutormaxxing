@@ -670,6 +670,52 @@
     font-weight: 700;
   }
 
+  .app-role-bar {
+    padding: 0 14px 4px;
+  }
+
+  .app-role-bar:not(:has(.app-role-switch)) {
+    display: none;
+  }
+
+  .app-role-switch {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #eef6fb;
+  }
+
+  .app-role-bar .app-role-switch {
+    margin-top: 0;
+  }
+
+  .app-role-switch a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: #3d5160;
+    font-size: 0.86rem;
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .app-role-switch a:hover {
+    color: #054482;
+  }
+
+  .app-role-switch a[aria-current="page"] {
+    background: #c6e8fa;
+    color: #054482;
+    font-weight: 700;
+  }
+
   @media (min-width: 800px) {
     .app-shell {
       display: grid;
@@ -686,10 +732,15 @@
     }
 
     .app-top,
+    .app-role-bar,
     .app-phone-nav,
     .app-more,
     .app-more-scrim {
       display: none;
+    }
+
+    .app-sidebar .app-role-switch a {
+      min-height: 36px;
     }
 
     .app-main {
