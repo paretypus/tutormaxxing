@@ -45,6 +45,7 @@ test("admin creates, edits and filters a tutor, assigns a year, logs in as the t
       endDate: new Date("2027-06-30T00:00:00.000Z"),
       status: "ACTIVE",
       settings: { create: defaultSettings },
+      classes: { create: { name: "Default class" } },
     },
   });
   const adminUser = await prisma.user.findUniqueOrThrow({
@@ -55,6 +56,15 @@ test("admin creates, edits and filters a tutor, assigns a year, logs in as the t
   const adminHadTutorProfile = await prisma.tutorProfile.findUnique({
     where: { userId: adminUser.id },
   });
+
+  if (adminHadTutorProfile) {
+    await prisma.tutorProfile.delete({ where: { id: adminHadTutorProfile.id } });
+  }
+  if (adminHadTutorRole) {
+    await prisma.userRole.deleteMany({
+      where: { userId: adminUser.id, role: { code: "TUTOR" } },
+    });
+  }
 
   try {
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
@@ -96,6 +106,12 @@ test("admin creates, edits and filters a tutor, assigns a year, logs in as the t
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await expect(page).toHaveURL(/\/admin\/dashboard$/);
 
+    await page.goto("/admin/users");
+    const adminRow = page.locator("li").filter({ hasText: ADMIN_EMAIL });
+    await adminRow.getByLabel("Add role").selectOption("TUTOR");
+    await adminRow.getByRole("button", { name: "Add role" }).click();
+    await expect(adminRow.getByText(/Tutor/)).toBeVisible();
+
     await page.goto("/admin/tutors/new");
     await page.getByLabel("Account setup").selectOption("existing");
     await page.getByLabel("Existing account").selectOption(adminUser.id);
@@ -113,12 +129,22 @@ test("admin creates, edits and filters a tutor, assigns a year, logs in as the t
   } finally {
     await prisma.academicYear.deleteMany({ where: { id: year.id } });
     await prisma.tutorProfile.deleteMany({ where: { user: { email: tutorEmail } } });
-    if (!adminHadTutorProfile) {
-      await prisma.tutorProfile.deleteMany({ where: { userId: adminUser.id } });
+    await prisma.tutorProfile.deleteMany({ where: { userId: adminUser.id } });
+    await prisma.userRole.deleteMany({
+      where: { userId: adminUser.id, role: { code: "TUTOR" } },
+    });
+    if (adminHadTutorProfile) {
+      await prisma.tutorProfile.create({
+        data: {
+          userId: adminUser.id,
+          contactNumber: adminHadTutorProfile.contactNumber,
+        },
+      });
     }
-    if (!adminHadTutorRole) {
-      await prisma.userRole.deleteMany({
-        where: { userId: adminUser.id, role: { code: "TUTOR" } },
+    if (adminHadTutorRole) {
+      const tutorRole = await prisma.role.findUniqueOrThrow({ where: { code: "TUTOR" } });
+      await prisma.userRole.create({
+        data: { userId: adminUser.id, roleId: tutorRole.id },
       });
     }
     await prisma.user.deleteMany({ where: { email: tutorEmail } });
@@ -138,8 +164,11 @@ test("admin creates a student without login, edits the profile, enrols, disconti
       endDate: new Date("2027-06-30T00:00:00.000Z"),
       status: "ACTIVE",
       settings: { create: defaultSettings },
+      classes: { create: [{ name: "Default class" }, { name: "8PM Class" }] },
     },
+    include: { classes: true },
   });
+  const eveningClass = year.classes.find((academicClass) => academicClass.name === "8PM Class");
 
   try {
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
@@ -166,12 +195,24 @@ test("admin creates a student without login, edits the profile, enrols, disconti
     await expect(page.getByText("Student profile updated.")).toBeVisible();
     await expect(page.getByLabel("Grade")).toHaveValue("Form 3");
 
+    const defaultClass = year.classes.find((academicClass) => academicClass.name === "Default class");
     const enrolForm = page.locator("form").filter({ hasText: "Enrol in academic year" });
     await enrolForm.getByLabel("Academic year").selectOption(year.id);
+    await enrolForm.getByLabel("Class").selectOption(defaultClass?.id ?? "");
     await enrolForm.getByRole("button", { name: "Enrol student" }).click();
-    await expect(page.getByText(`Enrolled in ${yearName} as Trial.`)).toBeVisible();
+    await expect(page.getByText(`Enrolled in ${yearName} · Default class as Trial.`)).toBeVisible();
     await expect(page.getByText("Trial", { exact: true }).first()).toBeVisible();
 
+    await page.goto(`/admin/students?academicYearId=${year.id}&search=E2E%20Profile`);
+    const studentRow = page.locator("li").filter({ hasText: studentName });
+    await studentRow.getByLabel("Change class").selectOption(eveningClass?.id ?? "");
+    await studentRow.getByRole("button", { name: "Move class" }).click();
+    await expect(studentRow.getByText("Moved to 8PM Class.")).toBeVisible();
+    await expect(studentRow.getByText(`${yearName} 8PM Class Trial`)).toBeVisible();
+
+    await page.goto(
+      `/admin/students/${(await prisma.studentProfile.findFirstOrThrow({ where: { name: studentName } })).id}`,
+    );
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Mark discontinued" }).click();
     await expect(page.getByText("Discontinued", { exact: true }).first()).toBeVisible();

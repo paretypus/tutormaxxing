@@ -71,7 +71,9 @@ export default async function TutorUpcomingSessionsPage() {
                 <br />
                 {formatTimeRange(nextSession.startTime, nextSession.endTime)}
               </p>
-              <p>{studentSummary(nextSession.students)}</p>
+              <p>
+                {nextSession.className}. {studentSummary(nextSession.students)}
+              </p>
               <Link href={`/tutor/sessions/${nextSession.sessionId}/log`} className="btn">
                 Log session
               </Link>
@@ -97,7 +99,7 @@ export default async function TutorUpcomingSessionsPage() {
                     <div>
                       <strong>{formatIsoDate(session.date)}</strong>
                       <span>
-                        {formatTimeRange(session.startTime, session.endTime)}.{" "}
+                        {formatTimeRange(session.startTime, session.endTime)} · {session.className}.{" "}
                         {SESSION_STATUS_LABELS[session.status]}.
                       </span>
                     </div>

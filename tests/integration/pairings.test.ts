@@ -10,12 +10,14 @@ import {
 import { createUser, type Actor } from "@/src/modules/identity";
 import {
   createAcademicYear,
+  createClass,
   updateAcademicYear,
   type YearSettings,
 } from "@/src/modules/academic-years";
 import { addTutorYearMembership, createTutor } from "@/src/modules/tutors";
 import { addEnrolment, createStudent, discontinueEnrolment } from "@/src/modules/students";
 import { createSession } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 import { saveTutorAvailability } from "@/src/modules/availability";
 import {
   assignConfirmedPairing,
@@ -67,6 +69,7 @@ describe("pairings module (PostgreSQL)", () => {
       name: `${prefix}year-${label}-${counter++}`,
       startDate: "2026-09-01",
       endDate: "2027-06-30",
+      classNames: ["Default class"],
       settings: { ...defaultSettings, sessionDefaultCapacity: capacity },
     });
     return updateAcademicYear(admin, {
@@ -106,7 +109,11 @@ describe("pairings module (PostgreSQL)", () => {
     return { tutor, actor: tutorActor };
   }
 
-  async function makeStudent(label: string, yearId: string, options: { active?: boolean } = {}) {
+  async function makeStudent(
+    label: string,
+    yearId: string,
+    options: { active?: boolean; classId?: string } = {},
+  ) {
     const student = await createStudent(admin, {
       name: `${prefix}student-${label}-${counter++}`,
       grade: "Form 2",
@@ -116,6 +123,7 @@ describe("pairings module (PostgreSQL)", () => {
     const enrolment = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearId,
+      classId: options.classId ?? (await defaultClassId(yearId)),
     });
     if (options.active) {
       await prisma.studentEnrolment.update({
@@ -129,10 +137,17 @@ describe("pairings module (PostgreSQL)", () => {
   async function makeSession(
     yearId: string,
     date: string,
-    options: { capacity?: number; startTime?: string; endTime?: string; status?: string } = {},
+    options: {
+      capacity?: number;
+      startTime?: string;
+      endTime?: string;
+      status?: string;
+      classId?: string;
+    } = {},
   ) {
     return createSession(admin, {
       academicYearId: yearId,
+      classId: options.classId ?? (await defaultClassId(yearId)),
       termId: null,
       date,
       startTime: options.startTime ?? "19:00",
@@ -493,5 +508,60 @@ describe("pairings module (PostgreSQL)", () => {
       laterWorkspace.students.find((item) => item.enrolmentId === student.enrolmentId)
         ?.previousTutors,
     ).toEqual([{ tutorName: tutor.tutor.displayName, sessionDate: "2026-10-01" }]);
+  });
+
+  it("filters pairing by class and rejects mismatched or same-day double pairing", async () => {
+    const year = await makeYear("class-scope");
+    const eveningClass = await createClass(admin, { academicYearId: year.id, name: "8PM Class" });
+    const defaultSession = await makeSession(year.id, "2026-10-01");
+    const eveningSession = await makeSession(year.id, "2026-10-01", {
+      classId: eveningClass.id,
+      startTime: "20:00",
+      endTime: "21:00",
+    });
+    const tutor = await makeTutor("class-scope", year.id, ["2026-10-01"]);
+    const defaultStudent = await makeStudent("default-class", year.id);
+    const eveningStudent = await makeStudent("evening-class", year.id, {
+      classId: eveningClass.id,
+    });
+
+    const workspace = await getPairingWorkspace(admin, eveningSession.id);
+    expect(workspace.students.map((student) => student.enrolmentId)).toEqual([
+      eveningStudent.enrolmentId,
+    ]);
+    expect(workspace.session.className).toBe("8PM Class");
+
+    await expect(
+      savePairingDraft(admin, {
+        sessionId: eveningSession.id,
+        assignments: [
+          {
+            studentEnrolmentId: defaultStudent.enrolmentId,
+            tutorProfileId: tutor.tutor.id,
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+
+    await savePairingDraft(admin, {
+      sessionId: defaultSession.id,
+      assignments: [
+        {
+          studentEnrolmentId: defaultStudent.enrolmentId,
+          tutorProfileId: tutor.tutor.id,
+        },
+      ],
+    });
+    await expect(
+      savePairingDraft(admin, {
+        sessionId: eveningSession.id,
+        assignments: [
+          {
+            studentEnrolmentId: defaultStudent.enrolmentId,
+            tutorProfileId: tutor.tutor.id,
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 });

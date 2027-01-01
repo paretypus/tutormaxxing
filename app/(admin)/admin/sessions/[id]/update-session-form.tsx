@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateSessionAction } from "@/app/(admin)/admin/sessions/actions";
 import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import {
   SESSION_STATUSES,
@@ -14,9 +15,11 @@ import type { ActionFormState } from "@/src/shared/forms/types";
 export function UpdateSessionForm({
   session,
   terms,
+  classes,
 }: {
   session: {
     id: string;
+    classId: string;
     termId: string | null;
     date: string;
     startTime: string;
@@ -25,11 +28,20 @@ export function UpdateSessionForm({
     status: SessionStatus;
   };
   terms: { id: string; name: string }[];
+  classes: { id: string; name: string }[];
 }) {
   const [state, formAction, isPending] = useActionState<ActionFormState, FormData>(
     updateSessionAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
+  const [date, setDate] = useState(session.date);
+  const [classId, setClassId] = useState(session.classId);
+  const [termId, setTermId] = useState(session.termId ?? "");
+  const [startTime, setStartTime] = useState(session.startTime);
+  const [endTime, setEndTime] = useState(session.endTime);
+  const [capacity, setCapacity] = useState(String(session.capacity));
+  const [status, setStatus] = useState(session.status);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -50,7 +62,8 @@ export function UpdateSessionForm({
             name="date"
             type="date"
             required
-            defaultValue={session.date}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-session-date-error" message={errors.date} />
@@ -60,9 +73,11 @@ export function UpdateSessionForm({
             Term (optional)
           </label>
           <select
+            key={`term-${formResetKey}`}
             id="update-session-term"
             name="termId"
-            defaultValue={session.termId ?? ""}
+            value={termId}
+            onChange={(event) => setTermId(event.target.value)}
             className={inputClass}
           >
             <option value="">No term</option>
@@ -76,6 +91,28 @@ export function UpdateSessionForm({
         </div>
       </div>
 
+      <div className="space-y-1.5 sm:max-w-sm">
+        <label htmlFor="update-session-class" className={labelClass}>
+          Class
+        </label>
+        <select
+          key={`class-${formResetKey}`}
+          id="update-session-class"
+          name="classId"
+          required
+          value={classId}
+          onChange={(event) => setClassId(event.target.value)}
+          className={inputClass}
+        >
+          {classes.map((academicClass) => (
+            <option key={academicClass.id} value={academicClass.id}>
+              {academicClass.name}
+            </option>
+          ))}
+        </select>
+        <FieldError id="update-session-class-error" message={errors.classId} />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
           <label htmlFor="update-session-start" className={labelClass}>
@@ -86,7 +123,8 @@ export function UpdateSessionForm({
             name="startTime"
             type="time"
             required
-            defaultValue={session.startTime}
+            value={startTime}
+            onChange={(event) => setStartTime(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-session-start-error" message={errors.startTime} />
@@ -100,7 +138,8 @@ export function UpdateSessionForm({
             name="endTime"
             type="time"
             required
-            defaultValue={session.endTime}
+            value={endTime}
+            onChange={(event) => setEndTime(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-session-end-error" message={errors.endTime} />
@@ -116,7 +155,8 @@ export function UpdateSessionForm({
             min={1}
             max={100}
             required
-            defaultValue={session.capacity}
+            value={capacity}
+            onChange={(event) => setCapacity(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-session-capacity-error" message={errors.capacity} />
@@ -126,9 +166,11 @@ export function UpdateSessionForm({
             Status
           </label>
           <select
+            key={`status-${formResetKey}`}
             id="update-session-status"
             name="status"
-            defaultValue={session.status}
+            value={status}
+            onChange={(event) => setStatus(event.target.value as SessionStatus)}
             className={inputClass}
           >
             {SESSION_STATUSES.map((code) => (

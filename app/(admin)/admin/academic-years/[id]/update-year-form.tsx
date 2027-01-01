@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateAcademicYearAction } from "@/app/(admin)/admin/academic-years/actions";
 import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import {
   ACADEMIC_YEAR_STATUSES,
@@ -31,6 +32,21 @@ export function UpdateAcademicYearForm({
     updateAcademicYearAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
+  const [yearName, setYearName] = useState(name);
+  const [yearStatus, setYearStatus] = useState(status);
+  const [yearStartDate, setYearStartDate] = useState(startDate);
+  const [yearEndDate, setYearEndDate] = useState(endDate);
+  const [sessionDefaultCapacity, setSessionDefaultCapacity] = useState(
+    String(settings.sessionDefaultCapacity),
+  );
+  const [tutorMinSessionsPerMonth, setTutorMinSessionsPerMonth] = useState(
+    String(settings.tutorMinSessionsPerMonth),
+  );
+  const [studentMinSessions, setStudentMinSessions] = useState(String(settings.studentMinSessions));
+  const [attendanceRequiredPercentage, setAttendanceRequiredPercentage] = useState(
+    String(settings.attendanceRequiredPercentage),
+  );
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -51,7 +67,8 @@ export function UpdateAcademicYearForm({
             name="name"
             type="text"
             required
-            defaultValue={name}
+            value={yearName}
+            onChange={(event) => setYearName(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-year-name-error" message={errors.name} />
@@ -61,9 +78,11 @@ export function UpdateAcademicYearForm({
             Status
           </label>
           <select
+            key={formResetKey}
             id="update-year-status"
             name="status"
-            defaultValue={status}
+            value={yearStatus}
+            onChange={(event) => setYearStatus(event.target.value as AcademicYearStatus)}
             className={inputClass}
           >
             {ACADEMIC_YEAR_STATUSES.map((code) => (
@@ -82,7 +101,8 @@ export function UpdateAcademicYearForm({
             name="startDate"
             type="date"
             required
-            defaultValue={startDate}
+            value={yearStartDate}
+            onChange={(event) => setYearStartDate(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-year-start-error" message={errors.startDate} />
@@ -96,7 +116,8 @@ export function UpdateAcademicYearForm({
             name="endDate"
             type="date"
             required
-            defaultValue={endDate}
+            value={yearEndDate}
+            onChange={(event) => setYearEndDate(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-year-end-error" message={errors.endDate} />
@@ -114,7 +135,8 @@ export function UpdateAcademicYearForm({
             type="number"
             min={1}
             max={100}
-            defaultValue={settings.sessionDefaultCapacity}
+            value={sessionDefaultCapacity}
+            onChange={(event) => setSessionDefaultCapacity(event.target.value)}
             className={inputClass}
           />
           <FieldError
@@ -132,7 +154,8 @@ export function UpdateAcademicYearForm({
             type="number"
             min={0}
             max={100}
-            defaultValue={settings.tutorMinSessionsPerMonth}
+            value={tutorMinSessionsPerMonth}
+            onChange={(event) => setTutorMinSessionsPerMonth(event.target.value)}
             className={inputClass}
           />
         </div>
@@ -146,7 +169,8 @@ export function UpdateAcademicYearForm({
             type="number"
             min={0}
             max={100}
-            defaultValue={settings.studentMinSessions}
+            value={studentMinSessions}
+            onChange={(event) => setStudentMinSessions(event.target.value)}
             className={inputClass}
           />
         </div>
@@ -160,7 +184,8 @@ export function UpdateAcademicYearForm({
             type="number"
             min={1}
             max={100}
-            defaultValue={settings.attendanceRequiredPercentage}
+            value={attendanceRequiredPercentage}
+            onChange={(event) => setAttendanceRequiredPercentage(event.target.value)}
             className={inputClass}
           />
         </div>

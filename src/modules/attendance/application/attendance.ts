@@ -80,6 +80,7 @@ export interface TutorSessionSummary {
   status: SessionStatus;
   academicYearName: string;
   academicYearStatus: AcademicYearStatus;
+  className: string;
   students: { enrolmentId: string; name: string }[];
   missingNotesCount: number;
 }
@@ -124,6 +125,7 @@ export interface AdminAttendanceSessionSummary {
   endTime: string;
   status: SessionStatus;
   academicYearName: string;
+  className: string;
   pairedStudents: number;
   presentCount: number;
   absentCount: number;
@@ -162,6 +164,7 @@ export interface StudentSessionView {
   endTime: string;
   status: SessionStatus;
   academicYearName: string;
+  className: string;
   tutorName: string;
 }
 
@@ -236,7 +239,11 @@ async function syncEnrolmentActivation(
     where: {
       studentEnrolmentId: enrolmentId,
       status: "PRESENT",
-      session: { academicYearId: enrolment.academicYearId, status: { not: "CANCELLED" } },
+      session: {
+        academicYearId: enrolment.academicYearId,
+        classId: enrolment.classId,
+        status: { not: "CANCELLED" },
+      },
     },
   });
 
@@ -796,11 +803,14 @@ export async function getAdminSessionAttendanceDetail(
 
 export async function listAdminAttendanceSessions(
   actor: Actor,
+  sessionIds?: string[],
 ): Promise<AdminAttendanceSessionSummary[]> {
   requireAdminActor(actor);
   const sessions = await prisma.session.findMany({
+    where: sessionIds ? { id: { in: sessionIds } } : undefined,
     include: {
       academicYear: { select: { name: true } },
+      academicClass: { select: { name: true } },
       assignments: {
         where: { status: "CONFIRMED" },
         select: { studentEnrolmentId: true },
@@ -846,6 +856,7 @@ export async function listAdminAttendanceSessions(
       endTime: session.endTime,
       status: session.status as SessionStatus,
       academicYearName: session.academicYear.name,
+      className: session.academicClass.name,
       pairedStudents: assignedIds.size,
       presentCount,
       absentCount,
@@ -871,6 +882,7 @@ async function getTutorSessionSummaries(
     },
     include: {
       academicYear: { select: { name: true, status: true } },
+      academicClass: { select: { name: true } },
       assignments: {
         where: { tutorProfileId: profile.id, status: "CONFIRMED" },
         include: {
@@ -916,6 +928,7 @@ async function getTutorSessionSummaries(
       status: session.status as SessionStatus,
       academicYearName: session.academicYear.name,
       academicYearStatus: session.academicYear.status as AcademicYearStatus,
+      className: session.academicClass.name,
       students,
       missingNotesCount,
     };
@@ -970,6 +983,7 @@ export async function getStudentAttendanceRecords(
       const sessions = await prisma.session.findMany({
         where: {
           academicYearId: enrolment.academicYearId,
+          classId: enrolment.classId,
           date: { gte: term.startDate, lte: term.endDate },
           status: { not: "CANCELLED" },
         },
@@ -1041,15 +1055,21 @@ export async function getStudentSessions(actor: Actor): Promise<{
   const profile = await requireStudentProfile(actor);
   const enrolments = await prisma.studentEnrolment.findMany({
     where: { studentProfileId: profile.id },
-    select: { id: true },
+    select: { id: true, classId: true },
   });
   const enrolmentIds = enrolments.map((enrolment) => enrolment.id);
+  const classIdByEnrolment = new Map(
+    enrolments.map((enrolment) => [enrolment.id, enrolment.classId]),
+  );
 
   const assignments = await prisma.sessionAssignment.findMany({
     where: { studentEnrolmentId: { in: enrolmentIds }, status: "CONFIRMED" },
     include: {
       session: {
-        include: { academicYear: { select: { name: true } } },
+        include: {
+          academicYear: { select: { name: true } },
+          academicClass: { select: { name: true } },
+        },
       },
       tutorProfile: { include: { user: { select: { displayName: true } } } },
     },
@@ -1058,15 +1078,21 @@ export async function getStudentSessions(actor: Actor): Promise<{
 
   return {
     today: todayIsoDateInBusinessTimezone(),
-    sessions: assignments.map((assignment) => ({
-      sessionId: assignment.sessionId,
-      date: dbDateToIsoDate(assignment.session.date),
-      startTime: assignment.session.startTime,
-      endTime: assignment.session.endTime,
-      status: assignment.session.status as SessionStatus,
-      academicYearName: assignment.session.academicYear.name,
-      tutorName: assignment.tutorProfile.user.displayName,
-    })),
+    sessions: assignments
+      .filter(
+        (assignment) =>
+          assignment.session.classId === classIdByEnrolment.get(assignment.studentEnrolmentId),
+      )
+      .map((assignment) => ({
+        sessionId: assignment.sessionId,
+        date: dbDateToIsoDate(assignment.session.date),
+        startTime: assignment.session.startTime,
+        endTime: assignment.session.endTime,
+        status: assignment.session.status as SessionStatus,
+        academicYearName: assignment.session.academicYear.name,
+        className: assignment.session.academicClass.name,
+        tutorName: assignment.tutorProfile.user.displayName,
+      })),
   };
 }
 
@@ -1081,6 +1107,77 @@ export async function getStudentProfileSummary(actor: Actor): Promise<{
     grade: profile.grade,
     englishLevel: profile.englishLevel as EnglishLevel,
   };
+}
+
+export interface AdminStudentSessionSummary {
+  sessionId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  className: string;
+  academicYearName: string;
+  tutorName: string | null;
+  pairingStatus: "DRAFT" | "CONFIRMED" | "NONE";
+  attendanceStatus: AttendanceStatus | null;
+}
+
+export async function getAdminStudentOperationalSummary(
+  actor: Actor,
+  studentProfileId: string,
+): Promise<AdminStudentSessionSummary[]> {
+  requireAdminActor(actor);
+
+  const enrolments = await prisma.studentEnrolment.findMany({
+    where: { studentProfileId },
+    select: { id: true },
+  });
+  const enrolmentIds = enrolments.map((enrolment) => enrolment.id);
+  if (enrolmentIds.length === 0) {
+    return [];
+  }
+
+  const assignments = await prisma.sessionAssignment.findMany({
+    where: {
+      studentEnrolmentId: { in: enrolmentIds },
+      status: { in: ["DRAFT", "CONFIRMED"] },
+    },
+    include: {
+      session: {
+        include: {
+          academicYear: { select: { name: true } },
+          academicClass: { select: { name: true } },
+        },
+      },
+      tutorProfile: { include: { user: { select: { displayName: true } } } },
+    },
+    orderBy: [{ session: { date: "desc" } }, { session: { startTime: "desc" } }],
+    take: 8,
+  });
+
+  const attendanceRows = await prisma.attendance.findMany({
+    where: {
+      studentEnrolmentId: { in: enrolmentIds },
+      sessionId: { in: assignments.map((assignment) => assignment.sessionId) },
+    },
+    select: { sessionId: true, studentEnrolmentId: true, status: true },
+  });
+  const attendanceByKey = new Map(
+    attendanceRows.map((row) => [`${row.sessionId}:${row.studentEnrolmentId}`, row.status]),
+  );
+
+  return assignments.map((assignment) => ({
+    sessionId: assignment.sessionId,
+    date: dbDateToIsoDate(assignment.session.date),
+    startTime: assignment.session.startTime,
+    endTime: assignment.session.endTime,
+    className: assignment.session.academicClass.name,
+    academicYearName: assignment.session.academicYear.name,
+    tutorName: assignment.tutorProfile.user.displayName,
+    pairingStatus: assignment.status as "DRAFT" | "CONFIRMED",
+    attendanceStatus:
+      (attendanceByKey.get(`${assignment.sessionId}:${assignment.studentEnrolmentId}`) as
+        AttendanceStatus | undefined) ?? null,
+  }));
 }
 
 export async function getStudentEnrolments(actor: Actor): Promise<StudentEnrolmentListRow[]> {

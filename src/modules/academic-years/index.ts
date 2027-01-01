@@ -8,6 +8,8 @@ export {
 export { buildYearAccessWhere, getUserYearParticipation } from "./application/access";
 export type { TermView } from "./application/terms";
 export { createTerm, deleteTerm, listTerms } from "./application/terms";
+export type { ClassView } from "./application/classes";
+export { createClass, deleteClass, listClasses, renameClass } from "./application/classes";
 export {
   assertCanWriteAcademicYear,
   canAccessAcademicYear,
@@ -25,12 +27,17 @@ export {
 } from "./domain/status";
 export {
   createAcademicYearSchema,
+  createClassSchema,
   createTermSchema,
+  deleteClassSchema,
   deleteTermSchema,
+  renameClassSchema,
   updateAcademicYearSchema,
   yearSettingsSchema,
   type CreateAcademicYearInput,
+  type CreateClassInput,
   type CreateTermInput,
+  type RenameClassInput,
   type UpdateAcademicYearInput,
   type YearSettings,
   type YearSettingsInput,

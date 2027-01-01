@@ -68,6 +68,8 @@ export interface PairingWorkspace {
     academicYearId: string;
     academicYearName: string;
     academicYearStatus: AcademicYearStatus;
+    classId: string;
+    className: string;
   };
   isConfirmed: boolean;
   assignments: PairingAssignmentView[];
@@ -84,6 +86,7 @@ export interface PairingSessionSummary {
   status: SessionStatus;
   academicYearId: string;
   academicYearName: string;
+  className: string;
   capacity: number;
   assignedCount: number;
   pairingStatus: "NONE" | "DRAFT" | "CONFIRMED";
@@ -104,7 +107,7 @@ async function lockSession(tx: Prisma.TransactionClient, sessionId: string): Pro
 async function loadSession(db: Db, sessionId: string) {
   const session = await db.session.findUnique({
     where: { id: sessionId },
-    include: { academicYear: true },
+    include: { academicYear: true, academicClass: { select: { name: true } } },
   });
   if (!session) {
     throw new NotFoundError("Session not found");
@@ -121,7 +124,7 @@ async function hasConfirmedAssignments(db: Db, sessionId: string): Promise<boole
 
 async function validatePairingAssignments(
   db: Db,
-  session: { id: string; academicYearId: string; date: Date; capacity: number },
+  session: { id: string; academicYearId: string; classId: string; date: Date; capacity: number },
   assignments: PairingAssignmentInput[],
 ): Promise<void> {
   if (assignments.length > session.capacity) {
@@ -141,7 +144,7 @@ async function validatePairingAssignments(
 
   const enrolments = await db.studentEnrolment.findMany({
     where: { id: { in: studentIds } },
-    select: { id: true, academicYearId: true, status: true },
+    select: { id: true, academicYearId: true, classId: true, status: true },
   });
   const enrolmentById = new Map(enrolments.map((enrolment) => [enrolment.id, enrolment]));
   for (const assignment of assignments) {
@@ -150,6 +153,24 @@ async function validatePairingAssignments(
       const message = "Only actively enrolled students in this academic year can be paired";
       throw new ValidationError(message, { assignments: [message] });
     }
+    if (enrolment.classId !== session.classId) {
+      const message = "Students can only be paired with sessions in their assigned class";
+      throw new ValidationError(message, { assignments: [message] });
+    }
+  }
+
+  const sameDayAssignments = await db.sessionAssignment.findMany({
+    where: {
+      studentEnrolmentId: { in: studentIds },
+      status: { in: ["DRAFT", "CONFIRMED"] },
+      sessionId: { not: session.id },
+      session: { date: session.date, status: { not: "CANCELLED" } },
+    },
+    select: { studentEnrolmentId: true },
+  });
+  if (sameDayAssignments.length > 0) {
+    const message = "A student cannot be paired to more than one session on the same date";
+    throw new ValidationError(message, { assignments: [message] });
   }
 
   const month = dbDateToIsoDate(session.date).slice(0, 7);
@@ -185,12 +206,17 @@ async function validatePairingAssignments(
   }
 }
 
-export async function listPairingSessions(actor: Actor): Promise<PairingSessionSummary[]> {
+export async function listPairingSessions(
+  actor: Actor,
+  sessionIds?: string[],
+): Promise<PairingSessionSummary[]> {
   requireAdmin(actor);
 
   const sessions = await prisma.session.findMany({
+    where: sessionIds ? { id: { in: sessionIds } } : undefined,
     include: {
       academicYear: { select: { id: true, name: true } },
+      academicClass: { select: { name: true } },
       assignments: { select: { status: true } },
     },
     orderBy: [{ date: "asc" }, { startTime: "asc" }],
@@ -219,6 +245,7 @@ export async function listPairingSessions(actor: Actor): Promise<PairingSessionS
       status: session.status as SessionStatus,
       academicYearId: session.academicYearId,
       academicYearName: session.academicYear.name,
+      className: session.academicClass.name,
       capacity: session.capacity,
       assignedCount: activeCount,
       pairingStatus,
@@ -234,7 +261,10 @@ export async function getPairingWorkspace(
 
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
-    include: { academicYear: { select: { id: true, name: true, status: true } } },
+    include: {
+      academicYear: { select: { id: true, name: true, status: true } },
+      academicClass: { select: { name: true } },
+    },
   });
   if (!session) {
     throw new NotFoundError("Session not found");
@@ -277,6 +307,7 @@ export async function getPairingWorkspace(
       prisma.studentEnrolment.findMany({
         where: {
           academicYearId: session.academicYearId,
+          classId: session.classId,
           status: { in: ["TRIAL", "ACTIVE"] },
         },
         include: { studentProfile: true },
@@ -375,6 +406,8 @@ export async function getPairingWorkspace(
       academicYearId: session.academicYearId,
       academicYearName: session.academicYear.name,
       academicYearStatus: session.academicYear.status as AcademicYearStatus,
+      classId: session.classId,
+      className: session.academicClass.name,
     },
     isConfirmed: confirmedCount > 0,
     assignments,

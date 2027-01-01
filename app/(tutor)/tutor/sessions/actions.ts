@@ -20,7 +20,7 @@ export async function saveTutorSessionLogAction(input: {
     revalidatePath(ROUTES.tutorDashboard);
     revalidatePath(ROUTES.tutorUpcomingSessions);
     revalidatePath(ROUTES.tutorPastSessions);
-    revalidatePath(ROUTES.adminAttendance);
+    revalidatePath(ROUTES.adminSessions);
     revalidatePath(`/admin/sessions/${input.sessionId}`);
     revalidatePath(ROUTES.studentDashboard);
     revalidatePath(ROUTES.studentSessions);

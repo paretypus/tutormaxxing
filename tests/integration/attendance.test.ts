@@ -5,6 +5,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "@/src/shared/err
 import { createUser, type Actor } from "@/src/modules/identity";
 import {
   createAcademicYear,
+  createClass,
   createTerm,
   updateAcademicYear,
   type YearSettings,
@@ -12,6 +13,7 @@ import {
 import { addTutorYearMembership, createTutor } from "@/src/modules/tutors";
 import { addEnrolment, createStudent } from "@/src/modules/students";
 import { createSession } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 import { saveTutorAvailability } from "@/src/modules/availability";
 import { confirmPairings } from "@/src/modules/pairings";
 import {
@@ -73,6 +75,7 @@ describe("attendance and notes module (PostgreSQL)", () => {
       name: `${prefix}year-${label}-${counter++}`,
       startDate: options.startDate ?? "2026-09-01",
       endDate: options.endDate ?? "2027-06-30",
+      classNames: ["Default class"],
       settings: { ...defaultSettings, ...options.settings },
     });
     return updateAcademicYear(admin, {
@@ -113,7 +116,11 @@ describe("attendance and notes module (PostgreSQL)", () => {
     return { tutor, actor };
   }
 
-  async function makeStudent(label: string, yearId: string, options: { login?: boolean } = {}) {
+  async function makeStudent(
+    label: string,
+    yearId: string,
+    options: { login?: boolean; classId?: string } = {},
+  ) {
     const name = `${prefix}student-${label}-${counter++}`;
     const email = `${prefix}student-${label}-${counter++}@example.com`;
     const student = await createStudent(admin, {
@@ -126,6 +133,7 @@ describe("attendance and notes module (PostgreSQL)", () => {
     const enrolment = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearId,
+      classId: options.classId ?? (await defaultClassId(yearId)),
     });
     return {
       student,
@@ -138,10 +146,11 @@ describe("attendance and notes module (PostgreSQL)", () => {
   async function makeSession(
     yearId: string,
     date: string,
-    options: { termId?: string; status?: string } = {},
+    options: { termId?: string; status?: string; classId?: string } = {},
   ) {
     return createSession(admin, {
       academicYearId: yearId,
+      classId: options.classId ?? (await defaultClassId(yearId)),
       termId: options.termId ?? null,
       date,
       startTime: "19:00",
@@ -613,5 +622,43 @@ describe("attendance and notes module (PostgreSQL)", () => {
     });
     const pastAfterLog = await getTutorPastSessions(tutor.actor);
     expect(pastAfterLog[0]?.missingNotesCount).toBe(0);
+  });
+
+  it("counts compliance and Trial activation only for the student's class", async () => {
+    const year = await makeYear("class-attendance", {
+      settings: { studentMinSessions: 1, attendanceRequiredPercentage: 80 },
+    });
+    const term = await createTerm(admin, {
+      academicYearId: year.id,
+      name: "Term 1",
+      startDate: "2027-01-01",
+      endDate: "2027-03-31",
+    });
+    const otherClass = await createClass(admin, { academicYearId: year.id, name: "8PM Class" });
+    const classSession = await makeSession(year.id, "2027-01-07", { termId: term.id });
+    await makeSession(year.id, "2027-01-07", {
+      termId: term.id,
+      classId: otherClass.id,
+    });
+    const tutor = await makeAvailableTutor("class-attendance", year.id, ["2027-01-07"]);
+    const student = await makeStudent("class-attendance", year.id, { login: true });
+
+    await pair(classSession.id, [
+      { studentEnrolmentId: student.enrolmentId, tutorProfileId: tutor.tutor.id },
+    ]);
+    await saveTutorSessionLog(tutor.actor, {
+      sessionId: classSession.id,
+      entries: [{ studentEnrolmentId: student.enrolmentId, present: true, covered: "Class work" }],
+    });
+
+    const enrolment = await prisma.studentEnrolment.findUniqueOrThrow({
+      where: { id: student.enrolmentId },
+    });
+    expect(enrolment.status).toBe("ACTIVE");
+
+    const records = await getStudentAttendanceRecords(student.actor as Actor);
+    const termRecord = records[0]?.terms[0];
+    expect(termRecord?.sessions.map((session) => session.sessionId)).toEqual([classSession.id]);
+    expect(termRecord?.compliance.eligibleSessions).toBe(1);
   });
 });

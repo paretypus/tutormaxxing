@@ -24,8 +24,8 @@ export default async function NewTutorPage() {
         </Link>
         <h1 className="page-title mt-2">Create tutor</h1>
         <p className="mt-1 page-help">
-          Create a new tutor account or link an existing account (for example an Admin who also
-          tutors).
+          Create a new tutor account or link an existing Tutor account that does not yet have a
+          tutor profile. Add the Tutor role on Users first if the account does not have it.
         </p>
       </div>
 

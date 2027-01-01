@@ -11,7 +11,7 @@ function revalidateChangeRequestPaths(): void {
   revalidatePath(ROUTES.adminChangeRequests);
   revalidatePath(ROUTES.adminAvailability);
   revalidatePath(ROUTES.adminSessions);
-  revalidatePath(ROUTES.adminAttendance);
+  revalidatePath(ROUTES.adminSessions);
   revalidatePath(ROUTES.tutorChangeRequests);
   revalidatePath(ROUTES.tutorAvailability);
   revalidatePath(ROUTES.tutorUpcomingSessions);

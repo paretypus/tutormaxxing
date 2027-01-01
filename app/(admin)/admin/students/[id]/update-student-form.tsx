@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updateStudentAction } from "@/app/(admin)/admin/students/actions";
 import { FormError, FormSuccess } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import { cardClass, primaryButtonClass } from "@/components/forms/styles";
 import type { StudentView } from "@/src/modules/students";
 import type { ActionFormState } from "@/src/shared/forms/types";
@@ -13,6 +14,7 @@ export function UpdateStudentForm({ student }: { student: StudentView }) {
     updateStudentAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -25,6 +27,7 @@ export function UpdateStudentForm({ student }: { student: StudentView }) {
 
       <StudentProfileFields
         errors={errors}
+        resetKey={formResetKey}
         defaults={{
           name: student.name,
           grade: student.grade,

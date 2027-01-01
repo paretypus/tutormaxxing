@@ -59,7 +59,7 @@ export default async function TutorPastSessionsPage() {
               <div>
                 <strong>{formatIsoDate(session.date)}</strong>
                 <span>
-                  {formatTimeRange(session.startTime, session.endTime)}.{" "}
+                  {formatTimeRange(session.startTime, session.endTime)} · {session.className}.{" "}
                   {notesMeta(session.missingNotesCount, session.students.length)}
                 </span>
               </div>

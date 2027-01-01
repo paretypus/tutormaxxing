@@ -10,6 +10,7 @@ import { zodFieldErrors } from "@/src/shared/validation/zod";
 import { hasRole, hashPassword, type Actor } from "@/src/modules/identity";
 import type { EnglishLevel, StudentStatus } from "../domain/profile";
 import {
+  changeEnrolmentClassSchema,
   createStudentSchema,
   discontinueEnrolmentSchema,
   enrolStudentSchema,
@@ -21,6 +22,8 @@ export interface EnrolmentView {
   id: string;
   academicYearId: string;
   academicYearName: string;
+  classId: string;
+  className: string;
   status: StudentStatus;
   enrolledAt: Date;
 }
@@ -45,22 +48,32 @@ export interface StudentView {
 const studentInclude = {
   user: { select: { id: true, email: true } },
   enrolments: {
-    include: { academicYear: { select: { id: true, name: true } } },
+    include: {
+      academicYear: { select: { id: true, name: true } },
+      academicClass: { select: { id: true, name: true } },
+    },
     orderBy: { enrolledAt: "desc" as const },
   },
 } as const;
 
 type StudentRecord = Prisma.StudentProfileGetPayload<{ include: typeof studentInclude }>;
 
+const enrolmentInclude = {
+  academicYear: { select: { id: true, name: true } },
+  academicClass: { select: { id: true, name: true } },
+} as const;
+
 function toEnrolmentView(
   enrolment: Prisma.StudentEnrolmentGetPayload<{
-    include: { academicYear: { select: { id: true; name: true } } };
+    include: typeof enrolmentInclude;
   }>,
 ): EnrolmentView {
   return {
     id: enrolment.id,
     academicYearId: enrolment.academicYearId,
     academicYearName: enrolment.academicYear.name,
+    classId: enrolment.classId,
+    className: enrolment.academicClass.name,
     status: enrolment.status as StudentStatus,
     enrolledAt: enrolment.enrolledAt,
   };
@@ -114,7 +127,9 @@ export async function createStudent(actor: Actor, input: unknown): Promise<Stude
     depositStatus,
     loginEmail,
     loginPassword,
+    userId: existingUserId,
   } = parsed.data;
+  const accountMode = parsed.data.accountMode ?? (loginEmail || loginPassword ? "new" : "none");
 
   const profileData = {
     name,
@@ -127,11 +142,48 @@ export async function createStudent(actor: Actor, input: unknown): Promise<Stude
     depositStatus: depositStatus ?? null,
   };
 
+  if (accountMode === "existing") {
+    const user = await prisma.user.findUnique({
+      where: { id: existingUserId },
+      include: { studentProfile: true, roles: { include: { role: true } } },
+    });
+    if (!user) {
+      throw new NotFoundError("User account not found");
+    }
+    if (user.studentProfile) {
+      throw new ConflictError("This account already has a student profile", {
+        userId: ["This account already has a student profile"],
+      });
+    }
+    if (!user.roles.some((link) => link.role.code === "STUDENT")) {
+      throw new ValidationError("Select an account with the Student role", {
+        userId: ["Select an account with the Student role"],
+      });
+    }
+
+    try {
+      const student = await prisma.$transaction(async (tx) => {
+        return tx.studentProfile.create({
+          data: { ...profileData, userId: user.id },
+          include: studentInclude,
+        });
+      });
+      return toStudentView(student);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictError("This account already has a student profile", {
+          userId: ["This account already has a student profile"],
+        });
+      }
+      throw error;
+    }
+  }
+
   try {
     const student = await prisma.$transaction(async (tx) => {
       let userId: string | undefined;
 
-      if (loginEmail && loginPassword) {
+      if (accountMode === "new" && loginEmail && loginPassword) {
         const studentRole = await tx.role.upsert({
           where: { code: "STUDENT" },
           update: {},
@@ -164,6 +216,33 @@ export async function createStudent(actor: Actor, input: unknown): Promise<Stude
     }
     throw error;
   }
+}
+
+export interface LinkableStudentAccount {
+  id: string;
+  displayName: string;
+  email: string;
+  roles: string[];
+}
+
+export async function listLinkableStudentAccounts(actor: Actor): Promise<LinkableStudentAccount[]> {
+  requireAdmin(actor);
+
+  const users = await prisma.user.findMany({
+    where: {
+      studentProfile: { is: null },
+      roles: { some: { role: { code: "STUDENT" } } },
+    },
+    include: { roles: { include: { role: true } } },
+    orderBy: { displayName: "asc" },
+  });
+
+  return users.map((user) => ({
+    id: user.id,
+    displayName: user.displayName,
+    email: user.email,
+    roles: user.roles.map((link) => link.role.code),
+  }));
 }
 
 export async function updateStudent(actor: Actor, input: unknown): Promise<StudentView> {
@@ -242,10 +321,11 @@ export async function listStudents(
     where.englishLevel = filters.englishLevel;
   }
 
-  if (filters.academicYearId || filters.status) {
+  if (filters.academicYearId || filters.classId || filters.status) {
     where.enrolments = {
       some: {
         ...(filters.academicYearId ? { academicYearId: filters.academicYearId } : {}),
+        ...(filters.classId ? { classId: filters.classId } : {}),
         ...(filters.status ? { status: filters.status } : {}),
       },
     };
@@ -272,10 +352,11 @@ export async function addEnrolment(actor: Actor, input: unknown): Promise<Enrolm
     throw new ValidationError("Invalid enrolment details", zodFieldErrors(parsed.error));
   }
 
-  const { studentProfileId, academicYearId } = parsed.data;
-  const [student, year] = await Promise.all([
+  const { studentProfileId, academicYearId, classId } = parsed.data;
+  const [student, year, academicClass] = await Promise.all([
     prisma.studentProfile.findUnique({ where: { id: studentProfileId } }),
     prisma.academicYear.findUnique({ where: { id: academicYearId } }),
+    prisma.academicClass.findUnique({ where: { id: classId } }),
   ]);
 
   if (!student) {
@@ -283,6 +364,11 @@ export async function addEnrolment(actor: Actor, input: unknown): Promise<Enrolm
   }
   if (!year) {
     throw new NotFoundError("Academic year not found");
+  }
+  if (!academicClass || academicClass.academicYearId !== academicYearId) {
+    throw new ValidationError("Selected class does not belong to this academic year", {
+      classId: ["Selected class does not belong to this academic year"],
+    });
   }
 
   const existing = await prisma.studentEnrolment.findUnique({
@@ -298,8 +384,71 @@ export async function addEnrolment(actor: Actor, input: unknown): Promise<Enrolm
   }
 
   const enrolment = await prisma.studentEnrolment.create({
-    data: { academicYearId, studentProfileId, status: "TRIAL" },
-    include: { academicYear: { select: { id: true, name: true } } },
+    data: { academicYearId, classId, studentProfileId, status: "TRIAL" },
+    include: enrolmentInclude,
+  });
+
+  return toEnrolmentView(enrolment);
+}
+
+export async function changeEnrolmentClass(actor: Actor, input: unknown): Promise<EnrolmentView> {
+  requireAdmin(actor);
+
+  const parsed = changeEnrolmentClassSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ValidationError("Invalid class change", zodFieldErrors(parsed.error));
+  }
+
+  const existing = await prisma.studentEnrolment.findUnique({
+    where: { id: parsed.data.enrolmentId },
+  });
+  if (!existing) {
+    throw new NotFoundError("Enrolment not found");
+  }
+  if (existing.status === "DISCONTINUED") {
+    throw new ValidationError("Discontinued enrolments cannot change class", {
+      classId: ["Discontinued enrolments cannot change class"],
+    });
+  }
+
+  const academicClass = await prisma.academicClass.findUnique({
+    where: { id: parsed.data.classId },
+  });
+  if (!academicClass || academicClass.academicYearId !== existing.academicYearId) {
+    throw new ValidationError("Selected class does not belong to this academic year", {
+      classId: ["Selected class does not belong to this academic year"],
+    });
+  }
+
+  if (existing.classId === academicClass.id) {
+    throw new ValidationError("Student is already in this class", {
+      classId: ["Student is already in this class"],
+    });
+  }
+
+  const confirmedPairings = await prisma.sessionAssignment.count({
+    where: { studentEnrolmentId: existing.id, status: "CONFIRMED" },
+  });
+  if (confirmedPairings > 0) {
+    throw new ValidationError(
+      "This student has confirmed pairings and cannot change class. Remove those pairings first.",
+      {
+        classId: [
+          "This student has confirmed pairings and cannot change class. Remove those pairings first.",
+        ],
+      },
+    );
+  }
+
+  const enrolment = await prisma.$transaction(async (tx) => {
+    await tx.sessionAssignment.deleteMany({
+      where: { studentEnrolmentId: existing.id, status: "DRAFT" },
+    });
+    return tx.studentEnrolment.update({
+      where: { id: existing.id },
+      data: { classId: academicClass.id },
+      include: enrolmentInclude,
+    });
   });
 
   return toEnrolmentView(enrolment);
@@ -323,7 +472,7 @@ export async function discontinueEnrolment(actor: Actor, input: unknown): Promis
   const enrolment = await prisma.studentEnrolment.update({
     where: { id: existing.id },
     data: { status: "DISCONTINUED" },
-    include: { academicYear: { select: { id: true, name: true } } },
+    include: enrolmentInclude,
   });
 
   return toEnrolmentView(enrolment);

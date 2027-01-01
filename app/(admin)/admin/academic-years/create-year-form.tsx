@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createAcademicYearAction } from "@/app/(admin)/admin/academic-years/actions";
 import { FieldError, FormError } from "@/components/forms/feedback";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
@@ -13,6 +13,14 @@ export function CreateAcademicYearForm() {
     createAcademicYearAction,
     initialState,
   );
+  const [name, setName] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [sessionDefaultCapacity, setSessionDefaultCapacity] = useState("7");
+  const [tutorMinSessionsPerMonth, setTutorMinSessionsPerMonth] = useState("2");
+  const [studentMinSessions, setStudentMinSessions] = useState("2");
+  const [attendanceRequiredPercentage, setAttendanceRequiredPercentage] = useState("80");
+  const [classNames, setClassNames] = useState([""]);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -20,7 +28,7 @@ export function CreateAcademicYearForm() {
       <div>
         <h2 className="text-lg font-semibold text-shine-charcoal">Create academic year</h2>
         <p className="mt-1 page-help">
-          Set the year dates and default settings. Terms and sessions can be added afterwards.
+          Set the year dates, classes and default settings. Terms and sessions can be added afterwards.
         </p>
       </div>
 
@@ -37,6 +45,8 @@ export function CreateAcademicYearForm() {
             type="text"
             required
             placeholder="e.g. 2026–27"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "year-name-error" : undefined}
             className={inputClass}
@@ -52,6 +62,8 @@ export function CreateAcademicYearForm() {
             name="startDate"
             type="date"
             required
+            value={startDate}
+            onChange={(event) => setStartDate(event.target.value)}
             aria-invalid={Boolean(errors.startDate)}
             aria-describedby={errors.startDate ? "year-start-error" : undefined}
             className={inputClass}
@@ -67,6 +79,8 @@ export function CreateAcademicYearForm() {
             name="endDate"
             type="date"
             required
+            value={endDate}
+            onChange={(event) => setEndDate(event.target.value)}
             aria-invalid={Boolean(errors.endDate)}
             aria-describedby={errors.endDate ? "year-end-error" : undefined}
             className={inputClass}
@@ -74,6 +88,61 @@ export function CreateAcademicYearForm() {
           <FieldError id="year-end-error" message={errors.endDate} />
         </div>
       </div>
+
+      <fieldset className="space-y-3">
+        <legend className={labelClass}>Classes</legend>
+        <p className="page-help">
+          Students and sessions belong to a class. Add at least one class for this year.
+        </p>
+        {classNames.map((className, index) => (
+          <div key={index} className="flex flex-wrap items-end gap-3">
+            <div className="min-w-56 flex-1 space-y-1.5">
+              <label htmlFor={`year-class-${index}`} className={labelClass}>
+                Class name
+              </label>
+              <input
+                id={`year-class-${index}`}
+                name="classNames"
+                type="text"
+                required
+                placeholder="e.g. 8PM Class"
+                value={className}
+                onChange={(event) =>
+                  setClassNames((current) =>
+                    current.map((value, classIndex) =>
+                      classIndex === index ? event.target.value : value,
+                    ),
+                  )
+                }
+                aria-invalid={Boolean(errors.classNames || errors[`classNames.${index}`])}
+                className={inputClass}
+              />
+              <FieldError
+                id={`year-class-${index}-error`}
+                message={errors[`classNames.${index}`] ?? (index === 0 ? errors.classNames : undefined)}
+              />
+            </div>
+            {classNames.length > 1 ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setClassNames((current) => current.filter((_, classIndex) => classIndex !== index))
+                }
+                className="btn btn-soft"
+              >
+                Remove class {index + 1}
+              </button>
+            ) : null}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setClassNames((current) => [...current, ""])}
+          className="btn btn-soft"
+        >
+          Add class
+        </button>
+      </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
@@ -86,7 +155,8 @@ export function CreateAcademicYearForm() {
             type="number"
             min={1}
             max={100}
-            defaultValue={7}
+            value={sessionDefaultCapacity}
+            onChange={(event) => setSessionDefaultCapacity(event.target.value)}
             className={inputClass}
           />
           <FieldError
@@ -104,7 +174,8 @@ export function CreateAcademicYearForm() {
             type="number"
             min={0}
             max={100}
-            defaultValue={2}
+            value={tutorMinSessionsPerMonth}
+            onChange={(event) => setTutorMinSessionsPerMonth(event.target.value)}
             className={inputClass}
           />
           <FieldError
@@ -122,7 +193,8 @@ export function CreateAcademicYearForm() {
             type="number"
             min={0}
             max={100}
-            defaultValue={2}
+            value={studentMinSessions}
+            onChange={(event) => setStudentMinSessions(event.target.value)}
             className={inputClass}
           />
           <FieldError id="year-student-min-error" message={errors["settings.studentMinSessions"]} />
@@ -137,7 +209,8 @@ export function CreateAcademicYearForm() {
             type="number"
             min={1}
             max={100}
-            defaultValue={80}
+            value={attendanceRequiredPercentage}
+            onChange={(event) => setAttendanceRequiredPercentage(event.target.value)}
             className={inputClass}
           />
           <FieldError

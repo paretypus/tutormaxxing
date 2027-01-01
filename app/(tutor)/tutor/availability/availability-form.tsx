@@ -15,6 +15,7 @@ export interface AvailabilityDayOption {
     endTime: string;
     capacity: number;
     termName: string | null;
+    className: string;
   }[];
   selected: boolean;
 }
@@ -84,7 +85,10 @@ export function AvailabilityForm({
                 <span>
                   {day.sessions.length} session{day.sessions.length === 1 ? "" : "s"}:{" "}
                   {day.sessions
-                    .map((session) => formatTimeRange(session.startTime, session.endTime))
+                    .map(
+                      (session) =>
+                        `${formatTimeRange(session.startTime, session.endTime)} (${session.className})`,
+                    )
                     .join(", ")}
                 </span>
               </div>

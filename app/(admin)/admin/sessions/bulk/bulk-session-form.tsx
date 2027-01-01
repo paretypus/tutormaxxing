@@ -3,6 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { createSessionsBulkAction } from "@/app/(admin)/admin/sessions/actions";
 import { FieldError, FormError } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import {
   cardClass,
   inputClass,
@@ -14,6 +15,7 @@ import {
   SESSION_STATUSES,
   SESSION_STATUS_LABELS,
   WEEKDAY_LABELS,
+  type SessionStatus,
 } from "@/src/modules/sessions/domain/status";
 import type { ActionFormState } from "@/src/shared/forms/types";
 import {
@@ -30,6 +32,7 @@ export interface BulkSessionYearOption {
   endDate: string;
   defaultCapacity: number;
   terms: { id: string; name: string }[];
+  classes: { id: string; name: string }[];
 }
 
 interface TimeSlotInput {
@@ -48,21 +51,28 @@ export function BulkSessionForm({
     createSessionsBulkAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
   const initialYear = years.find((year) => year.id === defaultYearId) ?? years[0];
   const [selectedYearId, setSelectedYearId] = useState(initialYear?.id ?? "");
+  const [classId, setClassId] = useState(initialYear?.classes[0]?.id ?? "");
+  const [termId, setTermId] = useState("");
   const [startDate, setStartDate] = useState(initialYear?.startDate ?? "");
   const [endDate, setEndDate] = useState(initialYear?.endDate ?? "");
   const [weekdays, setWeekdays] = useState<number[]>([]);
   const [slots, setSlots] = useState<TimeSlotInput[]>([{ startTime: "", endTime: "" }]);
+  const [capacity, setCapacity] = useState("");
+  const [status, setStatus] = useState<SessionStatus>("PLANNED");
   const selectedYear = years.find((year) => year.id === selectedYearId) ?? initialYear;
   const errors = state.fieldErrors ?? {};
 
   function handleYearChange(yearId: string) {
     setSelectedYearId(yearId);
+    setTermId("");
     const year = years.find((candidate) => candidate.id === yearId);
     if (year) {
       setStartDate(year.startDate);
       setEndDate(year.endDate);
+      setClassId(year.classes[0]?.id ?? "");
     }
   }
 
@@ -121,6 +131,7 @@ export function BulkSessionForm({
               Academic year
             </label>
             <select
+              key={`year-${formResetKey}`}
               id="bulk-year"
               name="academicYearId"
               value={selectedYearId}
@@ -141,10 +152,11 @@ export function BulkSessionForm({
               Term (optional)
             </label>
             <select
-              key={selectedYearId}
+              key={`${selectedYearId}-${formResetKey}`}
               id="bulk-term"
               name="termId"
-              defaultValue=""
+              value={termId}
+              onChange={(event) => setTermId(event.target.value)}
               className={inputClass}
             >
               <option value="">No term</option>
@@ -156,6 +168,31 @@ export function BulkSessionForm({
             </select>
             <FieldError id="bulk-term-error" message={errors.termId} />
           </div>
+        </div>
+
+        <div className="space-y-1.5 sm:max-w-sm">
+          <label htmlFor="bulk-class" className={labelClass}>
+            Class
+          </label>
+          <select
+            key={`class-${selectedYearId}-${formResetKey}`}
+            id="bulk-class"
+            name="classId"
+            required
+            value={classId}
+            onChange={(event) => setClassId(event.target.value)}
+            className={inputClass}
+          >
+            <option value="" disabled>
+              Select a class
+            </option>
+            {(selectedYear?.classes ?? []).map((academicClass) => (
+              <option key={academicClass.id} value={academicClass.id}>
+                {academicClass.name}
+              </option>
+            ))}
+          </select>
+          <FieldError id="bulk-class-error" message={errors.classId} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -200,6 +237,7 @@ export function BulkSessionForm({
             {WEEKDAY_LABELS.map((label, index) => (
               <label key={label} className="flex items-center gap-1.5 text-sm text-shine-charcoal">
                 <input
+                  key={`${index}-${formResetKey}`}
                   type="checkbox"
                   name="weekdays"
                   value={index}
@@ -291,6 +329,8 @@ export function BulkSessionForm({
               min={1}
               max={100}
               placeholder={`Default: ${selectedYear?.defaultCapacity ?? 7}`}
+              value={capacity}
+              onChange={(event) => setCapacity(event.target.value)}
               className={inputClass}
             />
             <p className="text-xs text-shine-charcoal/60">Leave blank to use the year default.</p>
@@ -300,7 +340,14 @@ export function BulkSessionForm({
             <label htmlFor="bulk-status" className={labelClass}>
               Status
             </label>
-            <select id="bulk-status" name="status" defaultValue="PLANNED" className={inputClass}>
+            <select
+              key={`status-${formResetKey}`}
+              id="bulk-status"
+              name="status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value as SessionStatus)}
+              className={inputClass}
+            >
               {SESSION_STATUSES.map((code) => (
                 <option key={code} value={code}>
                   {SESSION_STATUS_LABELS[code]}

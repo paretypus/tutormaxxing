@@ -5,6 +5,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "@/src/shared/err
 import type { Actor } from "@/src/modules/identity";
 import { createAcademicYear, createTerm, type YearSettings } from "@/src/modules/academic-years";
 import { createSession, createSessionsBulk, listSessions } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 
 const runId = randomUUID().slice(0, 8);
 const prefix = `itest-bulk-${runId}-`;
@@ -25,6 +26,7 @@ async function makeYear(label: string, startDate = "2026-09-01", endDate = "2027
     name: `${prefix}${label}-${counter++}`,
     startDate,
     endDate,
+    classNames: ["Default class"],
     settings: defaultSettings,
   });
 }
@@ -45,6 +47,7 @@ describe("bulk session creation (PostgreSQL)", () => {
 
     const result = await createSessionsBulk(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: term.id,
       startDate: "2026-10-01",
       endDate: "2026-10-31",
@@ -84,6 +87,7 @@ describe("bulk session creation (PostgreSQL)", () => {
     const year = await makeYear("custom");
     const result = await createSessionsBulk(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       startDate: "2026-11-02",
       endDate: "2026-11-08",
@@ -123,6 +127,7 @@ describe("bulk session creation (PostgreSQL)", () => {
 
     const base = {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       startDate: "2026-10-01",
       endDate: "2026-10-31",
@@ -180,6 +185,7 @@ describe("bulk session creation (PostgreSQL)", () => {
     // Single-session creation still works alongside bulk creation
     await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: term.id,
       date: "2026-10-01",
       startTime: "19:00",

@@ -1,0 +1,7 @@
+Some other things i want to work through:
+- for the tutors, no need to show the class name, this is more for managing the students
+- remove the "Upcoming Session" tab in the sidebar, it's already shown in the main dashboard
+- for the Availability screen, can you change the text: 
+   Availability -> ${month} $year Availability (e.g. Feb 2027 Availability)
+   Mark the days you can tutor in February 2027. Being available on a day covers all sessions that day.
+- if not submitted/draft saved not submitted banner is shown, make it more alarming

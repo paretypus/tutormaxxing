@@ -38,6 +38,7 @@ async function makeYear(label: string) {
     name: `${prefix}year-${label}-${counter++}`,
     startDate: "2026-09-01",
     endDate: "2027-06-30",
+    classNames: ["Default class"],
     settings: defaultSettings,
   });
 }
@@ -73,13 +74,13 @@ describe("tutors module (PostgreSQL)", () => {
     expect((await authenticateUser(email, "tutor-password-1"))?.id).toBe(created.userId);
   });
 
-  it("links an existing account and adds the Tutor role for Admin + Tutor accounts", async () => {
+  it("links an existing Tutor account, including Admin + Tutor accounts", async () => {
     const email = `${prefix}admin-tutor@example.com`;
     const existing = await createUser(admin, {
       displayName: "Admin Tutor",
       email,
       password: "admin-tutor-password-1",
-      roles: ["ADMIN"],
+      roles: ["ADMIN", "TUTOR"],
     });
 
     const linked = await createTutor(admin, {
@@ -224,17 +225,33 @@ describe("tutors module (PostgreSQL)", () => {
     expect(reactivated.status).toBe("ACTIVE");
   });
 
-  it("lists linkable accounts without tutor profiles and forbids non-admin access", async () => {
-    const email = `${prefix}linkable@example.com`;
+  it("lists unlinked Tutor accounts and forbids non-admin access", async () => {
+    const tutorEmail = `${prefix}linkable@example.com`;
+    const adminEmail = `${prefix}admin-only@example.com`;
     const existing = await createUser(admin, {
       displayName: "Linkable User",
-      email,
+      email: tutorEmail,
       password: "linkable-password-1",
+      roles: ["TUTOR"],
+    });
+    const adminOnly = await createUser(admin, {
+      displayName: "Admin Only",
+      email: adminEmail,
+      password: "admin-only-password-1",
       roles: ["ADMIN"],
     });
 
     const before = await listLinkableAccounts(admin);
     expect(before.map((account) => account.id)).toContain(existing.id);
+    expect(before.map((account) => account.id)).not.toContain(adminOnly.id);
+
+    await expect(
+      createTutor(admin, {
+        accountMode: "existing",
+        userId: adminOnly.id,
+        contactNumber: "555-9001",
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
 
     await createTutor(admin, {
       accountMode: "existing",

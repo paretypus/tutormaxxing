@@ -19,6 +19,7 @@ import {
   removeTutorYearMembership,
 } from "@/src/modules/tutors";
 import { createSession } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 import {
   getAdminAvailabilityOverview,
   getTutorAvailabilityCalendar,
@@ -49,6 +50,7 @@ async function makeYear(
     name: `${prefix}year-${label}-${counter++}`,
     startDate: "2026-09-01",
     endDate: "2027-06-30",
+    classNames: ["Default class"],
     settings: { ...defaultSettings, ...options.settings },
   });
   const status = options.status ?? "ACTIVE";
@@ -92,6 +94,7 @@ async function makeTutor(label: string, yearId: string) {
 async function makeSession(yearId: string, date: string, startTime = "19:00", endTime = "21:00") {
   return createSession(admin, {
     academicYearId: yearId,
+    classId: await defaultClassId(yearId),
     termId: null,
     date,
     startTime,
@@ -462,6 +465,11 @@ describe("availability module (PostgreSQL)", () => {
       submissionStatus: "SUBMITTED",
       selectedCount: 2,
       isOutstanding: false,
+    });
+    expect(byId.get(submittedTutor.tutor.id)?.selectedDates).toEqual(["2026-10-01", "2026-10-08"]);
+    expect(overview.dates).toEqual(["2026-10-01", "2026-10-08"]);
+    expect(overview.dateSummaries.find((item) => item.date === "2026-10-01")).toMatchObject({
+      submittedAvailableCount: 2,
     });
     expect(byId.get(submittedTutor.tutor.id)?.commitment).toMatchObject({
       selectedSessions: 2,

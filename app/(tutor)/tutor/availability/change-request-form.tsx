@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { requestAvailabilityChangeAction } from "@/app/(tutor)/tutor/availability/actions";
-import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
+import { FieldError, FormError, FormSuccess, FormWarning } from "@/components/forms/feedback";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import type { ActionFormState } from "@/src/shared/forms/types";
 import { formatIsoDate } from "@/src/shared/time/calendar";
 
 export interface ChangeRequestDayOption {
   date: string;
+  selected: boolean;
   pendingRequest: { requestedAvailability: boolean } | null;
-  assignedSessionCount: number;
 }
 
 export function ChangeRequestForm({
@@ -18,13 +18,13 @@ export function ChangeRequestForm({
   month,
   days,
   minimumSessions,
-  assignedSessionsInMonth,
+  selectedDaysInMonth,
 }: {
   academicYearId: string;
   month: string;
   days: ChangeRequestDayOption[];
   minimumSessions: number;
-  assignedSessionsInMonth: number;
+  selectedDaysInMonth: number;
 }) {
   const [selectedDate, setSelectedDate] = useState("");
   const [requestedAvailability, setRequestedAvailability] = useState("false");
@@ -37,12 +37,36 @@ export function ChangeRequestForm({
   const selectable = days.filter((day) => !day.pendingRequest);
 
   const selectedDay = selectable.find((day) => day.date === selectedDate);
-  const remainingAfter = assignedSessionsInMonth - (selectedDay?.assignedSessionCount ?? 0);
+  const remainingAvailableDays = selectedDay?.selected
+    ? selectedDaysInMonth - 1
+    : selectedDaysInMonth;
   const showCancelWarning =
     requestedAvailability === "false" &&
-    Boolean(selectedDay) &&
+    Boolean(selectedDay?.selected) &&
     minimumSessions > 0 &&
-    remainingAfter < minimumSessions;
+    remainingAvailableDays < minimumSessions;
+
+  const changeOptions = useMemo(() => {
+    if (!selectedDay) {
+      return [
+        { value: "false", label: "Mark as unavailable" },
+        { value: "true", label: "Mark as available" },
+      ];
+    }
+    return selectedDay.selected
+      ? [{ value: "false", label: "Mark as unavailable" }]
+      : [{ value: "true", label: "Mark as available" }];
+  }, [selectedDay]);
+
+  function handleDateChange(date: string) {
+    setSelectedDate(date);
+    const day = selectable.find((item) => item.date === date);
+    const nextAvailability = day?.selected ? "false" : "true";
+    setRequestedAvailability(nextAvailability);
+    if (nextAvailability === "true") {
+      setLeadAgreementConfirmed(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +124,7 @@ export function ChangeRequestForm({
               name="date"
               required
               value={selectedDate}
-              onChange={(event) => setSelectedDate(event.target.value)}
+              onChange={(event) => handleDateChange(event.target.value)}
               className={inputClass}
             >
               <option value="" disabled>
@@ -131,8 +155,11 @@ export function ChangeRequestForm({
               }}
               className={inputClass}
             >
-              <option value="false">Mark as unavailable</option>
-              <option value="true">Mark as available</option>
+              {changeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
             <p className="page-help">Marking a date unavailable is a cancellation request.</p>
             <FieldError id="change-requested-error" message={errors.requestedAvailability} />
@@ -158,12 +185,12 @@ export function ChangeRequestForm({
           {requestedAvailability === "false" ? (
             <div className="space-y-3">
               {showCancelWarning ? (
-                <p className="page-help">
+                <FormWarning>
                   Warning: marking {formatIsoDate(selectedDate)} unavailable would leave you with{" "}
-                  {remainingAfter} scheduled session{remainingAfter === 1 ? "" : "s"} in {month}{" "}
-                  against the monthly minimum of {minimumSessions}. You can still submit this
+                  {remainingAvailableDays} available day{remainingAvailableDays === 1 ? "" : "s"} in{" "}
+                  {month} against the monthly minimum of {minimumSessions}. You can still submit this
                   request. SHINE leads will review it.
-                </p>
+                </FormWarning>
               ) : null}
               <div>
                 <label className="check">

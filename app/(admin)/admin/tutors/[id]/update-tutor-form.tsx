@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateTutorAction } from "@/app/(admin)/admin/tutors/actions";
 import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
@@ -19,6 +19,8 @@ export function UpdateTutorForm({
     updateTutorAction,
     {},
   );
+  const [name, setName] = useState(displayName);
+  const [contact, setContact] = useState(contactNumber);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -39,7 +41,8 @@ export function UpdateTutorForm({
             name="displayName"
             type="text"
             required
-            defaultValue={displayName}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-tutor-name-error" message={errors.displayName} />
@@ -53,7 +56,8 @@ export function UpdateTutorForm({
             name="contactNumber"
             type="tel"
             required
-            defaultValue={contactNumber}
+            value={contact}
+            onChange={(event) => setContact(event.target.value)}
             className={inputClass}
           />
           <FieldError id="update-tutor-contact-error" message={errors.contactNumber} />

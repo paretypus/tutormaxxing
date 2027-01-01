@@ -181,6 +181,15 @@
     font-weight: 600;
   }
 
+  .alert-warning {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: #c6e8fa;
+    color: #054482;
+    font-weight: 700;
+  }
+
   .login-screen {
     display: grid;
     place-items: center;
@@ -421,7 +430,8 @@
   }
 
   .app-shell .alert-error,
-  .app-shell .alert-success {
+  .app-shell .alert-success,
+  .app-shell .alert-warning {
     border-radius: 10px;
     padding: 10px 12px;
   }
@@ -521,6 +531,47 @@
     display: block;
     color: #3d5160;
     font-size: 0.86rem;
+  }
+
+  .app-shell .manage-row {
+    align-items: flex-start;
+  }
+
+  .app-shell .manage-row form {
+    margin-top: 8px;
+  }
+
+  .availability-grid {
+    overflow-x: auto;
+  }
+
+  .availability-grid table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  .availability-grid th,
+  .availability-grid td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(7, 84, 165, 0.12);
+    text-align: left;
+    white-space: nowrap;
+    font-size: 0.86rem;
+  }
+
+  .availability-grid thead th {
+    color: #3d5160;
+    font-weight: 700;
+  }
+
+  .availability-grid tbody th {
+    font-weight: 700;
+    color: #171717;
+  }
+
+  .availability-grid a {
+    color: #0754a5;
   }
 
   .app-icon {
@@ -822,6 +873,8 @@
       display: grid;
       grid-template-columns: 248px 1fr;
       gap: 0;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     .app-sidebar {
@@ -830,6 +883,14 @@
       padding: 14px;
       border-radius: 16px;
       background: #fff;
+      height: calc(100dvh - 20px);
+      overflow-y: auto;
+    }
+
+    .app-shell > div {
+      min-width: 0;
+      height: 100dvh;
+      overflow-y: auto;
     }
 
     .app-top,

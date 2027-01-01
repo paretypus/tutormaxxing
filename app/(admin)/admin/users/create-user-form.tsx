@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { ROLE_CODES, ROLE_LABELS } from "@/src/modules/identity/domain/roles";
+import { useActionState, useEffect, useState } from "react";
+import { useFormResetKey } from "@/components/forms/form-reset";
+import { ROLE_CODES, ROLE_LABELS, type RoleCode } from "@/src/modules/identity/domain/roles";
 import { createUserAction, type CreateUserFormState } from "./actions";
 
 const initialState: CreateUserFormState = {};
@@ -22,18 +23,31 @@ export function CreateUserForm() {
     createUserAction,
     initialState,
   );
-  const formRef = useRef<HTMLFormElement>(null);
+  const formResetKey = useFormResetKey(state);
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [roles, setRoles] = useState<RoleCode[]>([]);
 
   useEffect(() => {
     if (state.successMessage) {
-      formRef.current?.reset();
+      setDisplayName("");
+      setEmail("");
+      setPassword("");
+      setRoles([]);
     }
   }, [state.successMessage]);
 
   const fieldErrors = state.fieldErrors ?? {};
 
+  function toggleRole(code: RoleCode) {
+    setRoles((current) =>
+      current.includes(code) ? current.filter((role) => role !== code) : [...current, code],
+    );
+  }
+
   return (
-    <form ref={formRef} action={formAction} noValidate className="card space-y-4">
+    <form action={formAction} noValidate className="card space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-shine-charcoal">Create account</h2>
         <p className="mt-1 page-help">
@@ -64,6 +78,8 @@ export function CreateUserForm() {
             type="text"
             autoComplete="name"
             required
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
             aria-invalid={Boolean(fieldErrors.displayName)}
             aria-describedby={fieldErrors.displayName ? "displayName-error" : undefined}
             className="field-input"
@@ -81,6 +97,8 @@ export function CreateUserForm() {
             type="email"
             autoComplete="off"
             required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? "email-error" : undefined}
             className="field-input"
@@ -100,6 +118,8 @@ export function CreateUserForm() {
           autoComplete="new-password"
           required
           minLength={8}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
           aria-invalid={Boolean(fieldErrors.password)}
           aria-describedby={fieldErrors.password ? "password-error" : "password-hint"}
           className="field-input"
@@ -119,9 +139,12 @@ export function CreateUserForm() {
           {ROLE_CODES.map((code) => (
             <label key={code} className="flex items-center gap-2 text-sm text-shine-charcoal">
               <input
+                key={`${code}-${formResetKey}`}
                 type="checkbox"
                 name="roles"
                 value={code}
+                checked={roles.includes(code)}
+                onChange={() => toggleRole(code)}
                 className="size-4 accent-shine-royal"
               />
               {ROLE_LABELS[code]}

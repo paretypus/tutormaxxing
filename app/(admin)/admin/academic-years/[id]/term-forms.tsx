@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { createTermAction, deleteTermAction } from "@/app/(admin)/admin/academic-years/actions";
 import { FieldError, FormError, FormSuccess } from "@/components/forms/feedback";
 import {
@@ -16,17 +16,21 @@ export function CreateTermForm({ academicYearId }: { academicYearId: string }) {
     createTermAction,
     {},
   );
-  const formRef = useRef<HTMLFormElement>(null);
+  const [name, setName] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const errors = state.fieldErrors ?? {};
 
   useEffect(() => {
     if (state.successMessage) {
-      formRef.current?.reset();
+      setName("");
+      setStartDate("");
+      setEndDate("");
     }
   }, [state.successMessage]);
 
   return (
-    <form ref={formRef} action={formAction} noValidate className="inset space-y-3">
+    <form action={formAction} noValidate className="inset space-y-3">
       <input type="hidden" name="academicYearId" value={academicYearId} />
       <h3 className="text-sm font-semibold text-shine-charcoal">Add term</h3>
 
@@ -44,6 +48,8 @@ export function CreateTermForm({ academicYearId }: { academicYearId: string }) {
             type="text"
             required
             placeholder="e.g. Term 1"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             className={inputClass}
           />
           <FieldError id="term-name-error" message={errors.name} />
@@ -52,14 +58,30 @@ export function CreateTermForm({ academicYearId }: { academicYearId: string }) {
           <label htmlFor="term-start" className={labelClass}>
             Start date
           </label>
-          <input id="term-start" name="startDate" type="date" required className={inputClass} />
+          <input
+            id="term-start"
+            name="startDate"
+            type="date"
+            required
+            value={startDate}
+            onChange={(event) => setStartDate(event.target.value)}
+            className={inputClass}
+          />
           <FieldError id="term-start-error" message={errors.startDate} />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="term-end" className={labelClass}>
             End date
           </label>
-          <input id="term-end" name="endDate" type="date" required className={inputClass} />
+          <input
+            id="term-end"
+            name="endDate"
+            type="date"
+            required
+            value={endDate}
+            onChange={(event) => setEndDate(event.target.value)}
+            className={inputClass}
+          />
           <FieldError id="term-end-error" message={errors.endDate} />
         </div>
       </div>

@@ -35,6 +35,7 @@ export interface AvailabilityDaySessionView {
   endTime: string;
   capacity: number;
   termName: string | null;
+  className: string;
 }
 
 export interface AvailabilityDayView {
@@ -99,8 +100,15 @@ export interface AdminAvailabilityRow {
   submissionStatus: AvailabilitySubmissionStatus;
   submittedAt: Date | null;
   selectedCount: number;
+  selectedDates: string[];
   commitment: CommitmentSummary;
   isOutstanding: boolean;
+}
+
+export interface AdminAvailabilityDateSummary {
+  date: string;
+  sessionCount: number;
+  submittedAvailableCount: number;
 }
 
 export interface AdminAvailabilityOverview {
@@ -108,6 +116,8 @@ export interface AdminAvailabilityOverview {
   month: string;
   monthsWithSessions: string[];
   minimumSessions: number;
+  dates: string[];
+  dateSummaries: AdminAvailabilityDateSummary[];
   rows: AdminAvailabilityRow[];
   summary: {
     totalTutors: number;
@@ -182,27 +192,14 @@ export async function listTutorAvailabilityYears(actor: Actor): Promise<Availabi
   }));
 }
 
-export async function getTutorAvailabilityCalendar(
-  actor: Actor,
-  params: { academicYearId?: string; month?: string } = {},
+async function loadTutorAvailabilityCalendar(
+  tutorProfileId: string,
+  tutorUserId: string,
+  yearId: string,
+  monthParam?: string,
 ): Promise<TutorAvailabilityCalendar> {
-  const profile = await requireTutorProfile(actor);
-  const years = await listTutorAvailabilityYears(actor);
-
-  if (years.length === 0) {
-    throw new ForbiddenError("You are not an active tutor for any academic year");
-  }
-
-  const yearOption = params.academicYearId
-    ? years.find((year) => year.id === params.academicYearId)
-    : years[0];
-
-  if (!yearOption) {
-    throw new ForbiddenError("You are not an active tutor for this academic year");
-  }
-
   const year = await prisma.academicYear.findUnique({
-    where: { id: yearOption.id },
+    where: { id: yearId },
     include: { settings: true },
   });
   if (!year) {
@@ -210,7 +207,7 @@ export async function getTutorAvailabilityCalendar(
   }
 
   const monthsWithSessions = await getMonthsWithSessions(year.id);
-  const month = selectMonth(params.month, monthsWithSessions);
+  const month = selectMonth(monthParam, monthsWithSessions);
   const range = monthDateRange(month);
 
   const sessions = await prisma.session.findMany({
@@ -221,7 +218,7 @@ export async function getTutorAvailabilityCalendar(
         lte: isoDateToDbDate(range.endDate),
       },
     },
-    include: { term: { select: { name: true } } },
+    include: { term: { select: { name: true } }, academicClass: { select: { name: true } } },
     orderBy: [{ date: "asc" }, { startTime: "asc" }],
   });
 
@@ -229,7 +226,7 @@ export async function getTutorAvailabilityCalendar(
     where: {
       academicYearId_tutorProfileId_month: {
         academicYearId: year.id,
-        tutorProfileId: profile.id,
+        tutorProfileId,
         month,
       },
     },
@@ -238,7 +235,7 @@ export async function getTutorAvailabilityCalendar(
 
   const pendingRequests = await prisma.sessionChangeRequest.findMany({
     where: {
-      requestedByUserId: actor.id,
+      requestedByUserId: tutorUserId,
       type: "AVAILABILITY_CHANGE",
       status: "PENDING",
       academicYearId: year.id,
@@ -251,7 +248,7 @@ export async function getTutorAvailabilityCalendar(
 
   const assignedAssignments = await prisma.sessionAssignment.findMany({
     where: {
-      tutorProfileId: profile.id,
+      tutorProfileId,
       status: "CONFIRMED",
       session: {
         academicYearId: year.id,
@@ -299,6 +296,7 @@ export async function getTutorAvailabilityCalendar(
       endTime: session.endTime,
       capacity: session.capacity,
       termName: session.term?.name ?? null,
+      className: session.academicClass.name,
     });
     daysByDate.set(date, list);
   }
@@ -333,6 +331,67 @@ export async function getTutorAvailabilityCalendar(
     canEdit: status === "ACTIVE" && (!submission || submission.status === "DRAFT"),
     canRequestChange: status === "ACTIVE" && submission?.status === "SUBMITTED",
   };
+}
+
+export async function getTutorAvailabilityCalendar(
+  actor: Actor,
+  params: { academicYearId?: string; month?: string } = {},
+): Promise<TutorAvailabilityCalendar> {
+  const profile = await requireTutorProfile(actor);
+  const years = await listTutorAvailabilityYears(actor);
+
+  if (years.length === 0) {
+    throw new ForbiddenError("You are not an active tutor for any academic year");
+  }
+
+  const yearOption = params.academicYearId
+    ? years.find((year) => year.id === params.academicYearId)
+    : years[0];
+
+  if (!yearOption) {
+    throw new ForbiddenError("You are not an active tutor for this academic year");
+  }
+
+  return loadTutorAvailabilityCalendar(profile.id, actor.id, yearOption.id, params.month);
+}
+
+export async function getAdminTutorAvailabilityCalendar(
+  actor: Actor,
+  tutorProfileId: string,
+  params: { academicYearId?: string; month?: string } = {},
+): Promise<TutorAvailabilityCalendar | null> {
+  requireAdmin(actor);
+
+  const profile = await prisma.tutorProfile.findUnique({
+    where: { id: tutorProfileId },
+    include: {
+      memberships: {
+        where: { status: "ACTIVE" },
+        include: { academicYear: { select: { id: true, startDate: true } } },
+        orderBy: { academicYear: { startDate: "desc" } },
+      },
+    },
+  });
+  if (!profile) {
+    throw new NotFoundError("Tutor not found");
+  }
+  if (profile.memberships.length === 0) {
+    return null;
+  }
+
+  const membership = params.academicYearId
+    ? profile.memberships.find((item) => item.academicYearId === params.academicYearId)
+    : profile.memberships[0];
+  if (!membership) {
+    throw new NotFoundError("Tutor is not an active member of this academic year");
+  }
+
+  return loadTutorAvailabilityCalendar(
+    profile.id,
+    profile.userId,
+    membership.academicYearId,
+    params.month,
+  );
 }
 
 export async function saveTutorAvailability(
@@ -518,26 +577,11 @@ export async function requestAvailabilityChange(
 
   let commitmentWarningTriggered = false;
   if (!requestedAvailability) {
-    const range = monthDateRange(month);
-    const assignedSessions = await prisma.session.findMany({
-      where: {
-        academicYearId,
-        status: { not: "CANCELLED" },
-        date: {
-          gte: isoDateToDbDate(range.startDate),
-          lte: isoDateToDbDate(range.endDate),
-        },
-        assignments: {
-          some: { tutorProfileId: profile.id, status: "CONFIRMED" },
-        },
-      },
-      select: { date: true },
-    });
-    const remainingAfter = assignedSessions.filter(
-      (session) => dbDateToIsoDate(session.date) !== date,
+    const remainingAvailableDays = submission.availabilities.filter(
+      (availability) => availability.available && dbDateToIsoDate(availability.date) !== date,
     ).length;
     const minimumSessions = year.settings?.tutorMinSessionsPerMonth ?? 2;
-    commitmentWarningTriggered = minimumSessions > 0 && remainingAfter < minimumSessions;
+    commitmentWarningTriggered = minimumSessions > 0 && remainingAvailableDays < minimumSessions;
   }
 
   const request = await prisma.sessionChangeRequest.create({
@@ -635,26 +679,51 @@ export async function getAdminAvailabilityOverview(
   const month = selectMonth(params.month, monthsWithSessions);
   const minimumSessions = year.settings.tutorMinSessionsPerMonth;
 
-  const profiles = await prisma.tutorProfile.findMany({
-    where: {
-      memberships: { some: { academicYearId: year.id, status: "ACTIVE" } },
-    },
-    include: {
-      user: { select: { displayName: true, email: true } },
-      tutorAvailabilitySubmissions: {
-        where: { academicYearId: year.id, month },
-        include: { availabilities: { where: { available: true }, select: { id: true } } },
+  const range = monthDateRange(month);
+  const [profiles, sessions] = await Promise.all([
+    prisma.tutorProfile.findMany({
+      where: {
+        memberships: { some: { academicYearId: year.id, status: "ACTIVE" } },
       },
-    },
-    orderBy: { user: { displayName: "asc" } },
-  });
+      include: {
+        user: { select: { displayName: true, email: true } },
+        tutorAvailabilitySubmissions: {
+          where: { academicYearId: year.id, month },
+          include: {
+            availabilities: { where: { available: true }, select: { date: true } },
+          },
+        },
+      },
+      orderBy: { user: { displayName: "asc" } },
+    }),
+    prisma.session.findMany({
+      where: {
+        academicYearId: year.id,
+        date: {
+          gte: isoDateToDbDate(range.startDate),
+          lte: isoDateToDbDate(range.endDate),
+        },
+      },
+      select: { date: true },
+    }),
+  ]);
+
+  const sessionCountByDate = new Map<string, number>();
+  for (const session of sessions) {
+    const date = dbDateToIsoDate(session.date);
+    sessionCountByDate.set(date, (sessionCountByDate.get(date) ?? 0) + 1);
+  }
+  const dates = Array.from(sessionCountByDate.keys()).sort();
 
   const rows: AdminAvailabilityRow[] = profiles.map((profile) => {
     const submission = profile.tutorAvailabilitySubmissions[0];
     const status: AvailabilitySubmissionStatus = submission
       ? (submission.status as "DRAFT" | "SUBMITTED")
       : "NONE";
-    const selectedCount = submission ? submission.availabilities.length : 0;
+    const selectedDates = (submission?.availabilities ?? [])
+      .map((availability) => dbDateToIsoDate(availability.date))
+      .sort();
+    const selectedCount = selectedDates.length;
     const committedDays = status === "SUBMITTED" ? selectedCount : 0;
     return {
       tutorProfileId: profile.id,
@@ -663,16 +732,27 @@ export async function getAdminAvailabilityOverview(
       submissionStatus: status,
       submittedAt: submission?.submittedAt ?? null,
       selectedCount,
+      selectedDates,
       commitment: evaluateTutorCommitment(committedDays, minimumSessions),
       isOutstanding: status !== "SUBMITTED",
     };
   });
+
+  const dateSummaries: AdminAvailabilityDateSummary[] = dates.map((date) => ({
+    date,
+    sessionCount: sessionCountByDate.get(date) ?? 0,
+    submittedAvailableCount: rows.filter(
+      (row) => row.submissionStatus === "SUBMITTED" && row.selectedDates.includes(date),
+    ).length,
+  }));
 
   return {
     year: { id: year.id, name: year.name, status: year.status },
     month,
     monthsWithSessions,
     minimumSessions,
+    dates,
+    dateSummaries,
     rows,
     summary: {
       totalTutors: rows.length,

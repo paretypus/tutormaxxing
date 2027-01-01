@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cardClass } from "@/components/forms/styles";
 import { listAcademicYears } from "@/src/modules/academic-years";
+import { getAdminTutorAvailabilityCalendar } from "@/src/modules/availability";
 import { getTutor } from "@/src/modules/tutors";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { isAppError } from "@/src/shared/errors/app-error";
 import { ROUTES } from "@/src/shared/navigation/routes";
+import { formatIsoDate, formatMonthLabel, formatTimeRange } from "@/src/shared/time/calendar";
 import { formatBusinessDate } from "@/src/shared/time/format";
 import { AddTutorYearMembershipForm, RemoveTutorYearMembershipForm } from "./membership-forms";
 import { UpdateTutorForm } from "./update-tutor-form";
@@ -33,7 +35,10 @@ export default async function AdminTutorDetailPage({
     throw error;
   }
 
-  const years = await listAcademicYears(actor);
+  const [years, calendar] = await Promise.all([
+    listAcademicYears(actor),
+    getAdminTutorAvailabilityCalendar(actor, tutor.id),
+  ]);
   const activeMemberships = tutor.memberships.filter(
     (membership) => membership.status === "ACTIVE",
   );
@@ -104,9 +109,51 @@ export default async function AdminTutorDetailPage({
         />
       </div>
 
-      <div className="card page-help">
-        Availability and monthly commitment progress will appear here in Milestone 4. Pairing
-        history will appear in Milestone 5.
+      <div className={`space-y-4 ${cardClass}`}>
+        <div>
+          <h2 className="text-lg font-semibold text-shine-charcoal">Availability</h2>
+          {calendar ? (
+            <p className="mt-1 page-help">
+              {calendar.year.name} · {formatMonthLabel(calendar.month)}.{" "}
+              {calendar.submission?.status === "SUBMITTED"
+                ? "Submitted"
+                : calendar.submission?.status === "DRAFT"
+                  ? "Draft. Not submitted"
+                  : "Not submitted"}
+              . {calendar.commitment.selectedSessions} / {calendar.minimumSessions} available days.
+            </p>
+          ) : (
+            <p className="mt-1 page-help">
+              Assign this tutor to an academic year to see availability.
+            </p>
+          )}
+        </div>
+        {calendar ? (
+          calendar.days.length === 0 ? (
+            <p className="page-help">No sessions are configured for this month.</p>
+          ) : (
+            <ul className="row-list">
+              {calendar.days.map((day) => (
+                <li key={day.date}>
+                  <div className="session-row">
+                    <div>
+                      <strong>{formatIsoDate(day.date)}</strong>
+                      <span>
+                        {day.sessions
+                          .map(
+                            (session) =>
+                              `${formatTimeRange(session.startTime, session.endTime)} (${session.className})`,
+                          )
+                          .join(", ")}
+                      </span>
+                    </div>
+                    <span className="mark">{day.selected ? "Available" : "Not marked"}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
       </div>
     </section>
   );

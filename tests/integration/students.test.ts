@@ -7,18 +7,24 @@ import {
   NotFoundError,
   ValidationError,
 } from "@/src/shared/errors/app-error";
-import { authenticateUser, type Actor } from "@/src/modules/identity";
+import { authenticateUser, createUser, type Actor } from "@/src/modules/identity";
 import {
   createAcademicYear,
+  createClass,
   getAcademicYear,
   type YearSettings,
 } from "@/src/modules/academic-years";
+import { defaultClassId } from "../helpers/academic-class";
+import { createSession } from "@/src/modules/sessions";
+import { createTutor } from "@/src/modules/tutors";
 import {
   addEnrolment,
+  changeEnrolmentClass,
   createStudent,
   discontinueEnrolment,
   evaluateStudentStatusOnConfirmedAttendance,
   getStudent,
+  listLinkableStudentAccounts,
   listStudents,
   updateStudent,
 } from "@/src/modules/students";
@@ -35,6 +41,7 @@ async function makeYear(label: string, settings?: Partial<YearSettings>) {
     name: `${prefix}year-${label}-${counter++}`,
     startDate: "2026-09-01",
     endDate: "2027-06-30",
+    classNames: ["Default class"],
     ...(settings
       ? {
           settings: {
@@ -86,6 +93,7 @@ describe("students module (PostgreSQL)", () => {
     const enrolment = await addEnrolment(admin, {
       studentProfileId: created.id,
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
     });
     expect(enrolment.status).toBe("TRIAL");
     expect(enrolment.academicYearName).toBe(year.name);
@@ -117,6 +125,46 @@ describe("students module (PostgreSQL)", () => {
 
     const authenticated = await authenticateUser(email, "student-password-1");
     expect(authenticated?.id).toBe(created.userId);
+  });
+
+  it("links an existing Student account", async () => {
+    const email = `${prefix}link-student@example.com`;
+    const existing = await createUser(admin, {
+      displayName: "Linked Student",
+      email,
+      password: "student-password-1",
+      roles: ["STUDENT"],
+    });
+
+    const linked = await createStudent(
+      admin,
+      studentInput("linked", {
+        accountMode: "existing",
+        userId: existing.id,
+      }),
+    );
+    expect(linked.userId).toBe(existing.id);
+    expect(linked.loginEmail).toBe(email);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: existing.id },
+      include: { roles: { include: { role: true } }, studentProfile: true },
+    });
+    expect(user.roles.map((link) => link.role.code)).toContain("STUDENT");
+    expect(user.studentProfile?.id).toBe(linked.id);
+
+    const linkable = await listLinkableStudentAccounts(admin);
+    expect(linkable.some((account) => account.id === existing.id)).toBe(false);
+
+    await expect(
+      createStudent(
+        admin,
+        studentInput("linked-again", {
+          accountMode: "existing",
+          userId: existing.id,
+        }),
+      ),
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("validates login pairing and rejects duplicate login emails", async () => {
@@ -170,14 +218,20 @@ describe("students module (PostgreSQL)", () => {
     const enrolmentA = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearA.id,
+      classId: await defaultClassId(yearA.id),
     });
     await expect(
-      addEnrolment(admin, { studentProfileId: student.id, academicYearId: yearA.id }),
+      addEnrolment(admin, {
+        studentProfileId: student.id,
+        academicYearId: yearA.id,
+        classId: await defaultClassId(yearA.id),
+      }),
     ).rejects.toBeInstanceOf(ConflictError);
 
     const enrolmentB = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearB.id,
+      classId: await defaultClassId(yearB.id),
     });
     expect(enrolmentB.status).toBe("TRIAL");
 
@@ -204,10 +258,15 @@ describe("students module (PostgreSQL)", () => {
       admin,
       studentInput("beta", { grade: "Form 1", englishLevel: "BASIC", school: "Mountain School" }),
     );
-    await addEnrolment(admin, { studentProfileId: alpha.id, academicYearId: year.id });
+    await addEnrolment(admin, {
+      studentProfileId: alpha.id,
+      academicYearId: year.id,
+      classId: await defaultClassId(year.id),
+    });
     const betaEnrolment = await addEnrolment(admin, {
       studentProfileId: beta.id,
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
     });
     await discontinueEnrolment(admin, { enrolmentId: betaEnrolment.id });
 
@@ -266,10 +325,102 @@ describe("students module (PostgreSQL)", () => {
       }),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(
-      addEnrolment(otherActor, { studentProfileId: student.id, academicYearId: year.id }),
+      addEnrolment(otherActor, {
+        studentProfileId: student.id,
+        academicYearId: year.id,
+        classId: await defaultClassId(year.id),
+      }),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(getStudent(otherActor, student.id)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(listStudents(otherActor)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(getStudent(admin, "missing-id")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("requires a class on enrolment and blocks class changes after confirmed pairings", async () => {
+    const year = await makeYear("class-change");
+    const otherClass = await createClass(admin, { academicYearId: year.id, name: "8PM Class" });
+    const student = await createStudent(admin, studentInput("class-change"));
+
+    await expect(
+      addEnrolment(admin, { studentProfileId: student.id, academicYearId: year.id }),
+    ).rejects.toBeInstanceOf(ValidationError);
+
+    const enrolment = await addEnrolment(admin, {
+      studentProfileId: student.id,
+      academicYearId: year.id,
+      classId: await defaultClassId(year.id),
+    });
+    const moved = await changeEnrolmentClass(admin, {
+      enrolmentId: enrolment.id,
+      classId: otherClass.id,
+    });
+    expect(moved.className).toBe("8PM Class");
+
+    const tutor = await createTutor(admin, {
+      accountMode: "new",
+      displayName: `${prefix}class-tutor`,
+      email: `${prefix}class-tutor@example.com`,
+      password: "tutor-password-1",
+      contactNumber: "555-0108",
+    });
+    const session = await createSession(admin, {
+      academicYearId: year.id,
+      classId: otherClass.id,
+      termId: null,
+      date: "2026-10-01",
+      startTime: "19:00",
+      endTime: "21:00",
+      status: "PLANNED",
+    });
+    const creator = await prisma.user.findFirstOrThrow({
+      where: { email: process.env.SEED_ADMIN_EMAIL ?? "admin@shine.local" },
+    });
+    await prisma.sessionAssignment.create({
+      data: {
+        sessionId: session.id,
+        studentEnrolmentId: enrolment.id,
+        tutorProfileId: tutor.id,
+        status: "CONFIRMED",
+        createdByUserId: creator.id,
+      },
+    });
+    await expect(
+      changeEnrolmentClass(admin, {
+        enrolmentId: enrolment.id,
+        classId: await defaultClassId(year.id),
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+
+    await discontinueEnrolment(admin, { enrolmentId: enrolment.id });
+    await prisma.sessionAssignment.deleteMany({ where: { sessionId: session.id } });
+    await expect(
+      changeEnrolmentClass(admin, {
+        enrolmentId: enrolment.id,
+        classId: await defaultClassId(year.id),
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("filters students by class", async () => {
+    const year = await makeYear("class-filter");
+    const evening = await createClass(admin, { academicYearId: year.id, name: "8PM Class" });
+    const morningStudent = await createStudent(admin, studentInput("class-filter-a"));
+    const eveningStudent = await createStudent(admin, studentInput("class-filter-b"));
+    await addEnrolment(admin, {
+      studentProfileId: morningStudent.id,
+      academicYearId: year.id,
+      classId: await defaultClassId(year.id),
+    });
+    await addEnrolment(admin, {
+      studentProfileId: eveningStudent.id,
+      academicYearId: year.id,
+      classId: evening.id,
+    });
+
+    const filtered = await listStudents(admin, {
+      academicYearId: year.id,
+      classId: evening.id,
+    });
+    expect(filtered.map((student) => student.id)).toEqual([eveningStudent.id]);
   });
 });

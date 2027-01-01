@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { FieldError } from "@/components/forms/feedback";
 import { inputClass, labelClass } from "@/components/forms/styles";
 import {
@@ -20,10 +23,21 @@ export interface StudentProfileDefaults {
 export function StudentProfileFields({
   errors,
   defaults = {},
+  resetKey = 0,
 }: {
   errors: Record<string, string>;
   defaults?: StudentProfileDefaults;
+  resetKey?: number;
 }) {
+  const [name, setName] = useState(defaults.name ?? "");
+  const [grade, setGrade] = useState(defaults.grade ?? "");
+  const [school, setSchool] = useState(defaults.school ?? "");
+  const [phone, setPhone] = useState(defaults.phone ?? "");
+  const [englishLevel, setEnglishLevel] = useState<EnglishLevel>(defaults.englishLevel ?? "BASIC");
+  const [guardianName, setGuardianName] = useState(defaults.guardianName ?? "");
+  const [guardianContact, setGuardianContact] = useState(defaults.guardianContact ?? "");
+  const [depositStatus, setDepositStatus] = useState(defaults.depositStatus ?? "");
+
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
@@ -36,7 +50,8 @@ export function StudentProfileFields({
             name="name"
             type="text"
             required
-            defaultValue={defaults.name ?? ""}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "student-name-error" : undefined}
             className={inputClass}
@@ -53,7 +68,8 @@ export function StudentProfileFields({
             type="text"
             required
             placeholder="e.g. Form 2"
-            defaultValue={defaults.grade ?? ""}
+            value={grade}
+            onChange={(event) => setGrade(event.target.value)}
             aria-invalid={Boolean(errors.grade)}
             aria-describedby={errors.grade ? "student-grade-error" : undefined}
             className={inputClass}
@@ -69,7 +85,8 @@ export function StudentProfileFields({
             name="school"
             type="text"
             required
-            defaultValue={defaults.school ?? ""}
+            value={school}
+            onChange={(event) => setSchool(event.target.value)}
             aria-invalid={Boolean(errors.school)}
             aria-describedby={errors.school ? "student-school-error" : undefined}
             className={inputClass}
@@ -87,7 +104,8 @@ export function StudentProfileFields({
             id="student-phone"
             name="phone"
             type="tel"
-            defaultValue={defaults.phone ?? ""}
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
             className={inputClass}
           />
           <FieldError id="student-phone-error" message={errors.phone} />
@@ -97,9 +115,11 @@ export function StudentProfileFields({
             English level
           </label>
           <select
+            key={resetKey}
             id="student-english-level"
             name="englishLevel"
-            defaultValue={defaults.englishLevel ?? "BASIC"}
+            value={englishLevel}
+            onChange={(event) => setEnglishLevel(event.target.value as EnglishLevel)}
             aria-invalid={Boolean(errors.englishLevel)}
             aria-describedby={errors.englishLevel ? "student-english-level-error" : undefined}
             className={inputClass}
@@ -123,7 +143,8 @@ export function StudentProfileFields({
             id="student-guardian-name"
             name="guardianName"
             type="text"
-            defaultValue={defaults.guardianName ?? ""}
+            value={guardianName}
+            onChange={(event) => setGuardianName(event.target.value)}
             className={inputClass}
           />
           <FieldError id="student-guardian-name-error" message={errors.guardianName} />
@@ -136,7 +157,8 @@ export function StudentProfileFields({
             id="student-guardian-contact"
             name="guardianContact"
             type="text"
-            defaultValue={defaults.guardianContact ?? ""}
+            value={guardianContact}
+            onChange={(event) => setGuardianContact(event.target.value)}
             className={inputClass}
           />
           <FieldError id="student-guardian-contact-error" message={errors.guardianContact} />
@@ -150,7 +172,8 @@ export function StudentProfileFields({
             name="depositStatus"
             type="text"
             placeholder="e.g. Paid, Pending"
-            defaultValue={defaults.depositStatus ?? ""}
+            value={depositStatus}
+            onChange={(event) => setDepositStatus(event.target.value)}
             className={inputClass}
           />
           <FieldError id="student-deposit-error" message={errors.depositStatus} />

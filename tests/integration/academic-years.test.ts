@@ -6,9 +6,12 @@ import type { Actor } from "@/src/modules/identity";
 import {
   assertCanWriteAcademicYear,
   createAcademicYear,
+  createClass,
   createTerm,
+  deleteClass,
   deleteTerm,
   getAcademicYear,
+  listClasses,
   getUserYearParticipation,
   listAcademicYears,
   listTerms,
@@ -16,6 +19,7 @@ import {
   type YearSettings,
 } from "@/src/modules/academic-years";
 import { createSession, getSession, listSessions, updateSession } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 import {
   addTutorYearMembership,
   createTutor,
@@ -46,6 +50,7 @@ async function makeYear(
     name: `${prefix}${suffix}`,
     startDate: overrides.startDate ?? "2026-01-01",
     endDate: overrides.endDate ?? "2026-12-31",
+    classNames: ["Default class"],
     ...(overrides.settings ? { settings: overrides.settings } : {}),
   });
 }
@@ -82,6 +87,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
       name: `${prefix}defaults`,
       startDate: "2026-09-01",
       endDate: "2027-06-30",
+      classNames: ["7PM Class", "8PM Class"],
     });
 
     expect(year.settings).toEqual(defaultSettings);
@@ -89,12 +95,17 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
     expect(year.endDate).toBe("2027-06-30");
     expect(year.status).toBe("DRAFT");
     expect(year.timezone).toBe("Asia/Hong_Kong");
+    expect((await listClasses(admin, year.id)).map((academicClass) => academicClass.name)).toEqual([
+      "7PM Class",
+      "8PM Class",
+    ]);
 
     await expect(
       createAcademicYear(admin, {
         name: `${prefix}defaults`,
         startDate: "2026-09-01",
         endDate: "2027-06-30",
+        classNames: ["Default class"],
       }),
     ).rejects.toBeInstanceOf(ConflictError);
   });
@@ -105,6 +116,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
         name: `${prefix}forbidden`,
         startDate: "2026-09-01",
         endDate: "2027-06-30",
+        classNames: ["Default class"],
       }),
     ).rejects.toBeInstanceOf(ForbiddenError);
 
@@ -113,6 +125,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
         name: `${prefix}bad-dates`,
         startDate: "2026-09-01",
         endDate: "2026-08-01",
+        classNames: ["Default class"],
       }),
     ).rejects.toBeInstanceOf(ValidationError);
 
@@ -121,6 +134,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
         name: `${prefix}bad-settings`,
         startDate: "2026-09-01",
         endDate: "2027-01-01",
+        classNames: ["Default class"],
         settings: { ...defaultSettings, sessionDefaultCapacity: 0 },
       }),
     ).rejects.toBeInstanceOf(ValidationError);
@@ -147,6 +161,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       date: "2026-02-15",
       startTime: "19:00",
@@ -209,6 +224,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const session = await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: term1.id,
       date: "2026-10-08",
       startTime: "19:00",
@@ -238,6 +254,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const first = await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: "",
       date: "2026-10-08",
       startTime: "19:00",
@@ -247,6 +264,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
     });
     const second = await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       date: "2026-10-08",
       startTime: "17:00",
@@ -262,6 +280,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const updated = await updateSession(admin, {
       sessionId: first.id,
+      classId: first.classId,
       termId: null,
       date: "2026-10-08",
       startTime: "18:00",
@@ -287,6 +306,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const base = {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: term.id,
       date: "2026-02-15",
       startTime: "19:00",
@@ -324,6 +344,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
     const year = await makeYear("filters");
     await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       date: "2026-02-01",
       startTime: "19:00",
@@ -332,6 +353,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
     });
     await createSession(admin, {
       academicYearId: year.id,
+      classId: await defaultClassId(year.id),
       termId: null,
       date: "2026-03-01",
       startTime: "19:00",
@@ -382,6 +404,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
     const enrolment = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearWith.id,
+      classId: await defaultClassId(yearWith.id),
     });
     expect(tutorMembership.status).toBe("ACTIVE");
     expect(enrolment.status).toBe("TRIAL");
@@ -397,6 +420,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const session = await createSession(admin, {
       academicYearId: yearWith.id,
+      classId: await defaultClassId(yearWith.id),
       termId: null,
       date: "2026-05-01",
       startTime: "19:00",
@@ -420,6 +444,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
 
     const otherSession = await createSession(admin, {
       academicYearId: yearWithout.id,
+      classId: await defaultClassId(yearWithout.id),
       termId: null,
       date: "2026-05-01",
       startTime: "19:00",
@@ -454,6 +479,7 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
       name: `${prefix}history`,
       startDate: "2025-01-01",
       endDate: "2025-12-31",
+      classNames: ["Default class"],
     });
     await addTutorYearMembership(admin, {
       tutorProfileId: tutor.id,
@@ -480,5 +506,31 @@ describe("academic years, terms, sessions and memberships (PostgreSQL)", () => {
       assertCanWriteAcademicYear(admin, archivedYear, { tutor: false, student: false }),
     ).not.toThrow();
     expect((await getAcademicYear(historyTutor, year.id)).status).toBe("ARCHIVED");
+  });
+
+  it("manages classes and blocks deleting a class that still has sessions", async () => {
+    const year = await makeYear("classes");
+    const extra = await createClass(admin, { academicYearId: year.id, name: "8PM Class" });
+    expect((await listClasses(admin, year.id)).map((academicClass) => academicClass.name)).toEqual([
+      "8PM Class",
+      "Default class",
+    ]);
+
+    await createSession(admin, {
+      academicYearId: year.id,
+      classId: extra.id,
+      termId: null,
+      date: "2026-04-02",
+      startTime: "20:00",
+      endTime: "21:00",
+      status: "PLANNED",
+    });
+    await expect(deleteClass(admin, { classId: extra.id })).rejects.toBeInstanceOf(ValidationError);
+
+    const unused = await createClass(admin, { academicYearId: year.id, name: "Spare class" });
+    await deleteClass(admin, { classId: unused.id });
+    expect((await listClasses(admin, year.id)).map((academicClass) => academicClass.id)).not.toContain(
+      unused.id,
+    );
   });
 });

@@ -80,6 +80,7 @@ export default async function StudentSessionsPage() {
       formatTimeRange(session.startTime, session.endTime),
       session.tutorName,
       session.academicYearName,
+      session.className,
     ];
     if (attendance) {
       parts.push(ATTENDANCE_STATUS_LABELS[attendance]);

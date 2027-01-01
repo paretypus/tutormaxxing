@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
-import { listAcademicYears } from "@/src/modules/academic-years";
+import { listAcademicYears, listClasses } from "@/src/modules/academic-years";
 import {
   ENGLISH_LEVEL_LABELS,
   ENGLISH_LEVELS,
@@ -13,6 +13,7 @@ import {
 } from "@/src/modules/students";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
+import { ChangeEnrolmentClassForm } from "./[id]/enrolment-forms";
 
 export const metadata: Metadata = {
   title: "Students",
@@ -29,6 +30,7 @@ export default async function AdminStudentsPage({
   const activeFilterCount = [
     filters.search,
     filters.academicYearId,
+    filters.classId,
     filters.grade,
     filters.englishLevel,
     filters.status,
@@ -37,6 +39,23 @@ export default async function AdminStudentsPage({
     listStudents(actor, params),
     listAcademicYears(actor),
   ]);
+  const classYears = filters.academicYearId
+    ? years.filter((year) => year.id === filters.academicYearId)
+    : years;
+  const classOptions = (
+    await Promise.all(classYears.map((year) => listClasses(actor, year.id)))
+  ).flat();
+  const classesByYear = Object.fromEntries(
+    await Promise.all(
+      years.map(async (year) => [
+        year.id,
+        (await listClasses(actor, year.id)).map((academicClass) => ({
+          id: academicClass.id,
+          name: academicClass.name,
+        })),
+      ]),
+    ),
+  ) as Record<string, { id: string; name: string }[]>;
 
   return (
     <section className="space-y-4">
@@ -44,9 +63,7 @@ export default async function AdminStudentsPage({
         <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="page-title">Students</h1>
-            <p className="page-help">
-              Student profiles, year-specific enrolments and statuses.
-            </p>
+            <p className="page-help">Student profiles, year-specific enrolments and statuses.</p>
           </div>
           <Link
             href={ROUTES.adminStudentsNew}
@@ -87,6 +104,24 @@ export default async function AdminStudentsPage({
               {years.map((year) => (
                 <option key={year.id} value={year.id}>
                   {year.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="student-filter-class" className={labelClass}>
+              Class
+            </label>
+            <select
+              id="student-filter-class"
+              name="classId"
+              defaultValue={filters.classId ?? ""}
+              className={inputClass}
+            >
+              <option value="">All classes</option>
+              {classOptions.map((academicClass) => (
+                <option key={academicClass.id} value={academicClass.id}>
+                  {academicClass.name}
                 </option>
               ))}
             </select>
@@ -159,26 +194,72 @@ export default async function AdminStudentsPage({
       ) : (
         <ul className="row-list">
           {students.map((student) => {
+            const matchingEnrolments = student.enrolments.filter((enrolment) => {
+              if (filters.academicYearId && enrolment.academicYearId !== filters.academicYearId) {
+                return false;
+              }
+              if (filters.classId && enrolment.classId !== filters.classId) {
+                return false;
+              }
+              if (filters.status && enrolment.status !== filters.status) {
+                return false;
+              }
+              return true;
+            });
             const enrolmentMeta =
               student.enrolments.length === 0
                 ? "Not enrolled in an academic year"
                 : student.enrolments
                     .map(
                       (enrolment) =>
-                        `${enrolment.academicYearName} ${STUDENT_STATUS_LABELS[enrolment.status]}`,
+                        `${enrolment.academicYearName} ${enrolment.className} ${STUDENT_STATUS_LABELS[enrolment.status]}`,
                     )
                     .join(", ");
+            const movableEnrolments = matchingEnrolments.filter(
+              (enrolment) => enrolment.status !== "DISCONTINUED",
+            );
+            const moveEnrolment =
+              movableEnrolments.length === 1
+                ? movableEnrolments[0]
+                : filters.academicYearId
+                  ? movableEnrolments.find(
+                      (enrolment) => enrolment.academicYearId === filters.academicYearId,
+                    )
+                  : undefined;
+
             return (
               <li key={student.id}>
-                <Link href={`/admin/students/${student.id}`} className="session-row">
+                <div className="session-row manage-row">
                   <div>
-                    <strong>{student.name}</strong>
+                    <Link
+                      href={`/admin/students/${student.id}`}
+                      className="font-bold text-shine-charcoal hover:underline"
+                    >
+                      {student.name}
+                    </Link>
                     <span>
-                      {student.grade}, {student.school}, {enrolmentMeta}
+                      {student.grade}, {student.school},{" "}
+                      {ENGLISH_LEVEL_LABELS[student.englishLevel]}
+                      {student.phone ? `, ${student.phone}` : ""}
+                      {", "}
+                      {student.loginEmail ? `Login: ${student.loginEmail}` : "No login"}
                     </span>
+                    <span>{enrolmentMeta}</span>
+                    {moveEnrolment ? (
+                      <ChangeEnrolmentClassForm
+                        studentProfileId={student.id}
+                        enrolmentId={moveEnrolment.id}
+                        currentClassId={moveEnrolment.classId}
+                        currentClassName={moveEnrolment.className}
+                        classes={classesByYear[moveEnrolment.academicYearId] ?? []}
+                        compact
+                      />
+                    ) : null}
                   </div>
-                  <span className="mark">Open</span>
-                </Link>
+                  <Link href={`/admin/students/${student.id}`} className="mark">
+                    Open
+                  </Link>
+                </div>
               </li>
             );
           })}

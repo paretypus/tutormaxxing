@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export function FormError({ message }: { message?: string }) {
   if (!message) {
     return null;
@@ -16,6 +18,14 @@ export function FormSuccess({ message }: { message?: string }) {
   return (
     <p role="status" className="alert-success">
       {message}
+    </p>
+  );
+}
+
+export function FormWarning({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="alert-warning">
+      {children}
     </p>
   );
 }

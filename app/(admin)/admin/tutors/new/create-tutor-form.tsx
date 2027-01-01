@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { createTutorAction } from "@/app/(admin)/admin/tutors/actions";
 import { FieldError, FormError } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import type { LinkableAccount } from "@/src/modules/tutors";
 import type { ActionFormState } from "@/src/shared/forms/types";
@@ -12,7 +13,13 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
     createTutorAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
   const [accountMode, setAccountMode] = useState<"new" | "existing">("new");
+  const [contactNumber, setContactNumber] = useState("");
+  const [userId, setUserId] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -25,6 +32,7 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
             Account setup
           </label>
           <select
+            key={`account-mode-${formResetKey}`}
             id="tutor-account-mode"
             name="accountMode"
             value={accountMode}
@@ -50,6 +58,8 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
             name="contactNumber"
             type="tel"
             required
+            value={contactNumber}
+            onChange={(event) => setContactNumber(event.target.value)}
             className={inputClass}
           />
           <FieldError id="tutor-contact-error" message={errors.contactNumber} />
@@ -61,7 +71,15 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
           <label htmlFor="tutor-user" className={labelClass}>
             Existing account
           </label>
-          <select id="tutor-user" name="userId" defaultValue="" required className={inputClass}>
+          <select
+            key={`user-${formResetKey}`}
+            id="tutor-user"
+            name="userId"
+            value={userId}
+            onChange={(event) => setUserId(event.target.value)}
+            required
+            className={inputClass}
+          >
             <option value="" disabled>
               Select an account
             </option>
@@ -72,8 +90,7 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
             ))}
           </select>
           <p className="text-xs text-shine-charcoal/60">
-            Linking an account adds the Tutor role if it is missing. Supports Admin + Tutor
-            accounts.
+            Only unlinked accounts with the Tutor role are listed.
           </p>
           <FieldError id="tutor-user-error" message={errors.userId} />
         </div>
@@ -89,6 +106,8 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
               type="text"
               required
               autoComplete="off"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
               className={inputClass}
             />
             <FieldError id="tutor-name-error" message={errors.displayName} />
@@ -103,6 +122,8 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
               type="email"
               required
               autoComplete="off"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               className={inputClass}
             />
             <FieldError id="tutor-email-error" message={errors.email} />
@@ -118,6 +139,8 @@ export function CreateTutorForm({ accounts }: { accounts: LinkableAccount[] }) {
               required
               minLength={8}
               autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               className={inputClass}
             />
             <FieldError id="tutor-password-error" message={errors.password} />

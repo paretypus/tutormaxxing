@@ -44,6 +44,7 @@ test("admin creates a year, configures settings and status, and adds a term", as
     await page.getByLabel("Tutor minimum sessions per month").fill("3");
     await page.getByLabel("Student minimum sessions").fill("4");
     await page.getByLabel("Required attendance (%)").fill("85");
+    await page.getByLabel("Class name").fill("Default class");
     await page.getByRole("button", { name: "Create academic year" }).click();
 
     await expect(page).toHaveURL(/\/admin\/academic-years\/[0-9a-f-]+$/);
@@ -81,6 +82,7 @@ test("admin creates multiple sessions on the same date, edits one, and views cal
       endDate: new Date("2027-06-30T00:00:00.000Z"),
       status: "ACTIVE",
       settings: { create: defaultSettings },
+      classes: { create: { name: "Default class" } },
       terms: {
         create: {
           name: "Term 1",
@@ -152,6 +154,7 @@ test("admin enrols a student and the student sees only enrolled years", async ({
         endDate: yearEnd,
         status: "ACTIVE",
         settings: { create: defaultSettings },
+        classes: { create: { name: "Default class" } },
       },
     }),
     prisma.academicYear.create({
@@ -161,6 +164,7 @@ test("admin enrols a student and the student sees only enrolled years", async ({
         endDate: yearEnd,
         status: "ACTIVE",
         settings: { create: defaultSettings },
+        classes: { create: { name: "Default class" } },
       },
     }),
   ]);
@@ -174,6 +178,7 @@ test("admin enrols a student and the student sees only enrolled years", async ({
     await page.getByLabel("Grade").fill("Form 2");
     await page.getByLabel("School").fill("Test School");
     await page.getByLabel("English level").selectOption("EMI");
+    await page.getByLabel("Account setup").selectOption("new");
     await page.getByLabel("Login email (optional)").fill(studentEmail);
     await page.getByLabel("Login password (optional)").fill("student-password-1");
     await page.getByRole("button", { name: "Create student" }).click();
@@ -185,7 +190,7 @@ test("admin enrols a student and the student sees only enrolled years", async ({
     const enrolForm = page.locator("form").filter({ hasText: "Enrol in academic year" });
     await enrolForm.getByLabel("Academic year").selectOption(yearA.id);
     await enrolForm.getByRole("button", { name: "Enrol student" }).click();
-    await expect(page.getByText(`Enrolled in ${yearNameA} as Trial.`)).toBeVisible();
+    await expect(page.getByText(`Enrolled in ${yearNameA} · Default class as Trial.`)).toBeVisible();
     await expect(page.getByText("Trial", { exact: true }).first()).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();

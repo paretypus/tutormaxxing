@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { AcademicYearStatusBadge } from "@/components/academic-years/status-badge";
 import { cardClass, secondaryButtonClass } from "@/components/forms/styles";
 import { SessionStatusBadge } from "@/components/sessions/status-badge";
-import { getAcademicYear, listTerms } from "@/src/modules/academic-years";
+import { getAcademicYear, listClasses, listTerms } from "@/src/modules/academic-years";
 import { listSessions } from "@/src/modules/sessions";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { isAppError } from "@/src/shared/errors/app-error";
 import { ROUTES } from "@/src/shared/navigation/routes";
 import { formatIsoDate, formatIsoDateRange, formatTimeRange } from "@/src/shared/time/calendar";
+import { CreateClassForm, DeleteClassForm, RenameClassForm } from "./class-forms";
 import { CreateTermForm, DeleteTermForm } from "./term-forms";
 import { UpdateAcademicYearForm } from "./update-year-form";
 
@@ -35,8 +36,9 @@ export default async function AdminAcademicYearDetailPage({
     throw error;
   }
 
-  const [terms, sessions] = await Promise.all([
+  const [terms, classes, sessions] = await Promise.all([
     listTerms(actor, id),
+    listClasses(actor, id),
     listSessions(actor, { academicYearId: id }),
   ]);
 
@@ -98,6 +100,54 @@ export default async function AdminAcademicYearDetailPage({
             View tutors in this year
           </Link>
         </div>
+      </div>
+
+      <div className={`space-y-4 ${cardClass}`}>
+        <div>
+          <h2 className="text-lg font-semibold text-shine-charcoal">Classes</h2>
+          <p className="mt-1 page-help">
+            Students are enrolled in a class. Sessions belong to a class, and pairing only offers
+            students in that class.
+          </p>
+        </div>
+
+        {classes.length === 0 ? (
+          <p className="page-help">No classes configured yet.</p>
+        ) : (
+          <ul className="divide-y divide-shine-sky">
+            {classes.map((academicClass) => (
+              <li
+                key={academicClass.id}
+                className="flex flex-wrap items-start justify-between gap-3 py-3"
+              >
+                <div>
+                  <p className="text-sm font-medium text-shine-charcoal">{academicClass.name}</p>
+                  <p className="text-xs text-shine-charcoal/60">
+                    {academicClass.sessionCount} session
+                    {academicClass.sessionCount === 1 ? "" : "s"} · {academicClass.enrolmentCount}{" "}
+                    student{academicClass.enrolmentCount === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-end gap-3">
+                  <RenameClassForm
+                    academicYearId={year.id}
+                    classId={academicClass.id}
+                    className={academicClass.name}
+                  />
+                  {academicClass.sessionCount === 0 && academicClass.enrolmentCount === 0 ? (
+                    <DeleteClassForm
+                      academicYearId={year.id}
+                      classId={academicClass.id}
+                      className={academicClass.name}
+                    />
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <CreateClassForm academicYearId={year.id} />
       </div>
 
       <div className={`space-y-4 ${cardClass}`}>
@@ -167,7 +217,7 @@ export default async function AdminAcademicYearDetailPage({
                               {formatTimeRange(session.startTime, session.endTime)}
                             </p>
                             <p className="text-xs text-shine-charcoal/60">
-                              Capacity {session.capacity}
+                              {session.className} · Capacity {session.capacity}
                               {session.termName ? ` · ${session.termName}` : ""}
                             </p>
                           </div>

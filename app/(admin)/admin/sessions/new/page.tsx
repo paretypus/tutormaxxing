@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass } from "@/components/forms/styles";
-import { listAcademicYears, listTerms } from "@/src/modules/academic-years";
+import { listAcademicYears, listClasses, listTerms } from "@/src/modules/academic-years";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
 import { CreateSessionForm, type SessionYearOption } from "./create-session-form";
@@ -27,6 +27,10 @@ export default async function NewSessionPage({
       terms: (await listTerms(actor, year.id)).map((term) => ({
         id: term.id,
         name: term.name,
+      })),
+      classes: (await listClasses(actor, year.id)).map((academicClass) => ({
+        id: academicClass.id,
+        name: academicClass.name,
       })),
     })),
   );

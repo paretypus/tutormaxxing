@@ -33,6 +33,7 @@ export interface PairingSessionProp {
   capacity: number;
   status: SessionStatus;
   academicYearName: string;
+  className: string;
 }
 
 type SelectedEntity =
@@ -356,7 +357,7 @@ export function PairingWorkspace({
             <h1 className="page-title">Pairing workspace</h1>
             <p className="mt-1 page-help">
               {formatIsoDate(session.date)} · {formatTimeRange(session.startTime, session.endTime)}{" "}
-              · {session.academicYearName}
+              · {session.academicYearName} · {session.className}
             </p>
           </div>
           <span

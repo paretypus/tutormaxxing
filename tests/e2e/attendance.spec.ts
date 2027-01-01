@@ -77,13 +77,17 @@ test("tutor logs attendance without notes, completes notes, student activates an
           endDate: dbDate(termEnd),
         },
       },
+      classes: { create: { name: "Default class" } },
     },
+    include: { classes: true },
   });
+  const classId = year.classes[0]?.id ?? "";
 
   const [past1, past2, future] = await Promise.all([
     prisma.session.create({
       data: {
         academicYearId: year.id,
+        classId,
         date: dbDate(past1Date),
         startTime: "19:00",
         endTime: "21:00",
@@ -95,6 +99,7 @@ test("tutor logs attendance without notes, completes notes, student activates an
     prisma.session.create({
       data: {
         academicYearId: year.id,
+        classId,
         date: dbDate(past2Date),
         startTime: "19:00",
         endTime: "21:00",
@@ -106,6 +111,7 @@ test("tutor logs attendance without notes, completes notes, student activates an
     prisma.session.create({
       data: {
         academicYearId: year.id,
+        classId,
         date: dbDate(futureDate),
         startTime: "19:00",
         endTime: "21:00",
@@ -169,7 +175,7 @@ test("tutor logs attendance without notes, completes notes, student activates an
         grade: "Form 2",
         school: "E2E School",
         englishLevel: "BASIC",
-        enrolments: { create: { academicYearId: year.id, status: "TRIAL" } },
+        enrolments: { create: { academicYearId: year.id, classId, status: "TRIAL" } },
       },
       include: { enrolments: true },
     });
@@ -313,11 +319,15 @@ test("admin overrides tutor attendance, adds an admin note, and tutor cannot ove
           attendanceRequiredPercentage: 80,
         },
       },
+      classes: { create: { name: "Default class" } },
     },
+    include: { classes: true },
   });
+  const classId = year.classes[0]?.id ?? "";
   const session = await prisma.session.create({
     data: {
       academicYearId: year.id,
+      classId,
       date: dbDate(sessionDate),
       startTime: "19:00",
       endTime: "21:00",
@@ -365,7 +375,7 @@ test("admin overrides tutor attendance, adds an admin note, and tutor cannot ove
         grade: "Form 2",
         school: "E2E School",
         englishLevel: "BASIC",
-        enrolments: { create: { academicYearId: year.id, status: "TRIAL" } },
+        enrolments: { create: { academicYearId: year.id, classId, status: "TRIAL" } },
       },
       include: { enrolments: true },
     });
@@ -398,8 +408,10 @@ test("admin overrides tutor attendance, adds an admin note, and tutor cannot ove
     // Admin overrides attendance and adds an admin note
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await expect(page).toHaveURL(/\/admin\/dashboard$/);
-    await page.goto("/admin/attendance");
+    await page.goto(`/admin/sessions/${session.id}`);
     await expect(page.getByRole("heading", { name: "Attendance & notes" })).toBeVisible();
+    await expect(page.getByText("Present").first()).toBeVisible();
+    await page.goto(`/admin/sessions?academicYearId=${year.id}`);
     const attendanceCard = page
       .locator("li")
       .filter({ has: page.locator(`a[href="/admin/sessions/${session.id}"]`) });
@@ -418,7 +430,7 @@ test("admin overrides tutor attendance, adds an admin note, and tutor cannot ove
     await expect(page.getByText("Admin note added.")).toBeVisible();
     await expect(page.getByText("Admin follow-up note")).toBeVisible();
 
-    await page.goto("/admin/attendance");
+    await page.goto(`/admin/sessions?academicYearId=${year.id}`);
     const updatedAttendanceCard = page
       .locator("li")
       .filter({ has: page.locator(`a[href="/admin/sessions/${session.id}"]`) });

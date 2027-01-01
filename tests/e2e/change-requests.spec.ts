@@ -80,13 +80,17 @@ test("tutor requests availability change/cancellation from Availability; admin a
           attendanceRequiredPercentage: 80,
         },
       },
+      classes: { create: { name: "Default class" } },
     },
+    include: { classes: true },
   });
+  const classId = year.classes[0]?.id ?? "";
 
   const [sessionA, sessionB] = await Promise.all([
     prisma.session.create({
       data: {
         academicYearId: year.id,
+        classId,
         date: dbDate(d1),
         startTime: "19:00",
         endTime: "21:00",
@@ -97,6 +101,7 @@ test("tutor requests availability change/cancellation from Availability; admin a
     prisma.session.create({
       data: {
         academicYearId: year.id,
+        classId,
         date: dbDate(d2),
         startTime: "19:00",
         endTime: "21:00",
@@ -129,7 +134,7 @@ test("tutor requests availability change/cancellation from Availability; admin a
         grade: "Form 2",
         school: "E2E School",
         englishLevel: "BASIC",
-        enrolments: { create: { academicYearId: year.id, status: "TRIAL" } },
+        enrolments: { create: { academicYearId: year.id, classId, status: "TRIAL" } },
       },
       include: { enrolments: true },
     });
@@ -160,7 +165,7 @@ test("tutor requests availability change/cancellation from Availability; admin a
     // Request cancellation: warning appears, lead confirmation mandatory
     await page.getByLabel("Date", { exact: true }).selectOption(d1);
     await expect(
-      page.getByText(/Warning: marking .* unavailable would leave you with 1 scheduled session/),
+      page.getByText(/Warning: marking .* unavailable would leave you with 1 available day/),
     ).toBeVisible();
     await page.getByLabel("Reason").fill("Family emergency");
     await page.getByRole("button", { name: "Submit change request" }).click();

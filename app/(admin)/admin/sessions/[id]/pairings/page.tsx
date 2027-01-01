@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { getPairingWorkspace } from "@/src/modules/pairings";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { isAppError } from "@/src/shared/errors/app-error";
-import { ROUTES } from "@/src/shared/navigation/routes";
 import { PairingWorkspace } from "../../../pairings/pairing-workspace";
 
 export const metadata: Metadata = {
@@ -28,9 +27,6 @@ export default async function SessionPairingPage({ params }: { params: Promise<{
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
-        <Link href={ROUTES.adminPairings} className="text-shine-royal hover:underline">
-          ← Pairings
-        </Link>
         <Link
           href={`/admin/sessions/${workspace.session.id}`}
           className="text-shine-royal hover:underline"
@@ -48,6 +44,7 @@ export default async function SessionPairingPage({ params }: { params: Promise<{
           capacity: workspace.session.capacity,
           status: workspace.session.status,
           academicYearName: workspace.session.academicYearName,
+          className: workspace.session.className,
         }}
         isConfirmed={workspace.isConfirmed}
         initialAssignments={workspace.assignments}

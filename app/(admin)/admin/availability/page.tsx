@@ -16,10 +16,6 @@ export const metadata: Metadata = {
   title: "Availability",
 };
 
-function monthName(month: string): string {
-  return formatMonthLabel(month).replace(/ \d{4}$/, "");
-}
-
 export default async function AdminAvailabilityPage({
   searchParams,
 }: {
@@ -59,14 +55,13 @@ export default async function AdminAvailabilityPage({
 
   const months =
     overview.monthsWithSessions.length > 0 ? overview.monthsWithSessions : [overview.month];
-  const outstandingCount = overview.summary.outstandingCount;
 
   return (
     <section className="space-y-4">
       <div>
         <h1 className="page-title">Availability</h1>
         <p className="page-help">
-          Track submissions, outstanding responses and monthly commitment across active tutors.
+          Track submissions, marked dates and monthly commitment across active tutors.
         </p>
       </div>
 
@@ -114,23 +109,78 @@ export default async function AdminAvailabilityPage({
         </AdminFilterForm>
       </div>
 
-      {outstandingCount > 0 ? (
-        <div className="feature">
-          <p className="board-when">
-            {outstandingCount === 1
-              ? "1 tutor has not sent their days"
-              : `${outstandingCount} tutors have not sent their days`}
+      {overview.dateSummaries.length > 0 ? (
+        <div>
+          <h2 className="list-head">Session dates · {formatMonthLabel(overview.month)}</h2>
+          <p className="page-help">
+            Submitted tutors marked available. Draft selections are not counted here.
           </p>
-          <p>Open a tutor to see {monthName(overview.month)}.</p>
+          <ul className="row-list">
+            {overview.dateSummaries.map((summary) => (
+              <li key={summary.date}>
+                <div className="session-row">
+                  <div>
+                    <strong>{formatIsoDate(summary.date)}</strong>
+                    <span>
+                      {summary.sessionCount} {summary.sessionCount === 1 ? "session" : "sessions"}
+                    </span>
+                  </div>
+                  <span className="mark">{summary.submittedAvailableCount} available</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {overview.rows.length > 0 && overview.dates.length > 0 ? (
+        <div className={`${cardClass} availability-grid`}>
+          <h2 className="text-lg font-semibold text-shine-charcoal">
+            Marked dates · {formatMonthLabel(overview.month)}
+          </h2>
+          <p className="page-help">
+            Each cell shows whether the tutor marked that date. Draft marks are labelled.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tutor</th>
+                {overview.dates.map((date, index) => (
+                  <th key={date} scope="col">
+                    {index === 0 ? `Dates: ${Number(date.slice(8))}` : Number(date.slice(8))}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {overview.rows.map((row) => (
+                <tr key={row.tutorProfileId}>
+                  <th scope="row">
+                    <Link href={`/admin/tutors/${row.tutorProfileId}`}>{row.displayName}</Link>
+                    {row.submissionStatus === "DRAFT" ? " · Draft" : ""}
+                    {row.submissionStatus === "NONE" ? " · Not submitted" : ""}
+                  </th>
+                  {overview.dates.map((date) => {
+                    const marked = row.selectedDates.includes(date);
+                    return (
+                      <td key={date}>
+                        {marked ? (row.submissionStatus === "DRAFT" ? "Draft" : "Yes") : "No"}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : null}
 
       <div>
         <h2 className="list-head">Tutor availability · {formatMonthLabel(overview.month)}</h2>
         <p className="page-help">
-          Monthly commitment counts available days in submitted availability against the
-          configured minimum of {overview.minimumSessions} sessions per month. Being available on
-          a day covers both sessions scheduled that day.
+          Monthly commitment counts available days in submitted availability against the configured
+          minimum of {overview.minimumSessions} sessions per month. Being available on a day covers
+          both sessions scheduled that day.
         </p>
 
         {overview.rows.length === 0 ? (

@@ -60,17 +60,43 @@ const optionalLoginPassword = z.preprocess(
     .optional(),
 );
 
+const createStudentAccountMode = z.preprocess(
+  emptyToUndefined,
+  z.enum(["none", "new", "existing"]).optional(),
+);
+
 export const createStudentSchema = z
   .object({
     ...profileFields,
+    accountMode: createStudentAccountMode,
+    userId: z.preprocess(emptyToUndefined, z.string().min(1, "Select an account").optional()),
     loginEmail: optionalLoginEmail,
     loginPassword: optionalLoginPassword,
   })
   .superRefine((data, context) => {
-    if (Boolean(data.loginEmail) !== Boolean(data.loginPassword)) {
+    const accountMode =
+      data.accountMode ?? (data.loginEmail || data.loginPassword ? "new" : "none");
+
+    if (accountMode === "existing" && !data.userId) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["userId"],
+        message: "Select an account",
+      });
+    }
+
+    if (accountMode === "new" && Boolean(data.loginEmail) !== Boolean(data.loginPassword)) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: [data.loginEmail ? "loginPassword" : "loginEmail"],
+        message: "Email and password are required together to create a student login",
+      });
+    }
+
+    if (accountMode === "new" && !data.loginEmail && !data.loginPassword) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["loginEmail"],
         message: "Email and password are required together to create a student login",
       });
     }
@@ -88,6 +114,7 @@ export type UpdateStudentInput = z.input<typeof updateStudentSchema>;
 export const enrolStudentSchema = z.object({
   studentProfileId: z.string().min(1),
   academicYearId: z.string().min(1, "Select an academic year"),
+  classId: z.string().min(1, "Select a class"),
 });
 
 export type EnrolStudentInput = z.input<typeof enrolStudentSchema>;
@@ -96,9 +123,17 @@ export const discontinueEnrolmentSchema = z.object({
   enrolmentId: z.string().min(1),
 });
 
+export const changeEnrolmentClassSchema = z.object({
+  enrolmentId: z.string().min(1),
+  classId: z.string().min(1, "Select a class"),
+});
+
+export type ChangeEnrolmentClassInput = z.input<typeof changeEnrolmentClassSchema>;
+
 export const studentFiltersSchema = z.object({
   search: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
   academicYearId: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  classId: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   grade: z.preprocess(emptyToUndefined, z.string().trim().max(50).optional()),
   englishLevel: z.preprocess(emptyToUndefined, z.enum(ENGLISH_LEVELS).optional()),
   status: z.preprocess(emptyToUndefined, z.enum(STUDENT_STATUSES).optional()),

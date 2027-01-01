@@ -146,6 +146,7 @@ model AcademicYear {
   updatedAt               DateTime                      @updatedAt
   settings                AcademicYearSettings?
   terms                   AcademicTerm[]
+  classes                 AcademicClass[]
   sessions                Session[]
   tutorMemberships        TutorYearMembership[]
   enrolments              StudentEnrolment[]
@@ -185,9 +186,25 @@ model AcademicTerm {
   @@map("academic_terms")
 }
 
+model AcademicClass {
+  id             String             @id @default(uuid())
+  academicYearId String
+  name           String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  academicYear   AcademicYear       @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  sessions       Session[]
+  enrolments     StudentEnrolment[]
+
+  @@unique([academicYearId, name])
+  @@index([academicYearId])
+  @@map("academic_classes")
+}
+
 model Session {
   id                    String                     @id @default(uuid())
   academicYearId        String
+  classId               String
   termId                String?
   date                  DateTime                   @db.Date
   startTime             String
@@ -198,6 +215,7 @@ model Session {
   createdAt             DateTime                   @default(now())
   updatedAt             DateTime                   @updatedAt
   academicYear          AcademicYear               @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  academicClass         AcademicClass              @relation(fields: [classId], references: [id], onDelete: Restrict)
   term                  AcademicTerm?              @relation(fields: [termId], references: [id], onDelete: SetNull)
   sessionChangeRequests SessionChangeRequest[]
   assignments           SessionAssignment[]
@@ -208,6 +226,7 @@ model Session {
   history               SessionHistory[]
 
   @@index([academicYearId, date])
+  @@index([classId])
   @@index([date])
   @@map("sessions")
 }
@@ -266,12 +285,14 @@ model TutorYearMembership {
 model StudentEnrolment {
   id                String                     @id @default(uuid())
   academicYearId    String
+  classId           String
   studentProfileId  String
   status            StudentStatus              @default(TRIAL)
   enrolledAt        DateTime                   @default(now())
   createdAt         DateTime                   @default(now())
   updatedAt         DateTime                   @updatedAt
   academicYear      AcademicYear               @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  academicClass     AcademicClass              @relation(fields: [classId], references: [id], onDelete: Restrict)
   studentProfile    StudentProfile             @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   assignments       SessionAssignment[]
   assignmentHistory SessionAssignmentHistory[]
@@ -280,6 +301,7 @@ model StudentEnrolment {
 
   @@unique([academicYearId, studentProfileId])
   @@index([studentProfileId])
+  @@index([classId])
   @@map("student_enrolments")
 }
 

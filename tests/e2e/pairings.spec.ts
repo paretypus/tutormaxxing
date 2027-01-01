@@ -44,21 +44,22 @@ test("admin pairs students with available tutors in draft, confirms, then edits 
           attendanceRequiredPercentage: 80,
         },
       },
-      sessions: {
-        create: [
-          {
-            date: sessionDate,
-            startTime: "19:00",
-            endTime: "21:00",
-            capacity: 2,
-            status: "PLANNED",
-          },
-        ],
-      },
+      classes: { create: { name: "Default class" } },
     },
-    include: { sessions: true },
+    include: { classes: true },
   });
-  const session = year.sessions[0];
+  const classId = year.classes[0]?.id ?? "";
+  const session = await prisma.session.create({
+    data: {
+      academicYearId: year.id,
+      classId,
+      date: sessionDate,
+      startTime: "19:00",
+      endTime: "21:00",
+      capacity: 2,
+      status: "PLANNED",
+    },
+  });
 
   async function createTutor(label: string, displayName: string) {
     return prisma.tutorProfile.create({
@@ -92,7 +93,7 @@ test("admin pairs students with available tutors in draft, confirms, then edits 
         grade: "Form 2",
         school: "Test School",
         englishLevel: "BASIC",
-        enrolments: { create: { academicYearId: year.id, status: "TRIAL" } },
+        enrolments: { create: { academicYearId: year.id, classId, status: "TRIAL" } },
       },
       include: { enrolments: true },
     });
@@ -110,12 +111,14 @@ test("admin pairs students with available tutors in draft, confirms, then edits 
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await expect(page).toHaveURL(/\/admin\/dashboard$/);
 
-    await page.goto("/admin/pairings");
-    await expect(page.getByRole("heading", { level: 1, name: "Pairings" })).toBeVisible();
-    await expect(page.getByText("0 of 2 students paired").first()).toBeVisible();
-    await expect(page.getByText("Not started").first()).toBeVisible();
+    await page.goto(`/admin/sessions?academicYearId=${year.id}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
+    await expect(page.getByText("Not started · 0 of 2 paired").first()).toBeVisible();
 
-    await page.goto(`/admin/sessions/${session?.id}/pairings`);
+    await page.goto(`/admin/sessions/${session?.id}`);
+    await expect(page.getByText("Not started · 0 of 2 paired")).toBeVisible();
+    await page.getByRole("link", { name: "Manage pairings →" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/sessions/${session?.id}/pairings`));
     await expect(page.getByRole("heading", { name: "Pairing workspace" })).toBeVisible();
     await expect(page.getByText("0 of 2 capacity")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Not assigned" })).toBeVisible();
@@ -226,9 +229,8 @@ test("admin pairs students with available tutors in draft, confirms, then edits 
     await expect(page.getByRole("heading", { name: "Pairing history" })).toBeVisible();
     await expect(page.getByText(new RegExp(`${student3Name}`)).first()).toBeVisible();
 
-    await page.goto("/admin/pairings");
-    await expect(page.getByText("2 of 2 students paired").first()).toBeVisible();
-    await expect(page.getByText("Confirmed", { exact: true }).first()).toBeVisible();
+    await page.goto(`/admin/sessions?academicYearId=${year.id}`);
+    await expect(page.getByText("Confirmed · 2 of 2 paired").first()).toBeVisible();
   } finally {
     await prisma.academicYear.deleteMany({ where: { id: year.id } });
     await prisma.studentProfile.deleteMany({ where: { name: { startsWith: prefix } } });

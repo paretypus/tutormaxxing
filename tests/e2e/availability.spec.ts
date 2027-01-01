@@ -45,32 +45,41 @@ test("tutor saves draft, submits availability, requests a change; admin tracks s
           attendanceRequiredPercentage: 80,
         },
       },
-      sessions: {
-        create: [
-          {
-            date: new Date("2026-10-01T00:00:00.000Z"),
-            startTime: "17:00",
-            endTime: "18:30",
-            capacity: 7,
-            status: "PLANNED",
-          },
-          {
-            date: new Date("2026-10-01T00:00:00.000Z"),
-            startTime: "19:00",
-            endTime: "21:00",
-            capacity: 7,
-            status: "PLANNED",
-          },
-          {
-            date: new Date("2026-10-08T00:00:00.000Z"),
-            startTime: "19:00",
-            endTime: "21:00",
-            capacity: 7,
-            status: "PLANNED",
-          },
-        ],
-      },
+      classes: { create: { name: "Default class" } },
     },
+    include: { classes: true },
+  });
+  const classId = year.classes[0]?.id ?? "";
+  await prisma.session.createMany({
+    data: [
+      {
+        academicYearId: year.id,
+        classId,
+        date: new Date("2026-10-01T00:00:00.000Z"),
+        startTime: "17:00",
+        endTime: "18:30",
+        capacity: 7,
+        status: "PLANNED",
+      },
+      {
+        academicYearId: year.id,
+        classId,
+        date: new Date("2026-10-01T00:00:00.000Z"),
+        startTime: "19:00",
+        endTime: "21:00",
+        capacity: 7,
+        status: "PLANNED",
+      },
+      {
+        academicYearId: year.id,
+        classId,
+        date: new Date("2026-10-08T00:00:00.000Z"),
+        startTime: "19:00",
+        endTime: "21:00",
+        capacity: 7,
+        status: "PLANNED",
+      },
+    ],
   });
   try {
     await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
@@ -91,8 +100,9 @@ test("tutor saves draft, submits availability, requests a change; admin tracks s
 
     await page.goto(`/admin/availability?academicYearId=${year.id}&month=2026-10`);
     await expect(page.getByText("Tutor availability · October 2026")).toBeVisible();
-    await expect(page.getByText(tutorName)).toBeVisible();
+    await expect(page.getByText(tutorName).first()).toBeVisible();
     await expect(page.getByText("Not submitted", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Marked dates · October 2026")).toBeVisible();
     await expect(page.getByText("Below minimum (2 short)")).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
@@ -111,7 +121,11 @@ test("tutor saves draft, submits availability, requests a change; admin tracks s
     const secondCheckbox = page.getByRole("checkbox", {
       name: "Available for Thu, 8 Oct 2026",
     });
-    await expect(page.getByText("2 sessions: 5:00 PM – 6:30 PM, 7:00 PM – 9:00 PM")).toBeVisible();
+    await expect(
+      page.getByText(
+        "2 sessions: 5:00 PM – 6:30 PM (Default class), 7:00 PM – 9:00 PM (Default class)",
+      ),
+    ).toBeVisible();
 
     await firstCheckbox.check();
     await page.getByRole("button", { name: "Save draft" }).click();

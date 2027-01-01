@@ -40,6 +40,17 @@ describe("student validation", () => {
     expect(parsed.loginEmail).toBe("ada@example.com");
   });
 
+  it("requires an account when linking an existing student login", () => {
+    const missingAccount = createStudentSchema.safeParse({
+      ...base,
+      accountMode: "existing",
+    });
+    expect(missingAccount.success).toBe(false);
+    if (!missingAccount.success) {
+      expect(missingAccount.error.flatten().fieldErrors.userId).toBeDefined();
+    }
+  });
+
   it("requires email and password together for a student login", () => {
     const missingPassword = createStudentSchema.safeParse({
       ...base,

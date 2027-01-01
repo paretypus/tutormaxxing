@@ -28,6 +28,8 @@ export interface SessionView {
   academicYearId: string;
   academicYearName: string;
   academicYearStatus: AcademicYearStatus;
+  classId: string;
+  className: string;
   termId: string | null;
   termName: string | null;
   date: string;
@@ -42,6 +44,7 @@ export interface SessionView {
 
 const sessionInclude = {
   academicYear: { select: { name: true, status: true } },
+  academicClass: { select: { name: true } },
   term: { select: { name: true } },
 } as const;
 
@@ -53,6 +56,8 @@ function toSessionView(session: SessionRecord): SessionView {
     academicYearId: session.academicYearId,
     academicYearName: session.academicYear.name,
     academicYearStatus: session.academicYear.status as AcademicYearStatus,
+    classId: session.classId,
+    className: session.academicClass.name,
     termId: session.termId,
     termName: session.term?.name ?? null,
     date: dbDateToIsoDate(session.date),
@@ -66,10 +71,11 @@ function toSessionView(session: SessionRecord): SessionView {
   };
 }
 
-type ScheduleDb = Pick<PrismaClient, "academicYear" | "academicTerm">;
+type ScheduleDb = Pick<PrismaClient, "academicYear" | "academicTerm" | "academicClass">;
 
 interface ScheduleInput {
   academicYearId: string;
+  classId: string;
   termId: string | null;
   date: string;
 }
@@ -97,6 +103,13 @@ async function validateSchedule(
         date: ["Session date must be within the academic year's start and end dates"],
       },
     );
+  }
+
+  const academicClass = await db.academicClass.findUnique({ where: { id: input.classId } });
+  if (!academicClass || academicClass.academicYearId !== year.id) {
+    throw new ValidationError("Selected class does not belong to this academic year", {
+      classId: ["Selected class does not belong to this academic year"],
+    });
   }
 
   if (input.termId) {
@@ -131,11 +144,13 @@ export async function createSession(actor: Actor, input: unknown): Promise<Sessi
     throw new ValidationError("Invalid session details", zodFieldErrors(parsed.error));
   }
 
-  const { academicYearId, termId, date, startTime, endTime, capacity, status } = parsed.data;
+  const { academicYearId, classId, termId, date, startTime, endTime, capacity, status } =
+    parsed.data;
 
   const session = await prisma.$transaction(async (tx) => {
     const { timezone, capacity: defaultCapacity } = await validateSchedule(tx, {
       academicYearId,
+      classId,
       termId,
       date,
     });
@@ -143,6 +158,7 @@ export async function createSession(actor: Actor, input: unknown): Promise<Sessi
     return tx.session.create({
       data: {
         academicYearId,
+        classId,
         termId,
         date: isoDateToDbDate(date),
         startTime,
@@ -168,7 +184,7 @@ export async function updateSession(actor: Actor, input: unknown): Promise<Sessi
     throw new ValidationError("Invalid session details", zodFieldErrors(parsed.error));
   }
 
-  const { sessionId, termId, date, startTime, endTime, capacity, status } = parsed.data;
+  const { sessionId, classId, termId, date, startTime, endTime, capacity, status } = parsed.data;
 
   const session = await prisma.$transaction(async (tx) => {
     const existing = await tx.session.findUnique({ where: { id: sessionId } });
@@ -176,11 +192,28 @@ export async function updateSession(actor: Actor, input: unknown): Promise<Sessi
       throw new NotFoundError("Session not found");
     }
 
-    await validateSchedule(tx, { academicYearId: existing.academicYearId, termId, date });
+    await validateSchedule(tx, {
+      academicYearId: existing.academicYearId,
+      classId,
+      termId,
+      date,
+    });
+
+    if (classId !== existing.classId) {
+      const pairingCount = await tx.sessionAssignment.count({
+        where: { sessionId, status: { in: ["DRAFT", "CONFIRMED"] } },
+      });
+      if (pairingCount > 0) {
+        throw new ValidationError("Remove pairings before changing the class", {
+          classId: ["Remove pairings before changing the class"],
+        });
+      }
+    }
 
     return tx.session.update({
       where: { id: sessionId },
       data: {
+        classId,
         termId,
         date: isoDateToDbDate(date),
         startTime,
@@ -225,6 +258,9 @@ export async function listSessions(
 
   if (filters.academicYearId) {
     where.academicYearId = filters.academicYearId;
+  }
+  if (filters.classId) {
+    where.classId = filters.classId;
   }
   if (filters.status) {
     where.status = filters.status;
@@ -273,8 +309,17 @@ export async function createSessionsBulk(
     throw new ValidationError("Invalid bulk session details", zodFieldErrors(parsed.error));
   }
 
-  const { academicYearId, termId, startDate, endDate, weekdays, timeSlots, capacity, status } =
-    parsed.data;
+  const {
+    academicYearId,
+    classId,
+    termId,
+    startDate,
+    endDate,
+    weekdays,
+    timeSlots,
+    capacity,
+    status,
+  } = parsed.data;
 
   const year = await prisma.academicYear.findUnique({
     where: { id: academicYearId },
@@ -299,6 +344,13 @@ export async function createSessionsBulk(
   if (dates.length === 0) {
     throw new ValidationError("No dates in this range match the selected weekdays", {
       weekdays: ["No dates in this range match the selected weekdays"],
+    });
+  }
+
+  const academicClass = await prisma.academicClass.findUnique({ where: { id: classId } });
+  if (!academicClass || academicClass.academicYearId !== year.id) {
+    throw new ValidationError("Selected class does not belong to this academic year", {
+      classId: ["Selected class does not belong to this academic year"],
     });
   }
 
@@ -334,6 +386,7 @@ export async function createSessionsBulk(
         const session = await tx.session.create({
           data: {
             academicYearId,
+            classId,
             termId,
             date: isoDateToDbDate(date),
             startTime: slot.startTime,

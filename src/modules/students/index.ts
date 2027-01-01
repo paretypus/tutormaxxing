@@ -1,9 +1,11 @@
-export type { EnrolmentView, StudentView } from "./application/students";
+export type { EnrolmentView, LinkableStudentAccount, StudentView } from "./application/students";
 export {
   addEnrolment,
+  changeEnrolmentClass,
   createStudent,
   discontinueEnrolment,
   getStudent,
+  listLinkableStudentAccounts,
   listStudents,
   updateStudent,
 } from "./application/students";
@@ -18,12 +20,14 @@ export {
   type StudentStatus,
 } from "./domain/profile";
 export {
+  changeEnrolmentClassSchema,
   createStudentSchema,
   discontinueEnrolmentSchema,
   enrolStudentSchema,
   parseStudentFilters,
   studentFiltersSchema,
   updateStudentSchema,
+  type ChangeEnrolmentClassInput,
   type CreateStudentInput,
   type EnrolStudentInput,
   type StudentFilters,

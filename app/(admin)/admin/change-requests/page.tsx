@@ -76,7 +76,9 @@ function RequestDetails({ request }: { request: AdminChangeRequestView }) {
           <p className="page-help">Submitted {formatBusinessDate(request.createdAt)}</p>
           <p className="page-help">{CHANGE_REQUEST_TYPE_LABELS[request.type]}</p>
           {request.commitmentWarningTriggered ? (
-            <p className="page-help">Below monthly minimum warning</p>
+            <p role="status" className="alert-warning">
+              Below monthly minimum warning
+            </p>
           ) : null}
           {request.leadAgreementConfirmed ? (
             <p className="page-help">Lead agreement confirmed</p>

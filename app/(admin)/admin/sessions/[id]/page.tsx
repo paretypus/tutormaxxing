@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AttendanceStatusBadge } from "@/components/attendance/attendance-status-badge";
 import { SessionStatusBadge } from "@/components/sessions/status-badge";
-import { listTerms } from "@/src/modules/academic-years";
+import { listClasses, listTerms } from "@/src/modules/academic-years";
 import { getAdminSessionAttendanceDetail } from "@/src/modules/attendance";
+import { listPairingSessions } from "@/src/modules/pairings";
 import { getSessionChangeHistory } from "@/src/modules/change-requests";
 import { getSession } from "@/src/modules/sessions";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
@@ -58,11 +59,20 @@ export default async function AdminSessionDetailPage({
     throw error;
   }
 
-  const [terms, attendanceDetail, changeHistory] = await Promise.all([
+  const [terms, classes, attendanceDetail, changeHistory, pairingSessions] = await Promise.all([
     listTerms(actor, session.academicYearId),
+    listClasses(actor, session.academicYearId),
     getAdminSessionAttendanceDetail(actor, session.id),
     getSessionChangeHistory(actor, session.id),
+    listPairingSessions(actor, [session.id]),
   ]);
+  const pairing = pairingSessions[0];
+  const pairingLabel =
+    pairing?.pairingStatus === "CONFIRMED"
+      ? "Confirmed"
+      : pairing?.pairingStatus === "DRAFT"
+        ? "Draft"
+        : "Not started";
 
   return (
     <section className="space-y-6">
@@ -106,8 +116,19 @@ export default async function AdminSessionDetailPage({
             </dd>
           </div>
           <div>
+            <dt className="text-xs text-shine-charcoal/60">Class</dt>
+            <dd>{session.className}</dd>
+          </div>
+          <div>
             <dt className="text-xs text-shine-charcoal/60">Term</dt>
             <dd>{session.termName ?? "No term"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-shine-charcoal/60">Pairings</dt>
+            <dd>
+              {pairingLabel}
+              {pairing ? ` · ${pairing.assignedCount} of ${session.capacity} paired` : ""}
+            </dd>
           </div>
         </dl>
       </div>
@@ -115,6 +136,7 @@ export default async function AdminSessionDetailPage({
       <UpdateSessionForm
         session={{
           id: session.id,
+          classId: session.classId,
           termId: session.termId,
           date: session.date,
           startTime: session.startTime,
@@ -123,6 +145,10 @@ export default async function AdminSessionDetailPage({
           status: session.status,
         }}
         terms={terms.map((term) => ({ id: term.id, name: term.name }))}
+        classes={classes.map((academicClass) => ({
+          id: academicClass.id,
+          name: academicClass.name,
+        }))}
       />
 
       <div className="card space-y-4">

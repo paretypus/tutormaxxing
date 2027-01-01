@@ -1,6 +1,7 @@
 export type {
   AdminAttendanceSessionSummary,
   AdminSessionAttendanceDetail,
+  AdminStudentSessionSummary,
   AdminStudentAttendanceRow,
   AttendanceView,
   SessionNoteFields,
@@ -15,6 +16,7 @@ export type {
 export {
   addAdminSessionNote,
   getAdminSessionAttendanceDetail,
+  getAdminStudentOperationalSummary,
   getStudentAttendanceRecords,
   getStudentEnrolments,
   getStudentProfileSummary,

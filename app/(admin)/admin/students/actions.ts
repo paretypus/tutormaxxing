@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   addEnrolment,
+  changeEnrolmentClass,
   createStudent,
   discontinueEnrolment,
   updateStudent,
@@ -32,8 +33,15 @@ export async function createStudentAction(
 ): Promise<ActionFormState> {
   try {
     const actor = await requireRole("ADMIN");
+    const accountModeRaw = getFormString(formData, "accountMode");
+    const accountMode =
+      accountModeRaw === "existing" || accountModeRaw === "new" || accountModeRaw === "none"
+        ? accountModeRaw
+        : undefined;
     const student = await createStudent(actor, {
       ...readProfileFields(formData),
+      accountMode,
+      userId: getFormString(formData, "userId"),
       loginEmail: getFormString(formData, "loginEmail"),
       loginPassword: getFormString(formData, "loginPassword"),
     });
@@ -73,11 +81,34 @@ export async function enrolStudentAction(
     const enrolment = await addEnrolment(actor, {
       studentProfileId,
       academicYearId: getFormString(formData, "academicYearId"),
+      classId: getFormString(formData, "classId"),
     });
     revalidatePath(ROUTES.adminStudents);
     revalidatePath(`/admin/students/${studentProfileId}`);
     revalidatePath(`/admin/academic-years/${enrolment.academicYearId}`);
-    return { successMessage: `Enrolled in ${enrolment.academicYearName} as Trial.` };
+    return {
+      successMessage: `Enrolled in ${enrolment.academicYearName} · ${enrolment.className} as Trial.`,
+    };
+  } catch (error) {
+    return toActionFormError(error);
+  }
+}
+
+export async function changeEnrolmentClassAction(
+  _previousState: ActionFormState,
+  formData: FormData,
+): Promise<ActionFormState> {
+  try {
+    const actor = await requireRole("ADMIN");
+    const studentProfileId = getFormString(formData, "studentProfileId");
+    const enrolment = await changeEnrolmentClass(actor, {
+      enrolmentId: getFormString(formData, "enrolmentId"),
+      classId: getFormString(formData, "classId"),
+    });
+    revalidatePath(ROUTES.adminStudents);
+    revalidatePath(`/admin/students/${studentProfileId}`);
+    revalidatePath(`/admin/academic-years/${enrolment.academicYearId}`);
+    return { successMessage: `Moved to ${enrolment.className}.` };
   } catch (error) {
     return toActionFormError(error);
   }

@@ -9,7 +9,7 @@ import { ROUTES } from "@/src/shared/navigation/routes";
 
 function revalidateAttendancePaths(sessionId: string): void {
   revalidatePath(`/admin/sessions/${sessionId}`);
-  revalidatePath(ROUTES.adminAttendance);
+  revalidatePath(ROUTES.adminSessions);
   revalidatePath(`/tutor/sessions/${sessionId}`);
   revalidatePath(`/tutor/sessions/${sessionId}/log`);
   revalidatePath(ROUTES.tutorDashboard);

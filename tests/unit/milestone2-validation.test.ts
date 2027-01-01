@@ -15,6 +15,7 @@ describe("academic-year validation", () => {
       name: " 2026–27 ",
       startDate: "2026-09-01",
       endDate: "2027-06-30",
+      classNames: ["8PM Class"],
     });
 
     expect(parsed.name).toBe("2026–27");
@@ -30,6 +31,7 @@ describe("academic-year validation", () => {
         name: "Bad",
         startDate: "2026-09-01",
         endDate: "2026-08-31",
+        classNames: ["8PM Class"],
       }).success,
     ).toBe(false);
   });
@@ -40,6 +42,7 @@ describe("academic-year validation", () => {
         name: "Bad settings",
         startDate: "2026-09-01",
         endDate: "2027-06-30",
+        classNames: ["8PM Class"],
         settings: {
           sessionDefaultCapacity: "",
           tutorMinSessionsPerMonth: 2,
@@ -54,6 +57,7 @@ describe("academic-year validation", () => {
         name: "Bad settings",
         startDate: "2026-09-01",
         endDate: "2027-06-30",
+        classNames: ["8PM Class"],
         settings: {
           sessionDefaultCapacity: 7,
           tutorMinSessionsPerMonth: 2,
@@ -97,6 +101,7 @@ describe("academic-year validation", () => {
 describe("session validation", () => {
   const base = {
     academicYearId: "year-1",
+    classId: "class-1",
     termId: "",
     date: "2026-10-08",
     startTime: "19:00",
@@ -123,6 +128,7 @@ describe("session validation", () => {
     expect(
       updateSessionSchema.safeParse({
         sessionId: "session-1",
+        classId: "class-1",
         termId: null,
         date: "2026-10-08",
         startTime: "19:00",
@@ -149,5 +155,15 @@ describe("session validation", () => {
     });
 
     expect(parseSessionFilters({ status: "BOGUS" })).toEqual({});
+  });
+
+  it("requires at least one class when creating an academic year", () => {
+    expect(
+      createAcademicYearSchema.safeParse({
+        name: "2026–27",
+        startDate: "2026-09-01",
+        endDate: "2027-06-30",
+      }).success,
+    ).toBe(false);
   });
 });

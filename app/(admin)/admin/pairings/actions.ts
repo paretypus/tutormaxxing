@@ -14,7 +14,7 @@ import type { ActionFormState } from "@/src/shared/forms/types";
 import { ROUTES } from "@/src/shared/navigation/routes";
 
 function revalidatePairingPaths(sessionId: string): void {
-  revalidatePath(ROUTES.adminPairings);
+  revalidatePath(ROUTES.adminSessions);
   revalidatePath(`/admin/sessions/${sessionId}/pairings`);
   revalidatePath(`/admin/sessions/${sessionId}`);
 }

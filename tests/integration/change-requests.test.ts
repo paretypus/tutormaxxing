@@ -11,6 +11,7 @@ import {
 import { addTutorYearMembership, createTutor } from "@/src/modules/tutors";
 import { addEnrolment, createStudent } from "@/src/modules/students";
 import { createSession } from "@/src/modules/sessions";
+import { defaultClassId } from "../helpers/academic-class";
 import {
   getTutorAvailabilityCalendar,
   requestAvailabilityChange,
@@ -94,6 +95,7 @@ describe("change requests workflow (PostgreSQL)", () => {
       name: `${prefix}year-${label}-${randomUUID().slice(0, 6)}`,
       startDate: options.startDate ?? addDaysToIso(today, -10),
       endDate: options.endDate ?? addDaysToIso(nextMonthDate(today, 20), 30),
+      classNames: ["Default class"],
       settings: { ...defaultSettings, ...options.settings },
     });
     const active = await updateAcademicYear(admin, {
@@ -152,6 +154,7 @@ describe("change requests workflow (PostgreSQL)", () => {
     const enrolment = await addEnrolment(admin, {
       studentProfileId: student.id,
       academicYearId: yearId,
+      classId: await defaultClassId(yearId),
     });
     return {
       student,
@@ -167,6 +170,7 @@ describe("change requests workflow (PostgreSQL)", () => {
   ) {
     return createSession(admin, {
       academicYearId: yearId,
+      classId: await defaultClassId(yearId),
       termId: options.termId ?? null,
       date,
       startTime: options.startTime ?? "19:00",

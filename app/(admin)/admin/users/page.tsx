@@ -4,6 +4,7 @@ import { listUsers } from "@/src/modules/identity/application/users";
 import { ROLE_LABELS } from "@/src/modules/identity/domain/roles";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { formatBusinessDate } from "@/src/shared/time/format";
+import { AddUserRoleForm } from "./add-user-role-form";
 import { CreateUserForm } from "./create-user-form";
 
 export const metadata: Metadata = {
@@ -27,12 +28,14 @@ export default async function AdminUsersPage() {
         <h2 className="list-head">All accounts ({users.length})</h2>
 
         {users.length === 0 ? (
-          <p className={`${cardClass} page-help`}>No accounts yet. Create the first account above.</p>
+          <p className={`${cardClass} page-help`}>
+            No accounts yet. Create the first account above.
+          </p>
         ) : (
           <ul className="row-list">
             {users.map((user) => (
               <li key={user.id}>
-                <div className="session-row">
+                <div className="session-row manage-row">
                   <div>
                     <strong>{user.displayName}</strong>
                     <span>{user.email}</span>
@@ -40,6 +43,7 @@ export default async function AdminUsersPage() {
                       {user.roles.map((role) => ROLE_LABELS[role]).join(", ")} · Added{" "}
                       {formatBusinessDate(user.createdAt)}
                     </span>
+                    <AddUserRoleForm userId={user.id} currentRoles={user.roles} />
                   </div>
                   <span className="mark">
                     {user.accountStatus === "ACTIVE" ? "Active" : "Deactivated"}

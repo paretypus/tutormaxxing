@@ -31,6 +31,13 @@ export const createUserSchema = z.object({
 export type CreateUserInput = z.input<typeof createUserSchema>;
 export type ValidatedCreateUserInput = z.output<typeof createUserSchema>;
 
+export const addUserRoleSchema = z.object({
+  userId: z.string().min(1),
+  role: z.enum(ROLE_CODES),
+});
+
+export type AddUserRoleInput = z.input<typeof addUserRoleSchema>;
+
 export const credentialsSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Password is required").max(128, "Password is too long"),

@@ -99,17 +99,21 @@ export async function createAcademicYear(actor: Actor, input: unknown): Promise<
     throw new ValidationError("Invalid academic year details", zodFieldErrors(parsed.error));
   }
 
-  const { name, startDate, endDate, settings } = parsed.data;
+  const { name, startDate, endDate, classNames, settings } = parsed.data;
 
   try {
-    const year = await prisma.academicYear.create({
-      data: {
-        name,
-        startDate: isoDateToDbDate(startDate),
-        endDate: isoDateToDbDate(endDate),
-        settings: { create: settings },
-      },
-      include: yearInclude,
+    const year = await prisma.$transaction(async (tx) => {
+      const created = await tx.academicYear.create({
+        data: {
+          name,
+          startDate: isoDateToDbDate(startDate),
+          endDate: isoDateToDbDate(endDate),
+          settings: { create: settings },
+          classes: { create: classNames.map((className) => ({ name: className })) },
+        },
+        include: yearInclude,
+      });
+      return created;
     });
     return toAcademicYearView(year);
   } catch (error) {

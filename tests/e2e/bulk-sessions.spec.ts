@@ -36,6 +36,7 @@ test("admin bulk-creates Thursday sessions with two time slots using live previe
           attendanceRequiredPercentage: 80,
         },
       },
+      classes: { create: { name: "Default class" } },
     },
   });
 
@@ -65,7 +66,7 @@ test("admin bulk-creates Thursday sessions with two time slots using live previe
     await expect(page.getByText("Thu, 29 Oct 2026")).toBeVisible();
     await expect(page.getByText("5:00 PM – 6:30 PM")).toHaveCount(5);
     await expect(page.getByText("7:00 PM – 9:00 PM")).toHaveCount(5);
-    await expect(page.getByText("Capacity 6")).toHaveCount(10);
+    await expect(page.getByText("Not started · 0 of 6 paired")).toHaveCount(10);
   } finally {
     await prisma.academicYear.deleteMany({ where: { id: year.id } });
   }

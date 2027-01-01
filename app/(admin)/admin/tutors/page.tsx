@@ -3,9 +3,11 @@ import Link from "next/link";
 import { AdminFilterForm } from "@/components/forms/admin-filter-form";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
 import { listAcademicYears } from "@/src/modules/academic-years";
+import { getAdminAvailabilityOverview } from "@/src/modules/availability";
 import { listTutors, parseTutorFilters } from "@/src/modules/tutors";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
+import { formatMonthLabel } from "@/src/shared/time/calendar";
 
 export const metadata: Metadata = {
   title: "Tutors",
@@ -20,7 +22,14 @@ export default async function AdminTutorsPage({
   const actor = await requireRoleForPage("ADMIN");
   const filters = parseTutorFilters(params);
   const activeFilterCount = [filters.search, filters.academicYearId].filter(Boolean).length;
-  const [tutors, years] = await Promise.all([listTutors(actor, params), listAcademicYears(actor)]);
+  const [tutors, years, overview] = await Promise.all([
+    listTutors(actor, params),
+    listAcademicYears(actor),
+    getAdminAvailabilityOverview(actor, { academicYearId: filters.academicYearId }),
+  ]);
+  const availabilityByTutor = new Map(
+    (overview?.rows ?? []).map((row) => [row.tutorProfileId, row]),
+  );
 
   return (
     <section className="space-y-4">
@@ -28,7 +37,10 @@ export default async function AdminTutorsPage({
         <div className="admin-page-head flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="page-title">Tutors</h1>
-            <p className="page-help">Tutor profiles and academic-year participation.</p>
+            <p className="page-help">
+              Tutor profiles, academic-year participation
+              {overview ? ` and ${formatMonthLabel(overview.month)} availability` : ""}.
+            </p>
           </div>
           <Link
             href={ROUTES.adminTutorsNew}
@@ -99,6 +111,14 @@ export default async function AdminTutorsPage({
               activeYears.length === 0
                 ? "Not assigned to an academic year"
                 : activeYears.map((membership) => membership.academicYearName).join(", ");
+            const availability = availabilityByTutor.get(tutor.id);
+            const availabilityMeta = !availability
+              ? "Availability not listed for the selected year"
+              : availability.submissionStatus === "NONE"
+                ? "Not submitted"
+                : availability.submissionStatus === "DRAFT"
+                  ? `Draft. ${availability.selectedCount} ${availability.selectedCount === 1 ? "day" : "days"} selected`
+                  : `Submitted. ${availability.selectedCount} ${availability.selectedCount === 1 ? "day" : "days"} selected`;
             return (
               <li key={tutor.id}>
                 <Link href={`/admin/tutors/${tutor.id}`} className="session-row">
@@ -107,8 +127,17 @@ export default async function AdminTutorsPage({
                     <span>
                       {tutor.email} · Contact: {tutor.contactNumber || "Not set"} · {yearMeta}
                     </span>
+                    <span>{availabilityMeta}</span>
                   </div>
-                  <span className="mark">Open</span>
+                  <span className="mark">
+                    {availability
+                      ? availability.submissionStatus === "NONE"
+                        ? "Not submitted"
+                        : availability.submissionStatus === "DRAFT"
+                          ? "Draft"
+                          : "Submitted"
+                      : "Open"}
+                  </span>
                 </Link>
               </li>
             );

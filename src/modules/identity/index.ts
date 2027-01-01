@@ -1,5 +1,5 @@
 export type { Actor, UserSummary } from "./application/users";
-export { createUser, listUsers } from "./application/users";
+export { addUserRole, createUser, listUsers } from "./application/users";
 export type { AuthenticatedUser } from "./application/authenticate-user";
 export { authenticateUser } from "./application/authenticate-user";
 export {
@@ -19,10 +19,12 @@ export {
 } from "./domain/roles";
 export { hashPassword, verifyPassword } from "./infrastructure/password";
 export {
+  addUserRoleSchema,
   createUserSchema,
   credentialsSchema,
   emailSchema,
   passwordSchema,
+  type AddUserRoleInput,
   type CreateUserInput,
   type CredentialsInput,
   type ValidatedCreateUserInput,

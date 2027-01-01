@@ -16,6 +16,7 @@ export async function createSessionAction(
     const actor = await requireRole("ADMIN");
     const session = await createSession(actor, {
       academicYearId: getFormString(formData, "academicYearId"),
+      classId: getFormString(formData, "classId"),
       termId: getFormString(formData, "termId"),
       date: getFormString(formData, "date"),
       startTime: getFormString(formData, "startTime"),
@@ -39,6 +40,7 @@ export async function updateSessionAction(
     const actor = await requireRole("ADMIN");
     const session = await updateSession(actor, {
       sessionId: getFormString(formData, "sessionId"),
+      classId: getFormString(formData, "classId"),
       termId: getFormString(formData, "termId"),
       date: getFormString(formData, "date"),
       startTime: getFormString(formData, "startTime"),
@@ -78,6 +80,7 @@ export async function createSessionsBulkAction(
     const academicYearId = getFormString(formData, "academicYearId");
     await createSessionsBulk(actor, {
       academicYearId,
+      classId: getFormString(formData, "classId"),
       termId: getFormString(formData, "termId"),
       startDate: getFormString(formData, "startDate"),
       endDate: getFormString(formData, "endDate"),

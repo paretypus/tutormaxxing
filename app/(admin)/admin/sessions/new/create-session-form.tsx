@@ -3,8 +3,13 @@
 import { useActionState, useState } from "react";
 import { createSessionAction } from "@/app/(admin)/admin/sessions/actions";
 import { FieldError, FormError } from "@/components/forms/feedback";
+import { useFormResetKey } from "@/components/forms/form-reset";
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/components/forms/styles";
-import { SESSION_STATUSES, SESSION_STATUS_LABELS } from "@/src/modules/sessions/domain/status";
+import {
+  SESSION_STATUSES,
+  SESSION_STATUS_LABELS,
+  type SessionStatus,
+} from "@/src/modules/sessions/domain/status";
 import type { ActionFormState } from "@/src/shared/forms/types";
 
 export interface SessionYearOption {
@@ -12,6 +17,7 @@ export interface SessionYearOption {
   name: string;
   defaultCapacity: number;
   terms: { id: string; name: string }[];
+  classes: { id: string; name: string }[];
 }
 
 export function CreateSessionForm({
@@ -25,7 +31,16 @@ export function CreateSessionForm({
     createSessionAction,
     {},
   );
+  const formResetKey = useFormResetKey(state);
   const [selectedYearId, setSelectedYearId] = useState(defaultYearId ?? years[0]?.id ?? "");
+  const initialYear = years.find((year) => year.id === (defaultYearId ?? years[0]?.id)) ?? years[0];
+  const [classId, setClassId] = useState(initialYear?.classes[0]?.id ?? "");
+  const [termId, setTermId] = useState("");
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("19:00");
+  const [endTime, setEndTime] = useState("21:00");
+  const [capacity, setCapacity] = useState("");
+  const [status, setStatus] = useState<SessionStatus>("PLANNED");
   const selectedYear = years.find((year) => year.id === selectedYearId) ?? years[0];
   const errors = state.fieldErrors ?? {};
 
@@ -41,10 +56,17 @@ export function CreateSessionForm({
             Academic year
           </label>
           <select
+            key={`year-${formResetKey}`}
             id="session-year"
             name="academicYearId"
             value={selectedYearId}
-            onChange={(event) => setSelectedYearId(event.target.value)}
+            onChange={(event) => {
+              const nextYearId = event.target.value;
+              setSelectedYearId(nextYearId);
+              setTermId("");
+              const nextYear = years.find((year) => year.id === nextYearId);
+              setClassId(nextYear?.classes[0]?.id ?? "");
+            }}
             className={inputClass}
           >
             {years.map((year) => (
@@ -61,10 +83,11 @@ export function CreateSessionForm({
             Term (optional)
           </label>
           <select
-            key={selectedYearId}
+            key={`${selectedYearId}-${formResetKey}`}
             id="session-term"
             name="termId"
-            defaultValue=""
+            value={termId}
+            onChange={(event) => setTermId(event.target.value)}
             className={inputClass}
           >
             <option value="">No term</option>
@@ -78,6 +101,31 @@ export function CreateSessionForm({
         </div>
       </div>
 
+      <div className="space-y-1.5 sm:max-w-sm">
+        <label htmlFor="session-class" className={labelClass}>
+          Class
+        </label>
+        <select
+          key={`class-${selectedYearId}-${formResetKey}`}
+          id="session-class"
+          name="classId"
+          required
+          value={classId}
+          onChange={(event) => setClassId(event.target.value)}
+          className={inputClass}
+        >
+          <option value="" disabled>
+            Select a class
+          </option>
+          {(selectedYear?.classes ?? []).map((academicClass) => (
+            <option key={academicClass.id} value={academicClass.id}>
+              {academicClass.name}
+            </option>
+          ))}
+        </select>
+        <FieldError id="session-class-error" message={errors.classId} />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
           <label htmlFor="session-date" className={labelClass}>
@@ -88,6 +136,8 @@ export function CreateSessionForm({
             name="date"
             type="date"
             required
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
             aria-invalid={Boolean(errors.date)}
             aria-describedby={errors.date ? "session-date-error" : undefined}
             className={inputClass}
@@ -103,7 +153,8 @@ export function CreateSessionForm({
             name="startTime"
             type="time"
             required
-            defaultValue="19:00"
+            value={startTime}
+            onChange={(event) => setStartTime(event.target.value)}
             aria-invalid={Boolean(errors.startTime)}
             aria-describedby={errors.startTime ? "session-start-error" : undefined}
             className={inputClass}
@@ -119,7 +170,8 @@ export function CreateSessionForm({
             name="endTime"
             type="time"
             required
-            defaultValue="21:00"
+            value={endTime}
+            onChange={(event) => setEndTime(event.target.value)}
             aria-invalid={Boolean(errors.endTime)}
             aria-describedby={errors.endTime ? "session-end-error" : undefined}
             className={inputClass}
@@ -137,6 +189,8 @@ export function CreateSessionForm({
             min={1}
             max={100}
             placeholder={`Default: ${selectedYear?.defaultCapacity ?? 7}`}
+            value={capacity}
+            onChange={(event) => setCapacity(event.target.value)}
             aria-describedby="session-capacity-hint"
             className={inputClass}
           />
@@ -151,7 +205,14 @@ export function CreateSessionForm({
         <label htmlFor="session-status" className={labelClass}>
           Status
         </label>
-        <select id="session-status" name="status" defaultValue="PLANNED" className={inputClass}>
+        <select
+          key={`status-${formResetKey}`}
+          id="session-status"
+          name="status"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as SessionStatus)}
+          className={inputClass}
+        >
           {SESSION_STATUSES.map((code) => (
             <option key={code} value={code}>
               {SESSION_STATUS_LABELS[code]}

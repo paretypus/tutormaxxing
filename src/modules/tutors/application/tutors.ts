@@ -87,7 +87,7 @@ export async function createTutor(actor: Actor, input: unknown): Promise<TutorVi
     const { userId, contactNumber } = parsed.data;
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: { tutorProfile: true },
+      include: { tutorProfile: true, roles: { include: { role: true } } },
     });
 
     if (!user) {
@@ -98,19 +98,14 @@ export async function createTutor(actor: Actor, input: unknown): Promise<TutorVi
         userId: ["This account already has a tutor profile"],
       });
     }
+    if (!user.roles.some((link) => link.role.code === "TUTOR")) {
+      throw new ValidationError("Select an account with the Tutor role", {
+        userId: ["Select an account with the Tutor role"],
+      });
+    }
 
     try {
       const profile = await prisma.$transaction(async (tx) => {
-        const tutorRole = await tx.role.upsert({
-          where: { code: "TUTOR" },
-          update: {},
-          create: { code: "TUTOR" },
-        });
-        await tx.userRole.upsert({
-          where: { userId_roleId: { userId, roleId: tutorRole.id } },
-          update: {},
-          create: { userId, roleId: tutorRole.id },
-        });
         return tx.tutorProfile.create({
           data: { userId, contactNumber },
           include: tutorInclude,
@@ -342,7 +337,10 @@ export async function listLinkableAccounts(actor: Actor): Promise<LinkableAccoun
   requireAdmin(actor);
 
   const users = await prisma.user.findMany({
-    where: { tutorProfile: { is: null } },
+    where: {
+      tutorProfile: { is: null },
+      roles: { some: { role: { code: "TUTOR" } } },
+    },
     include: { roles: { include: { role: true } } },
     orderBy: { displayName: "asc" },
   });

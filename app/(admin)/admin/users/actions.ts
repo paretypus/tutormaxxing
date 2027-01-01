@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createUser } from "@/src/modules/identity/application/users";
+import { addUserRole, createUser } from "@/src/modules/identity/application/users";
 import { requireRole } from "@/src/shared/auth/current-actor";
 import { isAppError, ValidationError } from "@/src/shared/errors/app-error";
 import { ROUTES } from "@/src/shared/navigation/routes";
@@ -49,6 +49,33 @@ export async function createUserAction(
 
     revalidatePath(ROUTES.adminUsers);
     return { successMessage: `Account created for ${user.email}.` };
+  } catch (error) {
+    if (isAppError(error)) {
+      return {
+        error: error.message,
+        fieldErrors: error instanceof ValidationError ? extractFieldErrors(error) : undefined,
+      };
+    }
+    throw error;
+  }
+}
+
+export async function addUserRoleAction(
+  _previousState: CreateUserFormState,
+  formData: FormData,
+): Promise<CreateUserFormState> {
+  try {
+    const actor = await requireRole("ADMIN");
+    const userId = formData.get("userId");
+    const role = formData.get("role");
+    const user = await addUserRole(actor, {
+      userId: typeof userId === "string" ? userId : "",
+      role: typeof role === "string" ? role : "",
+    });
+    revalidatePath(ROUTES.adminUsers);
+    revalidatePath(ROUTES.adminTutorsNew);
+    revalidatePath(ROUTES.adminStudentsNew);
+    return { successMessage: `Added role to ${user.email}.` };
   } catch (error) {
     if (isAppError(error)) {
       return {

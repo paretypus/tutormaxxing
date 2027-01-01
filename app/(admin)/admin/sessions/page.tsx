@@ -8,7 +8,9 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/forms/styles";
-import { listAcademicYears } from "@/src/modules/academic-years";
+import { listAcademicYears, listClasses } from "@/src/modules/academic-years";
+import { listAdminAttendanceSessions } from "@/src/modules/attendance";
+import { listPairingSessions } from "@/src/modules/pairings";
 import {
   listSessions,
   parseSessionFilters,
@@ -73,15 +75,44 @@ function groupByDate(sessions: SessionView[]): [string, SessionView[]][] {
   return Array.from(groups.entries());
 }
 
-function SessionRow({ session }: { session: SessionView }) {
+const PAIRING_STATUS_LABELS = {
+  NONE: "Not started",
+  DRAFT: "Draft",
+  CONFIRMED: "Confirmed",
+} as const;
+
+interface SessionOperations {
+  pairingStatus: "NONE" | "DRAFT" | "CONFIRMED";
+  assignedCount: number;
+  presentCount: number;
+  absentCount: number;
+  notRecordedCount: number;
+  missingNotesCount: number;
+}
+
+function SessionRow({
+  session,
+  operations,
+}: {
+  session: SessionView;
+  operations?: SessionOperations;
+}) {
+  const pairingLabel = operations
+    ? `${PAIRING_STATUS_LABELS[operations.pairingStatus]} · ${operations.assignedCount} of ${session.capacity} paired`
+    : `Capacity ${session.capacity}`;
+  const attendanceLabel = operations
+    ? `Present ${operations.presentCount} · Absent ${operations.absentCount} · Not recorded ${operations.notRecordedCount} · Missing notes ${operations.missingNotesCount}`
+    : null;
+
   return (
     <Link href={`/admin/sessions/${session.id}`} className="session-row">
       <div>
         <strong>{formatTimeRange(session.startTime, session.endTime)}</strong>
         <span>
-          {session.academicYearName}
-          {session.termName ? ` · ${session.termName}` : ""} · Capacity {session.capacity}
+          {session.academicYearName} · {session.className}
+          {session.termName ? ` · ${session.termName}` : ""} · {pairingLabel}
         </span>
+        {attendanceLabel ? <span>{attendanceLabel}</span> : null}
       </div>
       <span className="mark">
         {session.status === "OPEN" ? "Open" : SESSION_STATUS_LABELS[session.status]}
@@ -105,17 +136,25 @@ export default async function AdminSessionsPage({
   const filters: SessionFilters = parseSessionFilters(params);
   const activeFilterCount = [
     filters.academicYearId,
+    filters.classId,
     filters.status,
     view === "list" ? filters.fromDate : undefined,
     view === "list" ? filters.toDate : undefined,
   ].filter(Boolean).length;
   const years = await listAcademicYears(actor);
+  const classYears = filters.academicYearId
+    ? years.filter((year) => year.id === filters.academicYearId)
+    : years;
+  const classOptions = (
+    await Promise.all(classYears.map((year) => listClasses(actor, year.id)))
+  ).flat();
 
   let sessions: SessionView[];
   if (view === "calendar") {
     const range = monthDateRange(month);
     sessions = await listSessions(actor, {
       academicYearId: filters.academicYearId,
+      classId: filters.classId,
       status: filters.status,
       fromDate: range.startDate,
       toDate: range.endDate,
@@ -123,6 +162,30 @@ export default async function AdminSessionsPage({
   } else {
     sessions = await listSessions(actor, params);
   }
+  const sessionIds = sessions.map((session) => session.id);
+  const [pairingSessions, attendanceSessions] = await Promise.all([
+    listPairingSessions(actor, sessionIds),
+    listAdminAttendanceSessions(actor, sessionIds),
+  ]);
+  const pairingBySession = new Map(pairingSessions.map((session) => [session.sessionId, session]));
+  const attendanceBySession = new Map(
+    attendanceSessions.map((session) => [session.sessionId, session]),
+  );
+  const operationsFor = (sessionId: string): SessionOperations | undefined => {
+    const pairing = pairingBySession.get(sessionId);
+    const attendance = attendanceBySession.get(sessionId);
+    if (!pairing || !attendance) {
+      return undefined;
+    }
+    return {
+      pairingStatus: pairing.pairingStatus,
+      assignedCount: pairing.assignedCount,
+      presentCount: attendance.presentCount,
+      absentCount: attendance.absentCount,
+      notRecordedCount: attendance.notRecordedCount,
+      missingNotesCount: attendance.missingNotesCount,
+    };
+  };
 
   const listHref = buildQuery(params, { view: undefined, month: undefined });
   const calendarHref = buildQuery(params, { view: "calendar", month });
@@ -169,7 +232,7 @@ export default async function AdminSessionsPage({
         </div>
 
         <AdminFilterForm
-          desktopClassName={`grid gap-3 sm:grid-cols-2 lg:grid-cols-5 ${cardClass}`}
+          desktopClassName={`grid gap-3 sm:grid-cols-2 lg:grid-cols-6 ${cardClass}`}
           activeCount={activeFilterCount}
         >
           <input type="hidden" name="view" value={view} />
@@ -189,6 +252,25 @@ export default async function AdminSessionsPage({
               {years.map((year) => (
                 <option key={year.id} value={year.id}>
                   {year.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="filter-class" className={labelClass}>
+              Class
+            </label>
+            <select
+              id="filter-class"
+              name="classId"
+              defaultValue={filters.classId ?? ""}
+              className={inputClass}
+            >
+              <option value="">All classes</option>
+              {classOptions.map((academicClass) => (
+                <option key={academicClass.id} value={academicClass.id}>
+                  {academicClass.name}
                 </option>
               ))}
             </select>
@@ -316,7 +398,7 @@ export default async function AdminSessionsPage({
                         <Link
                           key={session.id}
                           href={`/admin/sessions/${session.id}`}
-                          title={`${formatTimeRange(session.startTime, session.endTime)} — ${session.academicYearName}`}
+                          title={`${formatTimeRange(session.startTime, session.endTime)} — ${session.className} — ${session.academicYearName}`}
                           className="block truncate rounded bg-shine-sky px-1 py-0.5 text-[10px] font-medium text-shine-royal hover:bg-shine-yellow"
                         >
                           {formatTime12Hour(session.startTime)}
@@ -346,7 +428,7 @@ export default async function AdminSessionsPage({
               <ul className="row-list">
                 {dateSessions.map((session) => (
                   <li key={session.id}>
-                    <SessionRow session={session} />
+                    <SessionRow session={session} operations={operationsFor(session.id)} />
                   </li>
                 ))}
               </ul>

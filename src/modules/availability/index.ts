@@ -1,4 +1,5 @@
 export type {
+  AdminAvailabilityDateSummary,
   AdminAvailabilityOverview,
   AdminAvailabilityRow,
   AvailabilityChangeRequestView,
@@ -12,6 +13,7 @@ export type {
 } from "./application/availability";
 export {
   getAdminAvailabilityOverview,
+  getAdminTutorAvailabilityCalendar,
   getTutorAvailabilityCalendar,
   listPendingAvailabilityChangeRequests,
   listTutorAvailabilityYears,

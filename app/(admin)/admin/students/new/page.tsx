@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { listLinkableStudentAccounts } from "@/src/modules/students";
 import { requireRoleForPage } from "@/src/shared/auth/page-guards";
 import { ROUTES } from "@/src/shared/navigation/routes";
 import { CreateStudentForm } from "./create-student-form";
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NewStudentPage() {
-  await requireRoleForPage("ADMIN");
+  const actor = await requireRoleForPage("ADMIN");
+  const accounts = await listLinkableStudentAccounts(actor);
 
   return (
     <section className="space-y-6">
@@ -26,7 +28,7 @@ export default async function NewStudentPage() {
         </p>
       </div>
 
-      <CreateStudentForm />
+      <CreateStudentForm accounts={accounts} />
     </section>
   );
 }

@@ -39,7 +39,10 @@ function monthDaysHead(month: string): string {
 function dayTimeLabel(day: TutorAvailabilityCalendar["days"][number]): string {
   return `${day.sessions.length} session${day.sessions.length === 1 ? "" : "s"}: ${
     day.sessions
-      .map((session) => formatTimeRange(session.startTime, session.endTime))
+      .map(
+        (session) =>
+          `${formatTimeRange(session.startTime, session.endTime)} (${session.className})`,
+      )
       .join(", ")
   }`;
 }
@@ -175,7 +178,13 @@ export default async function TutorAvailabilityPage({
         <p className="page-help">Monthly minimum met.</p>
       ) : null}
 
-      <p className="page-help">{submissionStatusLabel(calendar)}</p>
+      {calendar.submission?.status === "SUBMITTED" ? (
+        <p className="page-help">{submissionStatusLabel(calendar)}</p>
+      ) : (
+        <p role="status" className="alert-warning">
+          {submissionStatusLabel(calendar)}
+        </p>
+      )}
 
       {calendar.days.length === 0 ? (
         <p className={`${cardClass} page-help`}>
@@ -194,6 +203,7 @@ export default async function TutorAvailabilityPage({
               endTime: session.endTime,
               capacity: session.capacity,
               termName: session.termName,
+              className: session.className,
             })),
             selected: day.selected,
           }))}
@@ -236,11 +246,11 @@ export default async function TutorAvailabilityPage({
           academicYearId={calendar.year.id}
           month={formatMonthLabel(calendar.month)}
           minimumSessions={calendar.minimumSessions}
-          assignedSessionsInMonth={calendar.assignedSessionsInMonth}
+          selectedDaysInMonth={calendar.commitment.selectedSessions}
           days={calendar.days.map((day) => ({
             date: day.date,
+            selected: day.selected,
             pendingRequest: day.pendingRequest,
-            assignedSessionCount: day.assignedSessionCount,
           }))}
         />
       ) : null}

@@ -66,7 +66,9 @@ export default async function TutorChangeRequestsPage() {
         </div>
 
         {request.commitmentWarningTriggered ? (
-          <p className="page-help">Below minimum warning</p>
+          <p role="status" className="alert-warning">
+            Below minimum warning
+          </p>
         ) : null}
 
         <div className="notes">

@@ -67,6 +67,7 @@ function addTimeOrderIssue(
 export const createSessionSchema = z
   .object({
     academicYearId: z.string().min(1, "Select an academic year"),
+    classId: z.string().min(1, "Select a class"),
     termId: nullableTermId,
     date: isoDateSchema,
     startTime: timeSchema,
@@ -81,6 +82,7 @@ export type CreateSessionInput = z.input<typeof createSessionSchema>;
 export const updateSessionSchema = z
   .object({
     sessionId: z.string().min(1),
+    classId: z.string().min(1, "Select a class"),
     termId: nullableTermId,
     date: isoDateSchema,
     startTime: timeSchema,
@@ -119,6 +121,7 @@ const timeSlotSchema = z
 export const createSessionsBulkSchema = z
   .object({
     academicYearId: z.string().min(1, "Select an academic year"),
+    classId: z.string().min(1, "Select a class"),
     termId: nullableTermId,
     startDate: isoDateSchema,
     endDate: isoDateSchema,
@@ -147,6 +150,7 @@ export type CreateSessionsBulkInput = z.input<typeof createSessionsBulkSchema>;
 
 export const sessionFiltersSchema = z.object({
   academicYearId: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  classId: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   status: z.preprocess(emptyToUndefined, z.enum(SESSION_STATUSES).optional()),
   fromDate: z.preprocess(
     emptyToUndefined,

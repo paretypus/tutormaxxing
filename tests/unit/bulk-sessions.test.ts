@@ -24,6 +24,7 @@ describe("date range helpers", () => {
 describe("createSessionsBulkSchema", () => {
   const base = {
     academicYearId: "year-1",
+    classId: "class-1",
     termId: "",
     startDate: "2026-10-01",
     endDate: "2026-10-31",
